@@ -1,28 +1,87 @@
-import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowDown, ArrowDownToLine, ArrowLeft, ArrowUpRight, Code2, Compass, Github, Linkedin, Mail, Menu, MoveUpRight, Sparkles, X } from "lucide-react";
-import { Link, NavLink, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { AionLite } from "./components/aion/AionLite";
+import { Footer } from "./components/Footer";
+import { Navbar } from "./components/Navbar";
+import { ScrollReset } from "./components/ScrollReset";
+import { FavoritesProvider } from "./context/FavoritesContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { HomePage } from "./pages/HomePage";
 
-type Project={slug:string;name:string;category:string;year:string;description:string;stack:string[];image:string;accent:string;status:string;overview:string;highlights:string[]};
-const projects:Project[]=[
-{slug:"greengrid",name:"GreenGrid",category:"Developer tools",year:"2026",description:"A calmer way to track DSA progress, build consistency and keep problem-solving momentum visible.",stack:["Java","Spring Boot","PostgreSQL","GitHub OAuth"],image:"/assets/images/projects/greengrid/05_Dashboard.png",accent:"#c6e5a3",status:"Building",overview:"GreenGrid turns a scattered problem-solving routine into a clear, personal progress space. GitHub authentication and a structured problem log bring the work into one place.",highlights:["GitHub OAuth sign-in and profile connection","Problem tracking with topic and difficulty context","A dashboard designed around progress, not pressure"]},
-{slug:"lunaops",name:"LunaOps",category:"Simulation & tools",year:"2026",description:"A mission-planning interface for exploring lunar rover navigation, terrain and operational decisions.",stack:["JavaScript","Three.js","UI engineering"],image:"/assets/images/projects/lunaops/lunaops_1.png",accent:"#d5c5ff",status:"Experiment",overview:"LunaOps is a simulation aid for thinking through autonomous lunar rover concepts, terrain, navigation and mission planning.",highlights:["Terrain-first mission planning interface","Navigation and operational scenario exploration","Visual system built for technical workflows"]},
-{slug:"gallimart",name:"GalliMart",category:"Mobile · commerce",year:"2025",description:"A hyperlocal marketplace connecting neighbourhood buyers, shopkeepers and delivery partners.",stack:["Android","Firebase","Java"],image:"/assets/images/projects/gallimart/06_Buyer_Home.jpg",accent:"#f0bd8c",status:"Completed",overview:"GalliMart brings local commerce into one coordinated experience, with distinct flows for buyers, shopkeepers and delivery partners.",highlights:["Role-based buyer, shopkeeper and driver journeys","Inventory and order management","Location-aware delivery workflow"]},
-{slug:"synczone",name:"SyncZone",category:"Campus · collaboration",year:"2025",description:"A campus collaboration app that brings class communication, announcements and assignments together.",stack:["Android","Firebase","Java"],image:"/assets/images/projects/synczone/05_Stud_Chat.png",accent:"#a8d8e8",status:"Completed",overview:"SyncZone gives students and teachers a shared space for the everyday coordination that happens around a class.",highlights:["Separate student and teacher experiences","Chat and announcement flows","Assignment sharing and profile features"]},
-{slug:"aion",name:"Aion",category:"AI · document intelligence",year:"2025",description:"An AI-powered document intelligence concept focused on making information easier to explore.",stack:["JavaScript","AI integration","Web"],image:"/assets/images/aion-mascot.svg",accent:"#b9c4ff",status:"Experiment",overview:"Aion explores a more approachable way to work with document-heavy information through an AI-assisted interface.",highlights:["Document-centric interaction model","Focused information discovery interface","Early-stage product exploration"]},
-{slug:"triggerly",name:"Triggerly",category:"Automation",year:"2025",description:"A micro-automation concept for connecting small actions into useful everyday workflows.",stack:["JavaScript","Web APIs","UI engineering"],image:"/assets/images/aion-mascot.svg",accent:"#f0d28c",status:"Concept",overview:"Triggerly explores lightweight automation: small triggers, clear actions and workflows that stay understandable.",highlights:["Trigger-and-action workflow concept","Simple automation-first interface","Designed around small repeatable tasks"]},
-{slug:"medicore",name:"MediCore",category:"Healthcare · management",year:"2024",description:"A hospital management system concept with connected workflows for healthcare operations.",stack:["Java","Database","UI development"],image:"/assets/images/projects/medicore/medicore_1.png",accent:"#9fd7c7",status:"Completed",overview:"MediCore explores the core information flows needed to coordinate hospital operations in a single system.",highlights:["Structured healthcare records and workflows","Operational screens for hospital management","Database-backed application concepts"]},
-{slug:"wanderwave",name:"WanderWave",category:"Travel · discovery",year:"2025",description:"A travel discovery concept for finding places and shaping the next trip.",stack:["JavaScript","Web","UI/UX"],image:"/assets/images/aion-mascot.svg",accent:"#e6b5c6",status:"Concept",overview:"WanderWave is a travel discovery concept focused on making inspiration and trip exploration feel connected.",highlights:["Destination discovery direction","Visual-first browsing experience","Early product and interaction exploration"]}
-];
-const email="Varsha.98948@gmail.com";
-function Nav(){const[open,setOpen]=useState(false);const links=[["/","Home"],["/work","Work"],["/about","About"],["/resume","Resume"]];return <header className="nav-shell"><nav className="nav-bar"><Link to="/" className="brand" onClick={()=>setOpen(false)}><span className="brand-mark">V.</span>Varsha Jairam</Link><div className={`nav-links ${open?"is-open":""}`}>{links.map(([to,label])=><NavLink key={to} to={to} end={to==="/"} onClick={()=>setOpen(false)}>{label}</NavLink>)}<Link className="nav-contact" to="/contact" onClick={()=>setOpen(false)}>Let's talk <ArrowUpRight size={14}/></Link></div><button className="menu-toggle" aria-label={open?"Close menu":"Open menu"} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></nav></header>}
-function Footer(){return <footer className="footer wrap"><div><span className="eyebrow">Have something in mind?</span><h2>Let's make it <em>work.</em></h2><a className="footer-mail" href={`mailto:${email}`}>{email} <ArrowUpRight size={17}/></a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Varsha Jairam</span><span className="footer-socials"><a href="https://github.com/Varsha-98948" target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={17}/></a><a href="https://www.linkedin.com/in/varsha-jairam-6b0738358" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={17}/></a><a href={`mailto:${email}`} aria-label="Email"><Mail size={17}/></a></span><span>Designed & built with intention.</span></div></footer>}
-function Card({p,i}:{p:Project;i:number}){return <motion.article className="project-card" initial={{opacity:0,y:24}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.18}} transition={{duration:.55,delay:i*.05}}><Link to={`/work/${p.slug}`} className="project-visual" style={{"--project-accent":p.accent} as React.CSSProperties}><img src={p.image} alt={`${p.name} interface preview`} loading="lazy"/><span className="project-number">{String(i+1).padStart(2,"0")}</span><span className="project-open"><ArrowUpRight size={20}/></span></Link><div className="project-meta"><span>{p.category}</span><span>{p.year}</span></div><Link to={`/work/${p.slug}`} className="project-title-link"><h3>{p.name}</h3><ArrowUpRight size={18}/></Link><p>{p.description}</p><div className="tag-row">{p.stack.slice(0,4).map(t=><span key={t}>{t}</span>)}</div></motion.article>}
-function Home(){return <><section className="hero wrap"><div className="hero-copy"><motion.div className="eyebrow" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:.12}}>Computer engineering · Pune, India</motion.div><motion.h1 initial={{opacity:0,y:24}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.2}}>I build digital<br/>things with <em>purpose.</em></motion.h1><motion.p className="hero-intro" initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.65}}>Hey, I'm Varsha. A developer who enjoys turning complex ideas into useful, thoughtful and well-crafted software.</motion.p><motion.div className="hero-actions" initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{delay:.8}}><Link to="/work" className="button button-primary">Explore my work <MoveUpRight size={16}/></Link><Link to="/about" className="text-link">A little about me <ArrowUpRight size={15}/></Link></motion.div></div><motion.div className="hero-art" initial={{opacity:0,scale:.92,rotate:3}} animate={{opacity:1,scale:1,rotate:0}} transition={{duration:1,delay:.35}}><div className="art-grid"/><div className="art-orbit orbit-one"/><div className="art-orbit orbit-two"/><div className="art-core"><span>V</span><small>DESIGN / BUILD / REFINE</small></div><div className="art-note note-top"><Sparkles size={14}/> curious by default</div><div className="art-note note-bottom">currently building <b>GreenGrid ↗</b></div><span className="art-index">001 — 008</span></motion.div><a href="#selected-work" className="scroll-cue"><ArrowDown size={15}/> Scroll to explore</a></section><section id="selected-work" className="section wrap"><div className="section-heading"><div><span className="eyebrow">A few things I've made</span><h2>Selected <em>work.</em></h2></div><Link to="/work" className="text-link">View all projects <ArrowUpRight size={15}/></Link></div><div className="project-grid">{projects.slice(0,4).map((p,i)=><Card key={p.slug} p={p} i={i}/>)}</div></section><section className="statement-band"><div className="wrap statement-inner"><span className="eyebrow">The short version</span><p>Good software should feel <em>clear</em>, work <em>beautifully</em>, and solve something that actually matters.</p><Link to="/about" className="round-link" aria-label="Read more about me"><ArrowUpRight/></Link></div></section><section className="section wrap now-section"><div><span className="eyebrow">Currently</span><h2>In the middle<br/>of <em>making.</em></h2></div><div className="now-list"><div><span className="now-dot"/><div><b>Building GreenGrid</b><p>Making DSA progress feel a little less like homework.</p></div><span className="now-status">In progress</span></div><div><span className="now-dot muted-dot"/><div><b>Exploring product engineering</b><p>Full-stack systems, useful interfaces and the details between.</p></div><span className="now-status">Always</span></div></div></section></>}
-function Work(){return <main className="page wrap"><div className="page-intro"><span className="eyebrow">Selected experiments & shipped work</span><h1>A collection of<br/><em>curiosity.</em></h1><p>Products, prototypes and experiments. Each one taught me something worth keeping.</p></div><div className="work-count"><span>PROJECT INDEX</span><span>08 PROJECTS</span></div><div className="project-grid">{projects.map((p,i)=><Card key={p.slug} p={p} i={i}/>)}</div></main>}
-function Detail(){const{slug}=useParams();const p=projects.find(x=>x.slug===slug);if(!p)return <main className="page wrap"><h1>Project not found.</h1><Link to="/work">Back to work</Link></main>;const next=projects[(projects.indexOf(p)+1)%projects.length];return <main className="page wrap project-detail"><Link to="/work" className="back-link"><ArrowLeft size={15}/> All projects</Link><div className="detail-heading"><div><span className="eyebrow">{p.category} · {p.year}</span><h1>{p.name}<em>.</em></h1></div><span className="detail-status">{p.status}</span></div><p className="detail-lead">{p.description}</p><div className="detail-image" style={{"--project-accent":p.accent} as React.CSSProperties}><img src={p.image} alt={`${p.name} preview`}/></div><div className="detail-columns"><div><span className="eyebrow">Overview</span><h2>What it's <em>about.</em></h2><p>{p.overview}</p></div><div><span className="eyebrow">A few details</span><ul className="detail-list">{p.highlights.map(x=><li key={x}><MoveUpRight size={15}/>{x}</li>)}</ul></div></div><div className="detail-stack"><span className="eyebrow">Built with</span><div className="tag-row">{p.stack.map(x=><span key={x}>{x}</span>)}</div></div><Link to={`/work/${next.slug}`} className="next-project"><span><small>NEXT PROJECT</small><b>{next.name}</b></span><ArrowUpRight size={24}/></Link></main>}
-function About(){return <main className="page wrap about-page"><div className="page-intro"><span className="eyebrow">A little context</span><h1>Curious mind.<br/><em>Builder's hands.</em></h1><p>I'm Varsha, a computer engineering student who likes making technology feel a little more human.</p></div><div className="about-layout"><div className="about-photo"><img src="/assets/images/profile/profile-cropped.jpeg" alt="Varsha Jairam"/><span>Currently based in Pune, India</span></div><div className="about-copy"><span className="eyebrow">The person behind the screen</span><h2>Somewhere between<br/>logic and <em>feeling.</em></h2><p>I enjoy the full journey of building a product: understanding a problem, shaping the experience, working through the engineering and polishing the small details that make something feel considered.</p><p>My work moves across full-stack development, product interfaces, developer tools and experiments. I'm especially interested in the space where solid engineering meets thoughtful UX.</p><div className="about-principles"><div><Code2/><b>Build with intent</b><span>Clarity before complexity.</span></div><div><Compass/><b>Stay curious</b><span>Keep learning by making.</span></div><div><Layers3/><b>Mind the details</b><span>The small things count.</span></div></div><a className="text-link" href="https://github.com/Varsha-98948" target="_blank" rel="noreferrer">Find me on GitHub <ArrowUpRight size={15}/></a></div></div></main>}
-function Resume(){const pdf="/assets/pdf/Varsha-Jairam-Resume.pdf";return <main className="page wrap resume-page"><div className="page-intro"><span className="eyebrow">Experience, education & skills</span><h1>The work<br/>behind the <em>work.</em></h1><p>A snapshot of what I've learned, built and contributed to so far.</p><a className="button button-primary" href={pdf} download><ArrowDownToLine size={16}/> Download résumé</a></div><div className="resume-grid"><section><span className="eyebrow">Education</span><article className="resume-item"><small>2025 — PRESENT</small><h3>B.E. Computer Engineering</h3><p>Pimpri Chinchwad College of Engineering & Research</p><b>9.14 CGPA</b></article><article className="resume-item"><small>2022 — 2025</small><h3>Diploma · Computer Engineering</h3><p>Y. B. Patil Polytechnic, Akurdi</p><b>93.33%</b></article><article className="resume-item"><small>2022</small><h3>Secondary School</h3><p>Indira National School</p><b>86.4%</b></article></section><section><span className="eyebrow">Experience</span><article className="resume-item"><small>JAN 2027 — JUN 2027</small><h3>Software Engineering Intern</h3><p>BMC Helix</p><b>Internship · Pune</b></article><article className="resume-item"><small>2024</small><h3>Internship</h3><p>CodeOpdia</p></article><article className="resume-item"><small>2024</small><h3>AI Internship</h3><p>Academor</p></article></section></div><section className="skills-section"><span className="eyebrow">Tools of the trade</span><div className="skills-grid"><div><h3>Languages</h3><p>Java · Python · C · C++ · JavaScript · TypeScript</p></div><div><h3>Development</h3><p>React · Spring Boot · REST APIs · Firebase · Supabase</p></div><div><h3>Data & platforms</h3><p>PostgreSQL · Neon · Render · Vercel</p></div><div><h3>Workflow</h3><p>Git · GitHub · OAuth · Figma · AI-assisted development</p></div></div><a className="text-link" href={pdf} target="_blank" rel="noreferrer">Open résumé PDF <ArrowUpRight size={15}/></a></section></main>}
-function Contact(){return <main className="page wrap contact-page"><span className="eyebrow">A good conversation starts somewhere</span><h1>Have an idea?<br/>Let's <em>talk.</em></h1><p>Whether it's a project, an opportunity or a particularly interesting problem, my inbox is open.</p><a className="contact-email" href={`mailto:${email}`}>{email} <ArrowUpRight/></a><div className="contact-links"><a href="https://github.com/Varsha-98948" target="_blank" rel="noreferrer"><Github/> GitHub <ArrowUpRight size={15}/></a><a href="https://www.linkedin.com/in/varsha-jairam-6b0738358" target="_blank" rel="noreferrer"><Linkedin/> LinkedIn <ArrowUpRight size={15}/></a><a href={`mailto:${email}`}><Mail/> Email <ArrowUpRight size={15}/></a></div></main>}
-function ScrollReset(){const{pathname}=useLocation();useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[pathname]);return null}
-export default function App(){const location=useLocation();return <><ScrollReset/><div className="site-grain"/><Nav/><AnimatePresence mode="wait"><motion.div key={location.pathname} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-6}} transition={{duration:.22}}><Routes location={location}><Route path="/" element={<Home/>}/><Route path="/work" element={<Work/>}/><Route path="/work/:slug" element={<Detail/>}/><Route path="/about" element={<About/>}/><Route path="/resume" element={<Resume/>}/><Route path="/contact" element={<Contact/>}/><Route path="*" element={<Work/>}/></Routes><Footer/></motion.div></AnimatePresence></>}
+const WorkPage = lazy(() =>
+  import("./pages/WorkPage").then((m) => ({ default: m.WorkPage }))
+);
+const ProjectDetailPage = lazy(() =>
+  import("./pages/ProjectDetailPage").then((m) => ({
+    default: m.ProjectDetailPage,
+  }))
+);
+const AboutPage = lazy(() =>
+  import("./pages/AboutPage").then((m) => ({ default: m.AboutPage }))
+);
+const ResumePage = lazy(() =>
+  import("./pages/ResumePage").then((m) => ({ default: m.ResumePage }))
+);
+const ContactPage = lazy(() =>
+  import("./pages/ContactPage").then((m) => ({ default: m.ContactPage }))
+);
+const NotFoundPage = lazy(() =>
+  import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage }))
+);
+
+function LegacyProjectRoute() {
+  const { slug = "" } = useParams();
+  return <Navigate to={`/work/${slug.replace(/\.html$/, "")}`} replace />;
+}
+
+export default function App() {
+  const location = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const first = useRef(true);
+
+  // Move focus to the new page so keyboard and screen reader users follow along.
+  useEffect(() => {
+    if (first.current) first.current = false;
+    else main.current?.focus({ preventScroll: true });
+  }, [location.pathname]);
+
+  return (
+    <ThemeProvider>
+      <FavoritesProvider>
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+        <ScrollReset />
+        <Navbar />
+        <main id="main" ref={main} tabIndex={-1}>
+          <Suspense fallback={<div className="page-wait" aria-busy="true" />}>
+            <div key={location.pathname} className="page-in">
+              <Routes location={location}>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/work" element={<WorkPage />} />
+                <Route path="/work/:slug" element={<ProjectDetailPage />} />
+                <Route path="/projects" element={<Navigate to="/work" replace />} />
+                <Route path="/projects/:slug" element={<LegacyProjectRoute />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/resume" element={<ResumePage />} />
+                <Route path="/contact" element={<ContactPage />} />
+
+                {/* Links to the earlier static site keep working. */}
+                <Route path="/index.html" element={<Navigate to="/" replace />} />
+                <Route path="/home.html" element={<Navigate to="/" replace />} />
+                <Route path="/projects.html" element={<Navigate to="/work" replace />} />
+                <Route path="/about.html" element={<Navigate to="/about" replace />} />
+                <Route path="/resume.html" element={<Navigate to="/resume" replace />} />
+                <Route path="/contact.html" element={<Navigate to="/contact" replace />} />
+
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </div>
+          </Suspense>
+        </main>
+        <Footer />
+        <AionLite />
+      </FavoritesProvider>
+    </ThemeProvider>
+  );
+}

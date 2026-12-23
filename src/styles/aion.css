@@ -1,0 +1,69 @@
+.aion-launch {
+  position: fixed; z-index: 90; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: flex-end; height: 60px; min-width: 60px; padding: 0 7px; border-radius: 30px;
+  background: var(--deep); color: var(--deep-ink); font-weight: 640;
+  box-shadow: 0 0 0 3px var(--bg), 0 12px 28px -8px rgba(0, 0, 0, 0.5);
+  transition: background-color var(--fast);
+}
+.aion-launch-text { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width var(--mid) var(--ease), opacity var(--fast), padding var(--mid) var(--ease); }
+@media (hover: hover) {
+  .aion-launch:hover .aion-launch-text { max-width: 160px; opacity: 1; padding: 0 8px 0 15px; }
+}
+.aion-launch:focus-visible .aion-launch-text { max-width: 160px; opacity: 1; padding: 0 8px 0 15px; }
+.aion-launch.is-open { visibility: hidden; }
+.aion-face { flex: none; overflow: visible; }
+.aion-eyes { transform-origin: 80px 82px; }
+.aion-launch:hover .aion-eyes, .footer-aion:hover .aion-eyes { animation: aion-blink 520ms var(--ease); }
+@keyframes aion-blink { 45% { transform: scaleY(0.08); } }
+
+.aion-panel {
+  position: fixed; z-index: 120; right: 16px; bottom: 16px; width: 404px; height: min(640px, calc(100dvh - 100px));
+  display: flex; flex-direction: column; overflow: hidden; outline: none;
+  background: var(--surface); color: var(--ink); border-radius: 26px; transform-origin: calc(100% - 30px) calc(100% - 30px);
+  box-shadow: 0 0 0 1.5px var(--line-2), 0 40px 80px -24px rgba(0, 0, 0, 0.55);
+}
+.aion-top { position: relative; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 18px; background: var(--deep); color: var(--deep-ink); --line-2: var(--deep-line); --ink: var(--deep-ink); --bg: var(--deep); --focus: var(--deep-hot); }
+.aion-top > div { flex: 1; }
+.aion-top h2 { font-size: 1.4rem; }
+.aion-top p { font-size: 0.92rem; color: var(--deep-ink-2); line-height: 1.3; }
+.aion-grip { display: none; }
+
+.aion-feed { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 20px 18px; }
+.aion-empty { margin-top: auto; }
+.aion-empty > p { font-size: 1.08rem; line-height: 1.5; margin-bottom: 14px; }
+.aion-empty li button { width: 100%; min-height: 48px; padding: 8px 0; text-align: left; font-weight: 620; border-top: 1.5px solid var(--line); transition: padding var(--mid) var(--ease), color var(--fast); }
+.aion-empty li button:hover { padding-left: 10px; color: var(--hot); }
+.aion-msg { max-width: 88%; font-size: 1rem; line-height: 1.5; }
+.aion-msg p { white-space: pre-line; overflow-wrap: anywhere; }
+.aion-msg.from-visitor { align-self: flex-end; padding: 9px 16px; border-radius: 20px 20px 0 20px; background: var(--action); color: var(--action-ink); }
+.aion-msg.from-aion { align-self: flex-start; padding: 12px 16px 13px; border-radius: 0 20px 20px 20px; background: var(--sink); }
+.aion-msg.is-unsure { background: none; box-shadow: inset 0 0 0 1.5px var(--line-2); }
+.aion-msg ul { margin-top: 8px; display: grid; gap: 6px; }
+.aion-msg li { position: relative; padding-left: 18px; line-height: 1.42; }
+.aion-msg li::before { content: ""; position: absolute; left: 1px; top: 0.5em; width: 6px; height: 6px; border-radius: 50%; background: var(--hot); }
+.aion-links { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.aion-links .chip { --chip-line: var(--line-2); display: inline-flex; align-items: center; min-height: 44px; font-weight: 620; transition: background-color var(--fast), color var(--fast); }
+.aion-links .chip:hover { background: var(--ink); color: var(--bg); }
+.aion-typing { align-self: flex-start; display: flex; gap: 7px; padding: 14px 18px; border-radius: 0 20px 20px 20px; background: var(--sink); }
+.aion-typing i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); animation: aion-dot 900ms ease-in-out infinite; }
+.aion-typing i:nth-of-type(2) { animation-delay: 140ms; }
+.aion-typing i:nth-of-type(3) { animation-delay: 280ms; }
+@keyframes aion-dot { 0%, 100% { transform: translateY(2px); opacity: 0.35; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+.aion-ask { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 5px 5px 5px 18px; border-radius: 99px; border: 1.5px solid var(--line-2); transition: border-color var(--fast); }
+.aion-ask:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1.500px var(--ink); }
+.aion-ask input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: none; font-size: 1rem; }
+.aion-ask input::placeholder { color: var(--ink-3); opacity: 1; }
+.aion-ask .icon-btn { border: 0; background: var(--action); color: var(--action-ink); }
+.aion-foot { padding: 0 12px 12px; display: flex; justify-content: center; }
+.aion-foot .hold { border-color: transparent; color: var(--ink-3); min-height: 40px; }
+.aion-shade { position: fixed; inset: 0; z-index: 119; background: rgba(9, 13, 28, 0.55); }
+
+@media (max-width: 600px) {
+  .aion-launch { height: 54px; min-width: 54px; padding: 0 6px; }
+  .aion-launch .aion-face { width: 42px; height: 42px; }
+  .aion-panel { right: 0; left: 0; bottom: 0; width: auto; height: min(86dvh, 720px); border-radius: 26px 26px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .aion-top { padding-top: 26px; touch-action: none; }
+  .aion-grip { display: block; position: absolute; top: 10px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 9px; background: var(--deep-line); }
+  .aion-ask input { font-size: 16px; }
+}

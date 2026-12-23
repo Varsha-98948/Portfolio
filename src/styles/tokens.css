@@ -1,0 +1,98 @@
+/* ==========================================================================
+   The colours come from the sweater in Varsha's photo: navy, sand and mustard,
+   with washed denim for paper and a ballpoint pen for the notes.
+   Each theme is composed on its own; neither is an inversion of the other.
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+  --bg: #f0f3f8;
+  --surface: #fbfcfe;
+  --sink: #dfe5ef;
+  --field: #dcc9a8;
+  --field-deep: #c6ad82;
+  --ink: #16203d;
+  --ink-2: #3c4767;
+  --ink-3: #555f7f;
+  --line: rgba(22, 32, 61, 0.16);
+  --line-2: rgba(22, 32, 61, 0.42);
+
+  --hot: #2742bd;
+  --pen: #2742bd;
+  --lamp: #eda523;
+  --action: #16203d;
+  --action-ink: #f7f1e4;
+  --action-hover: #2742bd;
+  --action-hover-ink: #ffffff;
+
+  --deep: #16203d;
+  --deep-2: #222e54;
+  --deep-ink: #f5ecdb;
+  --deep-ink-2: #bcc2d6;
+  --deep-line: rgba(245, 236, 219, 0.22);
+  --deep-hot: #f2b03a;
+
+  --cta: #eda523;
+  --cta-ink: #16203d;
+  --cta-line: rgba(22, 32, 61, 0.42);
+
+  --navy: #16203d;
+  --sand: #dcc9a8;
+  --gold: #eda523;
+  --rib: rgba(22, 32, 61, 0.06);
+
+  --shadow: 0 1px 0 rgba(22, 32, 61, 0.06), 0 18px 40px -18px rgba(22, 32, 61, 0.4);
+  --focus: #2742bd;
+}
+
+[data-theme="dark"] {
+  --bg: #10172d;
+  --surface: #19223f;
+  --sink: #0b1122;
+  --field: #1e2a4f;
+  --field-deep: #2a3866;
+  --ink: #f5ecdb;
+  --ink-2: #c0c4d4;
+  --ink-3: #9aa1ba;
+  --line: rgba(245, 236, 219, 0.15);
+  --line-2: rgba(245, 236, 219, 0.38);
+
+  --hot: #f4b545;
+  --pen: #f4b545;
+  --lamp: #f4b545;
+  --action: #f4b545;
+  --action-ink: #16203d;
+  --action-hover: #f5ecdb;
+  --action-hover-ink: #16203d;
+
+  --deep: #243161;
+  --deep-2: #2f3e76;
+  --deep-ink: #f5ecdb;
+  --deep-ink-2: #c5cae0;
+  --deep-line: rgba(245, 236, 219, 0.22);
+  --deep-hot: #f4b545;
+
+  --cta: #dcc9a8;
+  --cta-ink: #16203d;
+  --cta-line: rgba(22, 32, 61, 0.42);
+
+  --navy: #243161;
+  --sand: #cdb68e;
+  --gold: #dd9518;
+  --rib: rgba(10, 16, 34, 0.09);
+
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 50px -20px rgba(0, 0, 0, 0.75);
+  --focus: #f4b545;
+}
+
+:root {
+  --display: "Rakkas", Georgia, "Times New Roman", serif;
+  --hand: "Mansalva", "Segoe Print", "Comic Sans MS", cursive;
+  --body: "Familjen", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gutter: clamp(20px, 4.4vw, 64px);
+  --wrap: 1400px;
+  --space: clamp(72px, 10vw, 156px);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 180ms;
+  --mid: 420ms;
+  --header: 76px;
+}

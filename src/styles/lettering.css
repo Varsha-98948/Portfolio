@@ -1,0 +1,39 @@
+/* ==========================================================================
+   The type. Rakkas is a chiselled display face; Mansalva is the pen; Familjen
+   Grotesk does the reading. Each project also has lettering of its own, cut
+   down to just the letters in its name so all thirteen weigh about 30 KB.
+   All of them are under the SIL Open Font License or Apache 2.0.
+   ========================================================================== */
+@font-face { font-family: "Rakkas"; src: url("../assets/fonts/rakkas.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Mansalva"; src: url("../assets/fonts/mansalva.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Familjen"; src: url("../assets/fonts/familjen-grotesk.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+@font-face { font-family: "wm-greengrid"; src: url("../assets/fonts/marks/greengrid.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-lunaops"; src: url("../assets/fonts/marks/lunaops.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-braviaboost"; src: url("../assets/fonts/marks/braviaboost.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-gallimart"; src: url("../assets/fonts/marks/gallimart.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-synczone"; src: url("../assets/fonts/marks/synczone.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-wanderwave"; src: url("../assets/fonts/marks/wanderwave.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-nivaara"; src: url("../assets/fonts/marks/nivaara.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-pravaaha"; src: url("../assets/fonts/marks/pravaaha.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-tally"; src: url("../assets/fonts/marks/tally.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-orbyt"; src: url("../assets/fonts/marks/orbyt.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-medicore"; src: url("../assets/fonts/marks/medicore.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-aion"; src: url("../assets/fonts/marks/aion.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "wm-triggerly"; src: url("../assets/fonts/marks/triggerly.woff2") format("woff2"); font-display: swap; }
+
+.wm { display: inline-block; font-size: calc(var(--wms, 1) * 1em); letter-spacing: 0; line-height: 1; }
+
+/* The pen: ballpoint by day, chalk-yellow by night. */
+.hand { font-family: var(--hand); font-weight: 400; line-height: 1.12; color: var(--pen); }
+.pen { display: block; max-width: none; overflow: visible; color: var(--pen); pointer-events: none; }
+.pen path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+
+.penned { position: relative; display: inline-block; white-space: nowrap; line-height: 1; }
+.penned > .pen { position: absolute; z-index: -1; }
+.penned > .pen-underline { left: -2%; width: 104%; top: 88%; height: 0.22em; }
+.penned > .pen-circle { left: -9%; width: 118%; top: -0.26em; height: calc(100% + 0.6em); }
+.penned > .pen-strike { left: -3%; width: 106%; top: 36%; height: 0.3em; z-index: 1; }
+
+/* Ribbed knit, for the blocks of colour taken from the sweater. */
+.rib { background-image: repeating-linear-gradient(90deg, var(--rib, rgba(22, 32, 61, 0.055)) 0 1.5px, transparent 1.5px 7px); }
