@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -35,7 +36,7 @@ function applyDomTheme(mode: ThemeMode) {
   document.documentElement.style.colorScheme = mode;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", mode === "dark" ? "#10172d" : "#f0f3f8");
+    meta.setAttribute("content", mode === "dark" ? "#1d0b13" : "#e8f0f5");
   }
 }
 
@@ -51,9 +52,41 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
+  /** What was last asked for. A quick second press arrives before `theme` has changed. */
+  const wanted = useRef(theme);
+  /** The wipe that is on screen now. */
+  const wipe = useRef<ViewTransition | null>(null);
+
+  // While a wipe runs the browser sends every press to the page itself, so a second flick of a switch
+  // would be lost. The wipe is cut short instead and the press goes to what was under it.
+  useEffect(() => {
+    /** One press is passed on once, whether the wipe caught its start or only its end. */
+    let done = false;
+    const pass = (e: MouseEvent) => {
+      if (e.type === "pointerdown") done = false;
+      const running = wipe.current;
+      if (done || !running || e.button !== 0 || e.target !== document.documentElement) return;
+      done = true;
+      wipe.current = null;
+      const { clientX, clientY } = e;
+      running.skipTransition();
+      void running.finished.then(() =>
+        document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("a, button")?.click()
+      );
+    };
+    window.addEventListener("pointerdown", pass, true);
+    // A press can also begin on the switch and end on the wipe that has just appeared.
+    window.addEventListener("click", pass, true);
+    return () => {
+      window.removeEventListener("pointerdown", pass, true);
+      window.removeEventListener("click", pass, true);
+    };
+  }, []);
+
   const toggleTheme = useCallback(
     (origin?: { x: number; y: number }) => {
-      const next: ThemeMode = theme === "dark" ? "light" : "dark";
+      const next: ThemeMode = wanted.current === "dark" ? "light" : "dark";
+      wanted.current = next;
       const reduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
@@ -64,14 +97,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         Math.max(y, window.innerHeight - y)
       );
 
-      const docWithTransition = document as Document & {
-        startViewTransition?: (cb: () => void) => { ready: Promise<void> };
-      };
-
-      if (docWithTransition.startViewTransition && !reduced) {
-        const transition = docWithTransition.startViewTransition(() => {
+      if ("startViewTransition" in document && !reduced) {
+        const transition = document.startViewTransition(() => {
           applyDomTheme(next);
           setTheme(next);
+        });
+        wipe.current = transition;
+        void transition.finished.finally(() => {
+          if (wipe.current === transition) wipe.current = null;
         });
         transition.ready
           .then(() => {
@@ -96,7 +129,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (!reduced) {
         const overlay = document.createElement("div");
         overlay.className = "theme-wipe-overlay";
-        overlay.style.background = next === "dark" ? "#10172d" : "#f0f3f8";
+        overlay.style.background = next === "dark" ? "#1d0b13" : "#e8f0f5";
         overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`;
         document.body.appendChild(overlay);
         requestAnimationFrame(() => {
@@ -114,7 +147,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       applyDomTheme(next);
       setTheme(next);
     },
-    [theme]
+    []
   );
 
   return (

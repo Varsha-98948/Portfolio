@@ -13,10 +13,10 @@ export function NotFoundPage({ what = "page" }: { what?: "page" | "project" }) {
           <path d="M84 196l-20 28M236 196l20 28" stroke="var(--ink)" strokeWidth="9" strokeLinecap="round" />
           <rect x="4" y="4" width="312" height="194" rx="12" fill="var(--ink)" />
           <g className="lost-bars">
-            {["#f5ecdb", "#eda523", "#8fb0d8", "#3f9a6b", "#c9708a", "#b8432f", "#2742bd"].map((c, i) => (
+            {["#fbfdfe", "#e2a32f", "#a9cde2", "#3f9a6b", "#c9708a", "#94203f", "#3b1222"].map((c, i) => (
               <rect key={c} x={14 + i * 41.8} y="14" width="42" height="130" fill={c} />
             ))}
-            {["#2742bd", "#0b1122", "#c9708a", "#0b1122", "#8fb0d8", "#0b1122", "#f5ecdb"].map((c, i) => (
+            {["#3b1222", "#15070d", "#c9708a", "#15070d", "#a9cde2", "#15070d", "#fbfdfe"].map((c, i) => (
               <rect key={i} x={14 + i * 41.8} y="144" width="42" height="44" fill={c} />
             ))}
           </g>

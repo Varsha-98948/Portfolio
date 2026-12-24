@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Heart, Menu, Moon, Search, Sun, X } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { SITE } from "../data/portfolio";
+import { getProject, SITE } from "../data/portfolio";
+import { useFavorites } from "../context/FavoritesContext";
 import { useTheme } from "../context/ThemeContext";
 import { useReducedMotionPref } from "../hooks/useCapabilities";
 import { ToggleSquash } from "./motion/ToggleSquash";
@@ -26,6 +27,8 @@ export function Navbar() {
   const searchBtn = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const { theme, toggleTheme } = useTheme();
+  const { favorites } = useFavorites();
+  const saved = favorites.filter((slug) => getProject(slug)).length;
   const reduced = useReducedMotionPref();
   const { pathname } = useLocation();
   const searching = useRef(searchOpen);
@@ -120,6 +123,13 @@ export function Navbar() {
         </nav>
 
         <div className="header-tools">
+          {/* Only there once something is saved, so a returning visitor finds it straight away. */}
+          {saved > 0 && (
+            <Link to="/work?view=saved" className="header-saved" aria-label={`Your saved projects, ${saved}`} title="Your saved projects">
+              <Heart size={17} aria-hidden="true" />
+              {saved}
+            </Link>
+          )}
           <button
             ref={searchBtn}
             type="button"
@@ -186,6 +196,11 @@ export function Navbar() {
                   {label}
                 </NavLink>
               ))}
+              {saved > 0 && (
+                <Link to="/work?view=saved" className="menu-saved" onClick={() => setMenuOpen(false)}>
+                  <Heart size={22} aria-hidden="true" /> Saved by you, {saved}
+                </Link>
+              )}
               <p>
                 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
               </p>

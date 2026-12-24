@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { BeforeAfter } from "../components/BeforeAfter";
 import { AccordionGlide } from "../components/motion/AccordionGlide";
 import { LiquidHeart } from "../components/motion/LiquidHeart";
 import { Magnetic } from "../components/motion/Magnetic";
 import { ProjectCover, projectVars } from "../components/ProjectCover";
+import { Exploded } from "../components/project/Exploded";
+import { Extension } from "../components/project/Extension";
 import { Screens } from "../components/project/Screens";
 import { Wordmark } from "../components/Wordmark";
 import { Status } from "../components/Status";
@@ -33,6 +35,7 @@ export function ProjectDetailPage() {
 function CaseStudy({ project }: { project: Project }) {
   useTitle(project.name);
   const reduced = useReducedMotionPref();
+  const from = (useLocation().state as { from?: string } | null)?.from;
   const hero = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: hero, offset: ["start start", "end start"] });
   const lift = useTransform(scrollYProgress, [0, 1], [0, -90]);
@@ -43,21 +46,22 @@ function CaseStudy({ project }: { project: Project }) {
     const { style } = document.documentElement;
     style.setProperty("--header-ink", project.colors.ink);
     style.setProperty("--header-bg", project.colors.field);
+    style.setProperty("--header-mark", project.colors.accent);
     return () => {
       style.removeProperty("--header-ink");
       style.removeProperty("--header-bg");
+      style.removeProperty("--header-mark");
     };
   }, [project]);
 
   const at = PROJECTS.findIndex((p) => p.slug === project.slug);
   const next = PROJECTS[(at + 1) % PROJECTS.length];
-  const prev = PROJECTS[(at - 1 + PROJECTS.length) % PROJECTS.length];
 
   return (
     <article className={`case case-${project.cover}`} style={projectVars(project)}>
       <header ref={hero} className="case-hero">
         <div className="wrap">
-          <Link to={at < 0 ? "/work" : `/work?project=${project.slug}`} className="link case-back">
+          <Link to={at < 0 ? "/work" : `/work?${from === "saved" ? "view=saved&" : ""}project=${project.slug}`} className="link case-back">
             <ArrowLeft size={18} aria-hidden="true" />
             <span className="sweep">Back to the spiral</span>
           </Link>
@@ -71,7 +75,7 @@ function CaseStudy({ project }: { project: Project }) {
             <div className="case-say">
               <p>{project.description}</p>
               <div className="case-do">
-                {project.liveUrl && (
+                {project.liveUrl && !project.gated && (
                   <Magnetic>
                     <a className="btn btn-solid" href={project.liveUrl} target="_blank" rel="noreferrer">
                       Visit the live site <ArrowUpRight size={18} className="nudge-up" aria-hidden="true" />
@@ -79,11 +83,16 @@ function CaseStudy({ project }: { project: Project }) {
                   </Magnetic>
                 )}
                 {project.githubUrl && (
-                  <a className="btn btn-line" href={project.githubUrl} target="_blank" rel="noreferrer">
+                  <a className={`btn ${project.gated ? "btn-solid" : "btn-line"}`} href={project.githubUrl} target="_blank" rel="noreferrer">
                     <Github size={17} aria-hidden="true" /> Source code
                   </a>
                 )}
-                <LiquidHeart slug={project.slug} name={project.name} />
+                {project.liveUrl && project.gated && (
+                  <a className="btn btn-line" href={project.liveUrl} target="_blank" rel="noreferrer">
+                    Sign in to the app <ArrowUpRight size={18} className="nudge-up" aria-hidden="true" />
+                  </a>
+                )}
+                <LiquidHeart slug={project.slug} name={project.name} labelled={!project.liveUrl} />
               </div>
             </div>
           </div>
@@ -92,6 +101,7 @@ function CaseStudy({ project }: { project: Project }) {
               <dt>Status</dt>
               <dd>
                 <Status project={project} />
+                {project.statusNote && <p>{project.statusNote}</p>}
               </dd>
             </div>
             <div>
@@ -106,7 +116,10 @@ function CaseStudy({ project }: { project: Project }) {
             </div>
             <div>
               <dt>My part</dt>
-              <dd>{project.role}</dd>
+              <dd>
+                {project.role}
+                {project.team && <p>{project.team}</p>}
+              </dd>
             </div>
           </dl>
         </div>
@@ -117,17 +130,9 @@ function CaseStudy({ project }: { project: Project }) {
         <div>
           <h2 className="h-md">Why it exists</h2>
           <p>{project.whyBuilt}</p>
-        </div>
-        <div>
           <h2 className="h-md">What makes it different</h2>
           <p>{project.whatMakesDifferent}</p>
         </div>
-        {(project.team || project.statusNote) && (
-          <div className="case-notes">
-            {project.team && <p>{project.team}</p>}
-            {project.statusNote && <p>{project.statusNote}</p>}
-          </div>
-        )}
       </section>
 
       {project.compare && (
@@ -147,6 +152,12 @@ function CaseStudy({ project }: { project: Project }) {
       )}
 
       <Screens project={project} />
+      {project.slug === "greengrid" && (
+        <>
+          <Extension />
+          <Exploded />
+        </>
+      )}
 
       <section className="wrap case-deep">
         <div className="case-made">
@@ -197,12 +208,14 @@ function CaseStudy({ project }: { project: Project }) {
           <ProjectCover project={next} />
           <ArrowRight className="nudge" aria-hidden="true" />
         </Link>
-        <div className="wrap case-next-prev">
-          <Link to={`/work/${prev.slug}`} className="link">
-            <ArrowLeft size={18} aria-hidden="true" />
-            <span className="sweep">Or back to {prev.name}</span>
-          </Link>
-        </div>
+        {at > 0 && (
+          <div className="wrap case-next-prev">
+            <Link to={`/work/${PROJECTS[at - 1].slug}`} className="link">
+              <ArrowLeft size={18} aria-hidden="true" />
+              <span className="sweep">Previous, {PROJECTS[at - 1].name}</span>
+            </Link>
+          </div>
+        )}
       </nav>
     </article>
   );

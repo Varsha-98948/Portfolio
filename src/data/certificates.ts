@@ -40,6 +40,7 @@ export const CERTIFICATE_CATEGORIES: Array<{ id: CertificateCategory; label: str
   { id: "course", label: "Courses" },
 ];
 
+/** The gallery opens on the first one and shows two either side, so the two upright ones sit further in. */
 export const CERTIFICATES: Certificate[] = [
   {
     id: "render-day-1st",
@@ -60,15 +61,6 @@ export const CERTIFICATES: Certificate[] = [
     ...file("dbms", 1800, 1226),
   },
   {
-    id: "codeopdia-intern",
-    category: "internship",
-    time: "June to July 2024",
-    title: "Web Development Internship",
-    issuer: "CodeOpdia Technology",
-    description: "A six-week internship at CodeOpdia Technology in Pune, 3 June to 13 July 2024.",
-    ...file("Codeopedia-Internship", 1269, 1800),
-  },
-  {
     id: "academor-intern",
     category: "internship",
     time: "January to February 2024",
@@ -85,15 +77,6 @@ export const CERTIFICATES: Certificate[] = [
     issuer: "Academor",
     description: "Awarded for outstanding performance during the AI internship.",
     ...file("Outstanding-Performance", 1800, 1391),
-  },
-  {
-    id: "lor-academor",
-    category: "recognition",
-    time: "2024",
-    title: "Letter of Recommendation",
-    issuer: "Academor",
-    description: "A recommendation written after the internship, noting a proactive approach to learning and problem-solving.",
-    ...file("LOR", 1274, 1800),
   },
   {
     id: "dept-rank",
@@ -141,6 +124,15 @@ export const CERTIFICATES: Certificate[] = [
     ...file("Poster-Tech-Participation", 1800, 1272),
   },
   {
+    id: "codeopdia-intern",
+    category: "internship",
+    time: "June to July 2024",
+    title: "Web Development Internship",
+    issuer: "CodeOpdia Technology",
+    description: "A six-week internship at CodeOpdia Technology in Pune, 3 June to 13 July 2024.",
+    ...file("Codeopedia-Internship", 1269, 1800),
+  },
+  {
     id: "tech-fiesta-2024",
     category: "volunteer",
     time: "September 2024",
@@ -166,6 +158,15 @@ export const CERTIFICATES: Certificate[] = [
     issuer: "Y. B. Patil Polytechnic",
     description: "Student coordinator for the Engineer's Day Tech Fiesta 2023-24.",
     ...file("2023-Volunteer", 1800, 1321),
+  },
+  {
+    id: "lor-academor",
+    category: "recognition",
+    time: "2024",
+    title: "Letter of Recommendation",
+    issuer: "Academor",
+    description: "A recommendation written after the internship, noting a proactive approach to learning and problem-solving.",
+    ...file("LOR", 1274, 1800),
   },
   {
     id: "mongodb-crud",

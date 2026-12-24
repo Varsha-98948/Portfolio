@@ -1,31 +1,53 @@
+import { useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PROJECTS, SITE } from "../data/portfolio";
+import { useTheme } from "../context/ThemeContext";
+import { SITE } from "../data/portfolio";
 import { openAion } from "../lib/aion/events";
 import { AionFace } from "./aion/AionFace";
-import { projectVars } from "./ProjectCover";
-import { Wordmark } from "./Wordmark";
+import { Lever } from "./motion/Lever";
 
+const PAGES = [
+  ["/work", "Work"],
+  ["/about", "About"],
+  ["/resume", "Resume"],
+  ["/contact", "Contact"],
+];
+const ELSEWHERE = [
+  [SITE.github, "GitHub"],
+  [SITE.linkedin, "LinkedIn"],
+  [SITE.leetcode, "LeetCode"],
+].filter(([href]) => href);
+
+/** The last thing on every page is the light switch by the door. */
 export function Footer() {
+  const { theme, toggleTheme } = useTheme();
+  const door = useRef<HTMLDivElement>(null);
+  const day = theme === "light";
+  const flip = (next: boolean) => {
+    if (next === day) return;
+    const r = door.current!.querySelector(".lever")!.getBoundingClientRect();
+    toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  };
+
   return (
     <footer className="site-footer">
       <div className="wrap">
+        <div ref={door} className="footer-light">
+          <p>{day ? "Get the light on your way out?" : "Leave a light on for the next person?"}</p>
+          <Lever on={day} label="Lights" onFlip={flip} />
+        </div>
         <div className="footer-top">
           <button type="button" className="footer-aion" onClick={() => openAion()}>
-            <AionFace size={76} />
+            <AionFace size={64} />
             <span>
-              <strong>Curious first?</strong>
+              <strong>Still curious?</strong>
               <span className="sweep">Ask Aion anything about my work</span>
             </span>
           </button>
           <nav aria-label="Footer">
             <ul>
-              {[
-                ["/work", "Work"],
-                ["/about", "About"],
-                ["/resume", "Resume"],
-                ["/contact", "Contact"],
-              ].map(([to, label]) => (
+              {PAGES.map(([to, label]) => (
                 <li key={to}>
                   <Link to={to} className="link">
                     <span className="sweep">{label}</span>
@@ -34,10 +56,7 @@ export function Footer() {
               ))}
             </ul>
             <ul>
-              {[
-                [SITE.github, "GitHub"],
-                [SITE.linkedin, "LinkedIn"],
-              ].map(([href, label]) => (
+              {ELSEWHERE.map(([href, label]) => (
                 <li key={href}>
                   <a href={href} target="_blank" rel="noreferrer" className="link">
                     <span className="sweep">{label}</span>
@@ -53,21 +72,11 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        {/* The work signs the page off, each project in its own lettering. */}
-        <ul className="footer-work" aria-label="All projects">
-          {PROJECTS.map((p) => (
-            <li key={p.slug}>
-              <Link to={`/work/${p.slug}`} style={projectVars(p)}>
-                <Wordmark project={p} />
-              </Link>
-            </li>
-          ))}
-        </ul>
         <p className="footer-fine">
           <span>
             © {new Date().getFullYear()} {SITE.name}, {SITE.location}
           </span>
-          <span>Designed and built by me. Still building, still learning.</span>
+          <span>Designed and built by me.</span>
         </p>
       </div>
     </footer>

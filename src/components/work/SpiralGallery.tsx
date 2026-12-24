@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Project } from "../../data/portfolio";
 import { useReducedMotionPref } from "../../hooks/useCapabilities";
 import { LiquidHeart } from "../motion/LiquidHeart";
@@ -15,6 +15,8 @@ interface SpiralGalleryProps {
   visible: Project[];
   initialSlug: string | null;
   onSettle: (slug: string) => void;
+  /** Remembered on the project page, so "back" returns to the same view. */
+  from?: "saved";
 }
 
 const TURN = 0.88; // radians between neighbours
@@ -25,14 +27,13 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
  * keys, dragging, swiping, the buttons and the name rail all just move that
  * one number, so they can never disagree about which project is in front.
  */
-export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGalleryProps) {
+export function SpiralGallery({ all, visible, initialSlug, onSettle, from }: SpiralGalleryProps) {
   const root = useRef<HTMLElement>(null);
   const stick = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const helix = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLOListElement>(null);
   const cards = useRef(new Map<string, HTMLAnchorElement>());
-  const navigate = useNavigate();
   const reduced = useReducedMotionPref();
 
   const slugs = useMemo(() => visible.map((p) => p.slug), [visible]);
@@ -92,8 +93,12 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
     const low = window.innerHeight < 600 && window.innerWidth >= 560;
     const small = window.innerWidth < 861 && !low;
     const w = box.clientWidth;
-    const radius = small ? w * 0.4 : low ? clamp(w * 0.2, 130, 300) : clamp(w * 0.255, 230, 400);
-    const pitch = low ? box.clientHeight * 0.24 : small ? box.clientHeight * 0.115 : clamp(box.clientHeight * 0.185, 120, 190);
+    // On phones the stylesheet sizes the card to the room there is, and the spiral follows the card.
+    const card = small ? (cards.current.values().next().value?.offsetWidth ?? 0) : 0;
+    const radius = small ? card * 0.54 : low ? clamp(w * 0.2, 130, 300) : clamp(w * 0.255, 230, 400);
+    const pitch = low ? box.clientHeight * 0.24 : small ? Math.min(card * 0.19, box.clientHeight * 0.3 - card * 0.16) : clamp(box.clientHeight * 0.185, 120, 190);
+    // Without the turn, or with little height, cards further back would only end up behind the words.
+    const reach = reduced || low ? 2 : 3.6;
     const speed = clamp(s.vel, -5, 5);
     all.forEach((p) => {
       const el = cards.current.get(p.slug);
@@ -101,27 +106,28 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
       if (!el || !at) return;
       const d = at.slot - s.pos;
       const far = Math.abs(d);
-      const show = at.show * clamp(3.6 - far, 0, 1);
+      const show = at.show * clamp(reach - far, 0, 1);
       if (show < 0.01) {
         el.style.visibility = "hidden";
         return;
       }
       const a = d * TURN;
-      const x = Math.sin(a) * radius * (small ? 1.25 : 1.2);
+      const x = Math.sin(a) * radius * (small ? 1.25 : low ? 1.05 : 1.2);
       // The extra step back keeps neighbours from cutting through the front card.
-      const z = (Math.cos(a) - 1) * radius * 1.15 - Math.min(far, 1) * radius * (small ? 0.95 : 0.8);
+      const z = (Math.cos(a) - 1) * radius * 1.15 - Math.min(far, 1) * radius * (small ? 0.95 : low ? 1.1 : 0.8);
       const y = d * pitch;
       const face = clamp(a * 46, -74, 74);
       el.style.visibility = "visible";
       el.style.opacity = String(show);
       el.style.zIndex = String(1000 + Math.round(z));
       el.style.transform = reduced
-        ? `translate(-50%, -50%) translate3d(${d * radius * 0.5}px, ${d * pitch}px, ${-far * 180}px)`
+        ? `translate(-50%, -50%) translate3d(${d * radius * 0.42}px, ${d * pitch}px, ${-far * 180}px)`
         : `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) rotateY(${face}deg) rotateZ(${speed * -0.9}deg) scale(${0.7 + 0.3 * at.show})`;
       el.style.setProperty("--dim", String(clamp(far * 0.3, 0, 0.62)));
     });
+    // Seen from above, cards further back ride higher. On phones that would push them out of the stage.
     if (helix.current && !reduced)
-      helix.current.style.transform = `rotateX(${-5 - speed * 2.2 - s.py * 4}deg) rotateY(${s.px * 7}deg)`;
+      helix.current.style.transform = `rotateX(${(small ? -2 : -5) - speed * 2.2 - s.py * 4}deg) rotateY(${s.px * 7}deg)`;
   }, [all, reduced]);
 
   const run = useCallback(() => {
@@ -253,6 +259,13 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
     };
   }, [goTo, place, run, reduced]);
 
+  // The stage also changes size without the window doing so: fonts arriving, or larger text.
+  useEffect(() => {
+    const seen = new ResizeObserver(place);
+    seen.observe(stage.current!);
+    return () => seen.disconnect();
+  }, [place]);
+
   // Remember the project in the address, and keep the rail in view.
   useEffect(() => {
     const id = window.setTimeout(() => settled.current(project.slug), 320);
@@ -337,10 +350,6 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
       aria-label="Project gallery"
     >
       <div ref={stick} className="spiral-stick" style={projectVars(project)}>
-        <div className="spiral-disc" aria-hidden="true">
-          <i key={project.slug} />
-        </div>
-
         <div
           ref={stage}
           className="spiral-stage"
@@ -354,6 +363,9 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
             run();
           }}
         >
+          <div className="spiral-disc" aria-hidden="true">
+            <i key={project.slug} />
+          </div>
           <div ref={helix} className="spiral-helix">
             {all.map((p) => {
               const i = slugs.indexOf(p.slug);
@@ -366,6 +378,7 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
                     else cards.current.delete(p.slug);
                   }}
                   to={`/work/${p.slug}`}
+                  state={{ from }}
                   className={`spiral-card ${current ? "is-current" : ""}`}
                   tabIndex={current ? 0 : -1}
                   aria-hidden={!current}
@@ -407,8 +420,12 @@ export function SpiralGallery({ all, visible, initialSlug, onSettle }: SpiralGal
               </ul>
           </div>
           <div className="spiral-do">
-            <VenomButton onClick={() => navigate(`/work/${project.slug}`)}>
-              Open {project.name} <ArrowRight size={18} className="nudge" aria-hidden="true" />
+            <VenomButton to={`/work/${project.slug}`} state={{ from }} label={`Open ${project.name}`}>
+              {/* Narrow screens show "Open" alone: the name is right above it. */}
+              <span>
+                Open<span className="spiral-open-name"> {project.name}</span>
+              </span>
+              <ArrowRight size={18} className="nudge" aria-hidden="true" />
             </VenomButton>
             <LiquidHeart slug={project.slug} name={project.name} />
             <button type="button" className="icon-btn" aria-label="Previous project" aria-disabled={safe === 0} onClick={() => goTo(safe - 1)}>

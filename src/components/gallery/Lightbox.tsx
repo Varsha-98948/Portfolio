@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Maximize2, X } from "lucide-react";
@@ -24,7 +24,7 @@ interface LightboxProps {
   noun: string;
 }
 
-/** Full-size viewing with arrows, swipe and Escape. Images are never cropped. */
+/** Full-size viewing with arrows, swipe and Escape. Images are never cropped, and a tap moves in closer. */
 export function Lightbox(props: LightboxProps) {
   const open = props.index !== null && Boolean(props.items[props.index]);
   return createPortal(<AnimatePresence>{open && <Viewer {...props} index={props.index!} />}</AnimatePresence>, document.body);
@@ -36,6 +36,27 @@ function Viewer({ items, index, onIndex, onClose, noun }: LightboxProps & { inde
   const way = useRef(1);
   const item = items[index];
   const many = items.length > 1;
+  const stage = useRef<HTMLDivElement>(null);
+  const swiped = useRef(false);
+  const [zoomed, setZoomed] = useState(false);
+
+  useEffect(() => setZoomed(false), [index]);
+
+  /** Moves in on the spot that was tapped, and back out on the next tap. */
+  const zoom = (e: MouseEvent<HTMLImageElement>) => {
+    e.stopPropagation();
+    if (swiped.current) return;
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - box.left) / box.width;
+    const y = (e.clientY - box.top) / box.height;
+    const img = e.currentTarget;
+    setZoomed(!zoomed);
+    if (!zoomed)
+      requestAnimationFrame(() => {
+        const el = stage.current;
+        if (el) el.scrollTo(img.offsetWidth * x - el.clientWidth / 2, img.offsetHeight * y - el.clientHeight / 2);
+      });
+  };
 
   const step = useCallback(
     (dir: number) => {
@@ -98,7 +119,7 @@ function Viewer({ items, index, onIndex, onClose, noun }: LightboxProps & { inde
         aria-label={`${item.title}, ${noun} ${index + 1} of ${items.length}`}
         tabIndex={-1}
       >
-        <div className="lightbox-stage">
+        <div ref={stage} className={`lightbox-stage ${zoomed ? "is-zoomed" : ""}`}>
           <AnimatePresence mode="popLayout" initial={false} custom={way.current}>
             <motion.img
               key={item.id}
@@ -107,8 +128,10 @@ function Viewer({ items, index, onIndex, onClose, noun }: LightboxProps & { inde
               width={item.width}
               height={item.height}
               draggable={false}
-              onClick={(e) => e.stopPropagation()}
-              drag={many && !reduced ? "x" : false}
+              onClick={zoom}
+              onPointerDown={() => (swiped.current = false)}
+              onDragStart={() => (swiped.current = true)}
+              drag={many && !reduced && !zoomed ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.6}
               onDragEnd={(_, info) => {

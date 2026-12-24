@@ -24,7 +24,8 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return [];
     try {
       const saved = window.localStorage.getItem("portfolio-favorites");
-      return saved ? (JSON.parse(saved) as string[]) : [];
+      const list: unknown = saved ? JSON.parse(saved) : [];
+      return Array.isArray(list) ? list.filter((slug): slug is string => typeof slug === "string") : [];
     } catch {
       return [];
     }

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import { Link } from "react-router-dom";
 import { EXPLODED, getProject } from "../../data/portfolio";
 import { useLowScreen, useReducedMotionPref } from "../../hooks/useCapabilities";
 
@@ -45,8 +44,8 @@ export function Exploded() {
           <div className="exploded-copy">
             <h2 className="h-lg">One button, taken apart.</h2>
             <p className="lead">
-              Saving a problem in <Link to="/work/greengrid">GreenGrid</Link> looks like a single tap. I built all four
-              layers underneath it, and I like working on every one of them.
+              Saving a problem looks like a single tap. I built all four layers underneath it, and I like working on
+              every one of them.
             </p>
             <ol>
               {EXPLODED.layers.map((layer, i) => (
@@ -78,7 +77,7 @@ export function Exploded() {
                       ))}
                     </ul>
                   ) : (
-                    <img src={project.gallery[2].src} alt="" loading="lazy" decoding="async" />
+                    <img src={project.gallery.find((s) => s.label === "Add a problem")!.src} alt="" loading="lazy" decoding="async" />
                   )}
                 </div>
               ))}

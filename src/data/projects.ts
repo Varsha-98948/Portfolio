@@ -3,12 +3,17 @@
  * search, the skills explorer and Aion Lite all read from this one list.
  *
  * - `listed: false` keeps a case study reachable by URL but out of the gallery.
- * - `selected: true` puts a project behind the gallery's "Selected" filter.
+ * - `selected: true` marks the ones to start with. They are suggested to visitors
+ *   who haven't saved anything yet, and listed on the resume page.
  */
 
 export interface ProjectScreen {
   src: string;
   label: string;
+  /** What the visitor is looking at, in one sentence. */
+  note?: string;
+  /** Whose screen it is, when one app serves several kinds of people. */
+  group?: string;
 }
 
 /** How the project is drawn when it appears as a cover. */
@@ -57,11 +62,21 @@ export interface Project {
   image?: string;
   gallery: ProjectScreen[];
   galleryNote?: string;
+  /** Heading above the screens. */
+  tourTitle?: string;
+  /** Which screen the tour opens on, counted from 0. */
+  tourStart?: number;
+  /** Shape of the browser captures, when they aren't the usual wide ones. */
+  screenRatio?: string;
+  /** The captures already have a phone drawn around them. */
+  framed?: boolean;
   /** Portrait phone captures need a different stage from browser captures. */
   portrait?: boolean;
   compare?: { before: ProjectScreen; after: ProjectScreen };
   credit?: { text: string; label: string; url: string };
   githubUrl?: string;
+  /** The live site opens on a sign-in form, so visitors are told before they click. */
+  gated?: boolean;
   liveUrl?: string;
 }
 
@@ -79,7 +94,7 @@ export const ALL_PROJECTS: Project[] = [
     statusKind: "live",
     platform: "Web",
     role: "Creator and full-stack developer",
-    team: "Built by Varsha, with a teammate who later added the Chrome extension.",
+    team: "I started it and built the core. Atharva Deshmukh joined later, worked on friends and progress, and built the Chrome extension.",
     year: "2026",
     description:
       "Every coding problem you solve becomes a real commit in your own GitHub repository, with your notes, complexity and streaks kept alongside it.",
@@ -95,6 +110,7 @@ export const ALL_PROJECTS: Project[] = [
       "Dashboard with streaks, topic and difficulty breakdowns and a 365-day calendar",
       "Solution revisions, search, filters and data export",
       "Friend requests and a friend's progress page",
+      "A Chrome extension, by a teammate, that saves accepted LeetCode solutions in one click",
     ],
     challenges: [
       "Making three files land as one commit, including in an empty repository",
@@ -129,16 +145,35 @@ export const ALL_PROJECTS: Project[] = [
     cover: "browser",
     image: `${web}/greengrid/01_Index.webp`,
     gallery: [
-      { src: `${web}/greengrid/01_Index.webp`, label: "Landing page" },
-      { src: `${web}/greengrid/05_Dashboard.webp`, label: "Dashboard" },
-      { src: `${web}/greengrid/07_Add_Problem.webp`, label: "Add a problem" },
-      { src: `${web}/greengrid/08_Search.webp`, label: "Search and filters" },
-      { src: `${web}/greengrid/06_Onboarding.webp`, label: "Onboarding" },
-      { src: `${web}/greengrid/02_Registration.webp`, label: "Registration" },
-      { src: `${web}/greengrid/03_Login.webp`, label: "Sign in" },
-      { src: `${web}/greengrid/04_Github_Authorization.webp`, label: "GitHub authorisation" },
-      { src: `${web}/greengrid/09_Settings.webp`, label: "Settings" },
+      {
+        src: `${web}/greengrid/01_Index.webp`,
+        label: "Landing page",
+        note: "The front page explains GreenGrid in three steps: connect GitHub, save your solution, and it gets committed for you.",
+      },
+      {
+        src: `${web}/greengrid/06_Onboarding.webp`,
+        label: "Choose a repository",
+        note: "Setup asks where your solutions should live: a new GitHub repository, or one you already have.",
+      },
+      {
+        src: `${web}/greengrid/07_Add_Problem.webp`,
+        label: "Add a problem",
+        note: "Fill in the title, platform, link, difficulty, language and topics, then add your code in the editor below.",
+      },
+      {
+        src: `${web}/greengrid/08_Search.webp`,
+        label: "Find an old solution",
+        note: "Look things up by title, topic, difficulty, language, platform or the date you solved them.",
+      },
+      {
+        src: `${web}/greengrid/05_Dashboard.webp`,
+        label: "Dashboard",
+        note: "Today's count, your streak, the total solved and the connected repository, above a 365-day calendar.",
+      },
     ],
+    tourStart: 2,
+    tourTitle: "From solved to saved",
+    galleryNote: "Captured on a brand new account, before anything was solved.",
     githubUrl: "https://github.com/Varsha-98948/GreenGrid",
     liveUrl: "https://varsha-98948.github.io/GreenGrid/",
   },
@@ -183,70 +218,27 @@ export const ALL_PROJECTS: Project[] = [
     cover: "browser",
     image: `${web}/nivaara/landing-light.webp`,
     gallery: [
-      { src: `${web}/nivaara/landing-light.webp`, label: "Landing page" },
-      { src: `${web}/nivaara/finder-411044.webp`, label: "Facilities near PIN 411044" },
-      { src: `${web}/nivaara/landing-dark.webp`, label: "Dark theme" },
+      {
+        src: `${web}/nivaara/landing-light.webp`,
+        label: "Landing page",
+        note: "An example card follows one headache from the first description, through a follow-up question, to a moderate urgency result.",
+      },
+      {
+        src: `${web}/nivaara/finder-411044.webp`,
+        label: "Somewhere to go",
+        note: "Searching PIN 411044 finds two primary health centres, each with directions, and a Call 112 button sits below them.",
+      },
+      {
+        src: `${web}/nivaara/landing-dark.webp`,
+        label: "The same page at night",
+        note: "The dark theme, which you switch on with the button in the top right corner.",
+      },
     ],
+    tourTitle: "From a symptom to somewhere to go",
+    screenRatio: "16 / 10",
     galleryNote: "Captured from the live site. The conversation card on the landing page is an example, not a real result.",
     githubUrl: "https://github.com/Varsha-98948/Nivara",
     liveUrl: "https://nivara-orpin.vercel.app",
-  },
-  {
-    slug: "braviaboost",
-    name: "BraviaBoost",
-    selected: true,
-    noun: "Television tuning",
-    category: "Device software",
-    chapter: "completed",
-    status: "Runs on a Sony BRAVIA",
-    statusKind: "device",
-    statusNote:
-      "This one can't be deployed to a URL. It runs on an actual 75-inch Sony BRAVIA television, controlled from a computer on the same network.",
-    platform: "Android TV",
-    role: "Adapted, extended and run on the device",
-    year: "2026",
-    description:
-      "A 2015 Sony BRAVIA with a cluttered home screen, reworked over the network: safer debloating, a clean launcher and a dock of the four apps that get used.",
-    overview:
-      "BraviaBoost connects to the television itself. A computer on the same Wi-Fi talks to the TV over the Android Debug Bridge, backs up its packages and settings, disables what isn't needed and installs a lightweight home screen. Nothing is rooted, nothing is uninstalled, and every step can be reversed.",
-    whyBuilt:
-      "The set is an older BRAVIA running Android 8 with around 1.5 GB of memory. The panel is still good. The software around it had become the problem.",
-    whatMakesDifferent:
-      "Generic debloat lists don't know which Sony and MediaTek packages carry HDMI, the tuner or casting. My version refuses to disable those, and a dry-run mode prints exactly what would happen before anything touches the TV.",
-    highlights: [
-      "Guards that refuse to disable HDMI, tuner and middleware packages",
-      "A second guard protecting Chromecast, screen mirroring and DLNA",
-      "Dry-run mode that previews every command and changes nothing",
-      "Unit tests for the guards, using a stand-in for the TV",
-      "Eleven unused apps hidden from the launcher and a four-app dock",
-    ],
-    challenges: [
-      "Separating removable apps from packages the television depends on",
-      "An ordering trap: Sony's own launcher helper has to stay until the new home screen is active",
-      "An eight-slot dock that looked sparse on the real screen, so it was rolled back to four",
-    ],
-    lessons: [],
-    stack: ["Python", "ADB", "PowerShell", "Android TV", "Java", "Python unittest"],
-    letter: 0.62,
-    colors: { field: "#2b0b0f", ink: "#fbe9e4", accent: "#ff6a55" },
-    cover: "television",
-    image: `${web}/braviaboost/03-four-app-dock.webp`,
-    gallery: [
-      { src: `${web}/braviaboost/03-four-app-dock.webp`, label: "Final four-app dock, 02:45" },
-      { src: `${web}/braviaboost/02-eight-slot-dock.webp`, label: "Eight-slot experiment, 02:32" },
-      { src: `${web}/braviaboost/01-first-launch.webp`, label: "First launch, 01:58" },
-    ],
-    galleryNote: "Captured from the television on 6 November 2026. The home network name is blurred.",
-    compare: {
-      before: { src: `${web}/braviaboost/01-first-launch.webp`, label: "01:58, first launch" },
-      after: { src: `${web}/braviaboost/03-four-app-dock.webp`, label: "02:45, personalised dock" },
-    },
-    credit: {
-      text: "BraviaBoost is built on CleanYourTV, an open-source toolkit by Gathin (MIT licence). The launcher, themes and core tools come from that project. The safety guards, dry-run mode, tests and tuning for this television are mine.",
-      label: "CleanYourTV on GitHub",
-      url: "https://github.com/Gathin23/cleanyourtv",
-    },
-    githubUrl: "https://github.com/Varsha-98948/BraviaBoost",
   },
   {
     slug: "lunaops",
@@ -290,11 +282,28 @@ export const ALL_PROJECTS: Project[] = [
     cover: "browser",
     image: `${web}/lunaops/lunaops_1.webp`,
     gallery: [
-      { src: `${web}/lunaops/lunaops_1.webp`, label: "Mission control" },
-      { src: `${web}/lunaops/lunaops_2.webp`, label: "Mission success" },
-      { src: `${web}/lunaops/lunaops_3.webp`, label: "Research mode" },
-      { src: `${web}/lunaops/lunaops_4.webp`, label: "Diagnostics" },
+      {
+        src: `${web}/lunaops/lunaops_1.webp`,
+        label: "Driving to the inspection site",
+        note: "The rover is driving itself to the Inspection Site, 68 m away, with a rough terrain alert on the left.",
+      },
+      {
+        src: `${web}/lunaops/lunaops_2.webp`,
+        label: "Inspecting the module",
+        note: "The rover has stopped, the Mission Success badge is up, and the status panel says it is inspecting the module.",
+      },
+      {
+        src: `${web}/lunaops/lunaops_3.webp`,
+        label: "Steering around rough terrain",
+        note: "With 154 m left to the Research Node, the rover is avoiding rough ground near a row of tilted panels.",
+      },
+      {
+        src: `${web}/lunaops/lunaops_4.webp`,
+        label: "Driving by hand",
+        note: "With Auto Navigate off, the rover sits on standby until you steer it with the direction pad in the corner.",
+      },
     ],
+    tourTitle: "Four moments from a drive",
     githubUrl: "https://github.com/Varsha-98948/lunaops",
     liveUrl: "https://lunaops.vercel.app/",
   },
@@ -340,13 +349,36 @@ export const ALL_PROJECTS: Project[] = [
     cover: "routes",
     image: `${web}/pravaaha/routes-3d.webp`,
     gallery: [
-      { src: `${web}/pravaaha/routes-3d.webp`, label: "Route network, tilted view" },
-      { src: `${web}/pravaaha/overview.webp`, label: "Dispatch overview" },
-      { src: `${web}/pravaaha/disruptions-preview.webp`, label: "Preview before replanning" },
-      { src: `${web}/pravaaha/replanned.webp`, label: "After a breakdown" },
-      { src: `${web}/pravaaha/compare.webp`, label: "Kept, moved or broken" },
+      {
+        src: `${web}/pravaaha/routes-3d.webp`,
+        label: "Route plan in 3D",
+        note: "Routes for two vans and a truck run out from Central Depot, with each vehicle's stops, times and load below.",
+      },
+      {
+        src: `${web}/pravaaha/overview.webp`,
+        label: "Dispatch overview",
+        note: "The sample day at a glance: 3 vehicles, 9 deliveries, 8 scheduled, 1 unassigned and none late.",
+      },
+      {
+        src: `${web}/pravaaha/disruptions-preview.webp`,
+        label: "Reporting a breakdown",
+        note: "Write that Van 2 broke down at 09:30, check the event it was turned into, then confirm the replan or reject it.",
+      },
+      {
+        src: `${web}/pravaaha/replanned.webp`,
+        label: "The plan without Van 2",
+        note: "Van 2 is empty, Van 1 and Truck 3 carry six stops, and three deliveries are left out for lack of capacity.",
+      },
+      {
+        src: `${web}/pravaaha/compare.webp`,
+        label: "Original vs revised",
+        note: "Each delivery's old and new slot sit side by side, marked kept, moved or broken.",
+      },
     ],
+    tourTitle: "What happens when a van breaks down",
+    screenRatio: "16 / 10",
     galleryNote: "Captured in demo mode with the app's own sample data. Locations and travel times are simulated.",
+    gated: true,
     githubUrl: "https://github.com/Varsha-98948/Pravaaha",
     liveUrl: "https://pravaaha-one.vercel.app",
   },
@@ -391,18 +423,62 @@ export const ALL_PROJECTS: Project[] = [
     portrait: true,
     image: `${web}/gallimart/09_Driver_Locations.webp`,
     gallery: [
-      { src: `${web}/gallimart/06_Buyer_Home.webp`, label: "Buyer: shops nearby" },
-      { src: `${web}/gallimart/07_Buyer_Inventory.webp`, label: "Buyer: browse a shop" },
-      { src: `${web}/gallimart/08_Buyer_Orders.webp`, label: "Buyer: orders" },
-      { src: `${web}/gallimart/03_Shopkeeper_Inventory.webp`, label: "Shopkeeper: inventory" },
-      { src: `${web}/gallimart/04_Shopkeeper_Add_Inventory.webp`, label: "Shopkeeper: add an item" },
-      { src: `${web}/gallimart/05_Shopkeeper_Orders.webp`, label: "Shopkeeper: orders" },
-      { src: `${web}/gallimart/09_Driver_Locations.webp`, label: "Delivery: locations" },
-      { src: `${web}/gallimart/10_Driver_Order_History.webp`, label: "Delivery: history" },
-      { src: `${web}/gallimart/01_Register.webp`, label: "Register" },
-      { src: `${web}/gallimart/02_Login.webp`, label: "Sign in" },
-      { src: `${web}/gallimart/11_Profile.webp`, label: "Profile" },
+      {
+        src: `${web}/gallimart/06_Buyer_Home.webp`,
+        label: "Shops nearby",
+        note: "The home tab lists nearby shops, here Gmart and Dairy, with how far away each one is.",
+        group: "Buying",
+      },
+      {
+        src: `${web}/gallimart/07_Buyer_Inventory.webp`,
+        label: "Inside a shop",
+        note: "Tap plus or minus under the Uncle Chipps or the Chocos Fills to set how many you want.",
+        group: "Buying",
+      },
+      {
+        src: `${web}/gallimart/08_Buyer_Orders.webp`,
+        label: "Order status",
+        note: "Each order shows the shop, the items and a status. Dairy's is placed and Gmart's is delivered.",
+        group: "Buying",
+      },
+      {
+        src: `${web}/gallimart/03_Shopkeeper_Inventory.webp`,
+        label: "Stock list",
+        note: "Every item with its price and how many are left, and a plus button in the corner for new ones.",
+        group: "Selling",
+      },
+      {
+        src: `${web}/gallimart/04_Shopkeeper_Add_Inventory.webp`,
+        label: "Add an item",
+        note: "A name, a price, a quantity, a description and a picture.",
+        group: "Selling",
+      },
+      {
+        src: `${web}/gallimart/05_Shopkeeper_Orders.webp`,
+        label: "Accept or reject",
+        note: "Each order has the customer's name, an order ID and a status, with Accept and Reject underneath.",
+        group: "Selling",
+      },
+      {
+        src: `${web}/gallimart/09_Driver_Locations.webp`,
+        label: "A delivery request",
+        note: "A map, the item, the customer's name and a rough distance. Take it, or pass.",
+        group: "Delivering",
+      },
+      {
+        src: `${web}/gallimart/10_Driver_Order_History.webp`,
+        label: "Past deliveries",
+        note: "Each delivery with its shop, customer, status and a rupee amount.",
+        group: "Delivering",
+      },
+      {
+        src: `${web}/gallimart/11_Profile.webp`,
+        label: "Profile",
+        note: "The driver's profile has an owl for a picture, with delivery history, help and logout below it.",
+        group: "Delivering",
+      },
     ],
+    tourTitle: "Three people, one app",
     githubUrl: "https://github.com/Varsha-98948/GalliMart",
   },
   {
@@ -440,18 +516,103 @@ export const ALL_PROJECTS: Project[] = [
     lessons: [],
     stack: ["React", "TypeScript", "Vite", "Node.js", "Neon Postgres", "Neon Auth", "CSS", "Web Speech API"],
     letter: 0.76,
-    colors: { field: "#c8bcf4", ink: "#1a1240", accent: "#0b7a55" },
+    colors: { field: "#2a2257", ink: "#ece9ff", accent: "#2fe3a6" },
     cover: "browser",
     image: `${web}/orbyt/dashboard.webp`,
     gallery: [
-      { src: `${web}/orbyt/dashboard.webp`, label: "Study dashboard" },
-      { src: `${web}/orbyt/editor.webp`, label: "Block editor" },
-      { src: `${web}/orbyt/palette.webp`, label: "Command palette" },
-      { src: `${web}/orbyt/automations.webp`, label: "Automation recipe" },
-      { src: `${web}/orbyt/blueprints.webp`, label: "Blueprints" },
+      {
+        src: `${web}/orbyt/dashboard.webp`,
+        label: "Study dashboard",
+        note: "Tasks sit beside dated milestones on the Study home screen, with recent and pinned pages just below.",
+      },
+      {
+        src: `${web}/orbyt/editor.webp`,
+        label: "Block editor",
+        note: "Operating systems notes built from blocks, with headings, bullets, a Python snippet and a task to tick off.",
+      },
+      {
+        src: `${web}/orbyt/palette.webp`,
+        label: "Command palette",
+        note: "One box to search pages and tasks, create a page or switch modes, with a keyboard shortcut beside each action.",
+      },
+      {
+        src: `${web}/orbyt/automations.webp`,
+        label: "Automation recipe",
+        note: "Press Run Now and the Weekly study setup recipe switches mode, creates a page and adds a milestone.",
+      },
+      {
+        src: `${web}/orbyt/blueprints.webp`,
+        label: "Ready-made blueprints",
+        note: "Pick a starting layout for Work, Study or Projects and customise it, or save the setup you have now.",
+      },
     ],
+    tourTitle: "Inside the workspace",
+    screenRatio: "16 / 10",
     galleryNote: "The real interface, filled with sample data.",
     githubUrl: "https://github.com/Varsha-98948/orbyt",
+  },
+  {
+    slug: "medicore",
+    noun: "Hospital records",
+    letter: 0.92,
+    colors: { field: "#123B3A", ink: "#E4F5E6", accent: "#9FD7C7" },
+    cover: "browser",
+    name: "MediCore",
+    category: "Healthcare",
+    chapter: "completed",
+    status: "Completed",
+    statusKind: "complete",
+    platform: "Web",
+    role: "Full-stack developer",
+    year: "2026",
+    description:
+      "One console for a hospital's day: patients, doctors, appointments, wards and bills, with a place to question the data in SQL.",
+    overview:
+      "MediCore keeps seven screens in one page. A bed, a bill or an appointment added in one place shows up in the totals on the others.",
+    whyBuilt:
+      "Hospital records come in every shape, so they sit in flexible documents. The people reading them still want straight answers. I wanted to see if one app could do both.",
+    whatMakesDifferent:
+      "Firestore doesn't speak SQL. I wrote a small interpreter that reads SELECT, WHERE, ORDER BY and LIMIT, and runs them over the hospital's records.",
+    highlights: [
+      "Patients, doctors, appointments, wards, beds and bills in one console",
+      "Ready-made SQL reports, and a box to write your own query",
+      "A dashboard with occupancy, revenue and pending admissions",
+    ],
+    challenges: [
+      "Turning a typed SQL query into something that runs over documents",
+      "Keeping patients, beds and bills in step with each other",
+    ],
+    lessons: [
+      "How data is stored shapes every layer built on top of it",
+      "Flexible storage still needs a clear way to ask questions",
+    ],
+    stack: ["JavaScript", "Firebase", "HTML", "CSS"],
+    image: `${web}/medicore/medicore_1.webp`,
+    gallery: [
+      {
+        src: `${web}/medicore/medicore_1.webp`,
+        label: "Dashboard",
+        note: "Patient, doctor, appointment and revenue totals sit above ward occupancy, recent bills and pending admissions.",
+      },
+      {
+        src: `${web}/medicore/medicore_13.webp`,
+        label: "SQL reports",
+        note: "Pick a ready-made report or write the SQL by hand, and the matching rows appear underneath.",
+      },
+      {
+        src: `${web}/medicore/medicore_2.webp`,
+        label: "Patient registry",
+        note: "All the patients in one table, with age, blood group, condition, assigned doctor and status.",
+      },
+      {
+        src: `${web}/medicore/medicore_8.webp`,
+        label: "Wards and beds",
+        note: "Cardiology has 1 of 15 beds taken, and the table lists who is in bed A 101.",
+      },
+    ],
+    tourTitle: "Inside the console",
+    galleryNote: "Sample records, not real patients.",
+    githubUrl: "https://github.com/Varsha-98948/MediCore",
   },
   {
     slug: "synczone",
@@ -495,19 +656,57 @@ export const ALL_PROJECTS: Project[] = [
     portrait: true,
     image: `${web}/synczone/05_Stud_Chat.webp`,
     gallery: [
-      { src: `${web}/synczone/05_Stud_Chat.webp`, label: "Student: class chat" },
-      { src: `${web}/synczone/07_Stud_Announcement.webp`, label: "Student: announcements" },
-      { src: `${web}/synczone/09_Stud_Assignment.webp`, label: "Student: assignments" },
-      { src: `${web}/synczone/06_Teach_Chat.webp`, label: "Teacher: class chat" },
-      { src: `${web}/synczone/08_Teach_Announcement.webp`, label: "Teacher: announcements" },
-      { src: `${web}/synczone/10_Teach_Assignment.webp`, label: "Teacher: assignments" },
-      { src: `${web}/synczone/11_Stud_Profile.webp`, label: "Student profile" },
-      { src: `${web}/synczone/12_Teach_Profile.webp`, label: "Teacher profile" },
-      { src: `${web}/synczone/01_Splash.webp`, label: "Splash" },
-      { src: `${web}/synczone/02_Login.webp`, label: "Sign in" },
-      { src: `${web}/synczone/03_Register.webp`, label: "Register" },
-      { src: `${web}/synczone/04_Forgot_Password.webp`, label: "Forgot password" },
+      {
+        src: `${web}/synczone/07_Stud_Announcement.webp`,
+        label: "Announcements",
+        note: "Notices arrive as cards, here a football and a cricket tournament, each with the time it was posted.",
+        group: "Students",
+      },
+      {
+        src: `${web}/synczone/05_Stud_Chat.webp`,
+        label: "Class chat",
+        note: "Messages and a yes or no poll share one class chat. A word in one message has been starred out by the filter.",
+        group: "Students",
+      },
+      {
+        src: `${web}/synczone/10_Teach_Assignment.webp`,
+        label: "Hand in an assignment",
+        note: "Add a title and description, choose a file and upload it. Everything already submitted is listed below.",
+        group: "Students",
+      },
+      {
+        src: `${web}/synczone/08_Teach_Announcement.webp`,
+        label: "Post an announcement",
+        note: "Pick a year, write a title and message and attach a file, with a separate button for polls.",
+        group: "Teachers",
+      },
+      {
+        src: `${web}/synczone/09_Stud_Assignment.webp`,
+        label: "Find assignments",
+        note: "Fetch assignments by year and department. This magnifying glass appears when there are none.",
+        group: "Teachers",
+      },
+      {
+        src: `${web}/synczone/01_Splash.webp`,
+        label: "Hello, owl",
+        note: "The app opens on an orange owl with one navy wing held out, above the SyncZone name.",
+        group: "Signing in",
+      },
+      {
+        src: `${web}/synczone/02_Login.webp`,
+        label: "Sign in",
+        note: "A roll number and a password, under an owl in a graduation cap.",
+        group: "Signing in",
+      },
+      {
+        src: `${web}/synczone/04_Forgot_Password.webp`,
+        label: "Reset your password",
+        note: "Send a reset email, enter the OTP and set a new password, all on one page.",
+        group: "Signing in",
+      },
     ],
+    tourTitle: "Two sides of one classroom",
+    framed: true,
     githubUrl: "https://github.com/Vallabh05/SyncZone",
   },
   {
@@ -552,14 +751,159 @@ export const ALL_PROJECTS: Project[] = [
     portrait: true,
     image: `${web}/tally/import-review.webp`,
     gallery: [
-      { src: `${web}/tally/import-review.webp`, label: "Review imported categories" },
-      { src: `${web}/tally/analytics-monthly.webp`, label: "Monthly cash flow" },
-      { src: `${web}/tally/analytics-categories.webp`, label: "Savings and categories" },
-      { src: `${web}/tally/dashboard-categories.webp`, label: "Top categories" },
-      { src: `${web}/tally/import-preview.webp`, label: "Statement preview" },
+      {
+        src: `${web}/tally/import-preview.webp`,
+        label: "Check the statement",
+        note: "The first few lines of the CSV and the format Tally detected, before anything is imported.",
+      },
+      {
+        src: `${web}/tally/import-review.webp`,
+        label: "Review the transactions",
+        note: "The sample statement gave 90 transactions, each with a category you can change from a dropdown.",
+      },
+      {
+        src: `${web}/tally/analytics-monthly.webp`,
+        label: "See the months",
+        note: "Six months of spending as bars, then income against expense from July to December.",
+      },
+      {
+        src: `${web}/tally/analytics-categories.webp`,
+        label: "See where it went",
+        note: "What was left over each month, then each category's total and its share of the spending.",
+      },
     ],
+    tourTitle: "A bank statement, made readable",
     galleryNote: "The Flutter app running with a made-up bank statement.",
     githubUrl: "https://github.com/DeadShotKira/Tally",
+  },
+  {
+    slug: "aion",
+    noun: "Second brain",
+    letter: 0.95,
+    colors: { field: "#C9BDF2", ink: "#1B1440", accent: "#5A3FD0" },
+    cover: "mascot",
+    name: "Aion",
+    category: "Personal AI",
+    chapter: "building",
+    status: "In development",
+    statusKind: "working",
+    platform: "Web",
+    role: "Designer and developer",
+    year: "2026",
+    statusNote:
+      "Today it runs on my own computer: add documents, ask about them and see where each answer came from. Tasks and project context come next.",
+    description:
+      "A second brain for thoughts, tasks and projects, so ideas stop scattering across ten different apps.",
+    overview:
+      "Give Aion a PDF or a text file and ask it something. It finds the passages that matter, answers from them and shows its sources. Aion Lite, the assistant on this site, is its small cousin.",
+    whyBuilt:
+      "My ideas, notes and project discussions end up everywhere. I want one place that keeps them connected and can bring them back when I need them.",
+    whatMakesDifferent:
+      "Nothing leaves the computer. The language model runs locally, so private notes stay private, and every answer points back to the passage it came from.",
+    highlights: [
+      "Reads PDF, text and Markdown files",
+      "Finds passages by meaning, not only by matching words",
+      "Lists the sources behind every answer",
+      "Remembers the last few turns of a conversation",
+    ],
+    challenges: [
+      "Designing a memory that stays organised over time",
+      "Splitting documents so each piece still makes sense alone",
+    ],
+    lessons: [
+      "Context makes AI far more useful than one-off answers",
+      "Good product design reduces effort instead of adding controls",
+    ],
+    stack: ["Python", "Streamlit", "Sentence Transformers", "FAISS", "Ollama"],
+    gallery: [],
+    githubUrl: "https://github.com/Varsha-98948/Aion",
+  },
+  {
+    slug: "triggerly",
+    noun: "Automation",
+    letter: 0.63,
+    colors: { field: "#f0c9b0", ink: "#3b1420", accent: "#b3311c" },
+    cover: "flow",
+    name: "Triggerly",
+    category: "Automation",
+    chapter: "building",
+    status: "In development",
+    statusKind: "working",
+    platform: "Web",
+    role: "Full-stack developer",
+    year: "2026",
+    statusNote:
+      "Accounts, webhooks and run logs work today. The first action, a Telegram message, is still a stand-in.",
+    description: "When something happens, do the boring part for me. An automation platform, built to find out how they work inside.",
+    overview:
+      "Each automation gets its own web address. When another service calls that address, Triggerly finds the automation behind it, runs its action and writes down how it went.",
+    whyBuilt:
+      "I use tools like this without seeing what they do. Building one is the best way to learn what sits between the trigger and the result.",
+    whatMakesDifferent:
+      "Every run leaves a record: what arrived, whether it finished, and the error if it didn't.",
+    highlights: [
+      "A private webhook address for every automation",
+      "A log entry for each run, from received to completed or failed",
+      "Sign-in, so everyone sees their own automations",
+    ],
+    challenges: [
+      "Recording a failed run without losing the reason it failed",
+      "Keeping triggers and actions separate, so new ones can be added",
+    ],
+    lessons: [
+      "Understanding why a system works is worth more than assembling tools",
+      "Small working features beat unfinished ambitious scopes",
+    ],
+    stack: ["React", "Vite", "Tailwind CSS", "JavaScript", "FastAPI", "Python", "Supabase"],
+    gallery: [],
+    githubUrl: "https://github.com/Varsha-98948/Triggerly",
+  },
+  {
+    slug: "braviaboost",
+    name: "BraviaBoost",
+    noun: "TV tune-up",
+    category: "Device software",
+    chapter: "completed",
+    status: "Runs on one TV",
+    statusKind: "device",
+    statusNote: "There's no link to visit. It runs on one 75-inch Sony BRAVIA, controlled from a computer on the same network.",
+    platform: "Android TV",
+    role: "Set up and adapted for one television",
+    year: "2026",
+    description:
+      "A slow television at home, cleaned up over the network with an open-source toolkit. A personal fix, not a product.",
+    overview:
+      "A computer on the same Wi-Fi talks to the TV over the Android Debug Bridge, backs up its settings, switches off what isn't needed and installs a lighter home screen. Nothing is rooted, nothing is uninstalled, and every step can be reversed.",
+    whyBuilt:
+      "The TV was slow, it kept throwing authentication errors, and I wanted to fix it for my own use.",
+    whatMakesDifferent:
+      "Most of this is CleanYourTV's work, not mine. My part was small: fitting it to this one set, and adding checks so it can't switch off HDMI, the tuner or casting.",
+    highlights: [
+      "A clean home screen with a dock of the four apps that get used",
+      "Checks that refuse to disable HDMI, the tuner or casting",
+      "A dry run that prints every command and changes nothing",
+    ],
+    challenges: [
+      "Telling removable apps apart from packages the television depends on",
+      "Sony's own launcher helper has to stay until the new home screen is active",
+    ],
+    lessons: [],
+    stack: ["Python", "ADB", "PowerShell", "Android TV"],
+    letter: 0.62,
+    colors: { field: "#2b0b0f", ink: "#fbe9e4", accent: "#ff6a55" },
+    cover: "television",
+    image: `${web}/braviaboost/03-four-app-dock.webp`,
+    gallery: [],
+    compare: {
+      before: { src: `${web}/braviaboost/01-first-launch.webp`, label: "01:58, first launch" },
+      after: { src: `${web}/braviaboost/03-four-app-dock.webp`, label: "02:45, four-app dock" },
+    },
+    credit: {
+      text: "BraviaBoost is built on CleanYourTV, an open-source toolkit by Gathin (MIT licence). The launcher, the themes and the core tools all come from there.",
+      label: "CleanYourTV on GitHub",
+      url: "https://github.com/Gathin23/cleanyourtv",
+    },
+    githubUrl: "https://github.com/Varsha-98948/BraviaBoost",
   },
   {
     slug: "wanderwave",
@@ -600,145 +944,12 @@ export const ALL_PROJECTS: Project[] = [
     cover: "ticket",
     gallery: [],
   },
-
-  {
-    slug: "medicore",
-    noun: "Hospital records",
-    letter: 0.92,
-    colors: { field: "#123B3A", ink: "#E4F5E6", accent: "#9FD7C7" },
-    cover: "browser",
-    name: "MediCore",
-    category: "Healthcare · data systems",
-    chapter: "completed",
-    status: "Completed",
-    statusKind: "complete",
-    platform: "Web",
-    role: "Full-Stack Developer",
-    year: "2026",
-    description:
-      "A web-based hospital management platform combining flexible NoSQL storage with a SQL-like query interface for healthcare records.",
-    overview:
-      "MediCore organizes core hospital workflows, from admissions and records to ward operations and billing, inside one console powered by flexible document storage and structured queries.",
-    whyBuilt:
-      "Built to explore how healthcare systems handle varied record types and whether NoSQL storage can still support the structured querying clinicians and operators expect.",
-    whatMakesDifferent:
-      "Combines flexible document storage with a SQL-like query interface so staff can search, filter and export varied healthcare records consistently.",
-    highlights: [
-      "Patient admissions directory and unified records management",
-      "SQL-like query console over flexible NoSQL document records",
-      "Operations desk and billing/discharge workflow screens",
-    ],
-    challenges: [
-      "Designing a flexible schema for varied healthcare records",
-      "Converting structured query commands into NoSQL operations",
-      "Keeping patients, billing and inventory modules consistent",
-    ],
-    lessons: [
-      "Data structure choices shape every layer of application design",
-      "Flexible storage still needs clear, predictable query interfaces",
-    ],
-    stack: ["NoSQL", "SQL-like Queries", "Firebase", "HTML", "CSS"],
-    image: "/assets/images/web/medicore/medicore_1.webp",
-    gallery: [
-      { src: "/assets/images/web/medicore/medicore_1.webp", label: "Admissions directory" },
-      { src: "/assets/images/web/medicore/medicore_2.webp", label: "Records view" },
-      { src: "/assets/images/web/medicore/medicore_3.webp", label: "Query console" },
-      { src: "/assets/images/web/medicore/medicore_4.webp", label: "Ward operations" },
-      { src: "/assets/images/web/medicore/medicore_5.webp", label: "Patient profile" },
-      { src: "/assets/images/web/medicore/medicore_6.webp", label: "Inventory view" },
-      { src: "/assets/images/web/medicore/medicore_7.webp", label: "Staff roster" },
-      { src: "/assets/images/web/medicore/medicore_8.webp", label: "Billing & claims" },
-      { src: "/assets/images/web/medicore/medicore_9.webp", label: "Discharge summary" },
-      { src: "/assets/images/web/medicore/medicore_10.webp", label: "Reports" },
-      { src: "/assets/images/web/medicore/medicore_11.webp", label: "Data explorer" },
-      { src: "/assets/images/web/medicore/medicore_12.webp", label: "System overview" },
-      { src: "/assets/images/web/medicore/medicore_13.webp", label: "Operations console" },
-    ],
-    githubUrl: "https://github.com/Varsha-98948/MediCore",
-  },
-  {
-    slug: "aion",
-    noun: "Second brain",
-    letter: 0.95,
-    colors: { field: "#C9BDF2", ink: "#1B1440", accent: "#5A3FD0" },
-    cover: "mascot",
-    name: "Aion",
-    category: "AI · personal intelligence",
-    chapter: "building",
-    status: "In development",
-    statusKind: "working",
-    platform: "Web",
-    role: "Designer & Developer",
-    year: "2026",
-    description:
-      "A personal intelligence system designed as a second brain for thoughts, memories, tasks and ongoing project context.",
-    overview:
-      "Aion brings scattered notes, tasks, conversations and project context into one connected workspace. Aion Lite, the assistant on this site, is its small cousin.",
-    whyBuilt:
-      "Ideas, notes, tasks and project discussions easily scatter across apps. Aion aims to keep everything connected so information surfaces when needed without losing context.",
-    whatMakesDifferent:
-      "Rather than an isolated chatbot, Aion is designed around persistent context, remembering ongoing projects, tasks and notes over time.",
-    highlights: [
-      "Connected workspace for notes, tasks, memories and projects",
-      "Context-aware conversation model",
-      "Aion Core local assistant prototype",
-    ],
-    challenges: [
-      "Designing a memory system that stays organized over time",
-      "Balancing ambitious AI concepts with a calm, simple interface",
-    ],
-    lessons: [
-      "Context makes AI far more useful than one-off responses",
-      "Good product design reduces effort instead of adding controls",
-    ],
-    stack: ["HTML5", "CSS3", "JavaScript", "OpenAI API", "Prompt Engineering", "Context Management"],
-    gallery: [],
-    githubUrl: "https://github.com/Varsha-98948/Aion",
-  },
-  {
-    slug: "triggerly",
-    noun: "Automation",
-    letter: 0.63,
-    colors: { field: "#f0c9b0", ink: "#3b1420", accent: "#b3311c" },
-    cover: "flow",
-    name: "Triggerly",
-    category: "Automation",
-    chapter: "building",
-    status: "In development",
-    statusKind: "working",
-    platform: "Web",
-    role: "Full-Stack Developer",
-    year: "2026",
-    description:
-      "A workflow automation platform built around conditional triggers, service integrations and observable execution runs.",
-    overview:
-      "Triggerly connects services through structured trigger-and-action workflows so repetitive background tasks stay understandable and easy to debug.",
-    whyBuilt:
-      "Built to understand how event-driven automation platforms work behind the scenes, from webhooks and conditions to execution logs and failure handling.",
-    whatMakesDifferent:
-      "Focuses on transparent execution: clear trigger conditions, structured service connections and inspectable run logs.",
-    highlights: [
-      "Conditional trigger-and-action workflow model",
-      "Multi-service integration architecture via webhooks & REST APIs",
-      "Workflow execution tracking and run logs",
-    ],
-    challenges: [
-      "Handling event processing, webhooks and background workflow runs",
-      "Managing failed runs and designing clear execution logs",
-    ],
-    lessons: [
-      "Understanding why systems work is more valuable than just assembling tools",
-      "Small working features beat unfinished ambitious scopes",
-    ],
-    stack: ["React", "Vite", "Tailwind CSS", "JavaScript", "FastAPI", "Python", "Webhooks", "REST APIs", "Supabase"],
-    gallery: [],
-    githubUrl: "https://github.com/Varsha-98948/Triggerly",
-  },
 ];
 
 /** Everything in the gallery. */
 export const PROJECTS = ALL_PROJECTS.filter((project) => project.listed !== false);
 
+/** The ones to start with. */
 export const SELECTED_PROJECTS = PROJECTS.filter((project) => project.selected);
 
 export const getProject = (slug?: string) =>
@@ -746,7 +957,7 @@ export const getProject = (slug?: string) =>
 
 /** Skills whose name in the toolkit differs from the name in a project's stack. */
 const SKILL_ALIASES: Record<string, string[]> = {
-  "Android (Java and XML)": ["Android", "Android TV"],
+  "Android (Java and XML)": ["Android"],
   "REST APIs": ["REST APIs", "Spring Boot", "GitHub API", "OpenRouter API", "Node.js"],
   PostgreSQL: ["PostgreSQL", "Neon Postgres"],
   GitHub: ["GitHub", "GitHub API", "GitHub OAuth", "GitHub Pages"],

@@ -16,7 +16,7 @@ body {
 }
 ::selection {
   background: var(--lamp);
-  color: #16203d;
+  color: #2a0f1a;
 }
 h1, h2, h3, h4 {
   font-family: var(--display);
@@ -45,6 +45,7 @@ main:focus { outline: none; }
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+.keep { display: inline-block; }
 .sr-only {
   position: absolute;
   width: 1px;

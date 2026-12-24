@@ -52,7 +52,7 @@ function CoverArt({ project, loading }: { project: Project; loading: "eager" | "
         </div>
       );
     case "phones": {
-      const [a, b, c] = project.slug === "gallimart" ? [0, 6, 3] : [0, 1, 4];
+      const [a, b, c] = project.slug === "gallimart" ? [6, 0, 3] : [0, 1, 3];
       return (
         <div className="frame-phones">
           {[a, b, c].map((at) => (

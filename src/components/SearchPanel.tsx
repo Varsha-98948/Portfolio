@@ -93,6 +93,7 @@ export function SearchPanel({ open, onClose, anchor }: SearchPanelProps) {
               aria-label="Search projects, skills and certificates"
               placeholder="Projects, skills, certificates"
               autoComplete="off"
+              maxLength={80}
               enterKeyHint="search"
               value={query}
               onChange={(e) => {
@@ -147,14 +148,14 @@ export function SearchPanel({ open, onClose, anchor }: SearchPanelProps) {
           )}
           {asked && !hits.length && (
             <div className="search-none">
-              <p>Nothing here matches “{asked}”.</p>
+              <p>Nothing here matches “{asked.length > 32 ? `${asked.slice(0, 30).trim()}…` : asked}”.</p>
               <button type="button" className="btn btn-line btn-sm" onClick={ask}>
                 Ask Aion Lite instead
               </button>
             </div>
           )}
           <p className="sr-only" role="status">
-            {asked ? `${hits.length} results` : ""}
+            {asked ? `${hits.length || "No"} result${hits.length === 1 ? "" : "s"}` : ""}
           </p>
         </motion.div>
       )}

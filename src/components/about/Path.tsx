@@ -2,8 +2,9 @@ import { useRef, type ReactNode } from "react";
 import { motion, useInView, useScroll, useSpring } from "motion/react";
 import { EDUCATION, EXPERIENCE, LEADERSHIP } from "../../data/portfolio";
 import { useReducedMotionPref } from "../../hooks/useCapabilities";
+import { RoleAt } from "../RoleAt";
 
-function Mark({ when, title, children }: { when: string; title: string; children?: ReactNode }) {
+function Mark({ when, title, children }: { when: string; title: ReactNode; children?: ReactNode }) {
   const ref = useRef<HTMLLIElement>(null);
   const reached = useInView(ref, { margin: "1000000px 0px -46% 0px" });
   return (
@@ -36,7 +37,7 @@ export function Path() {
             <h3>Experience</h3>
             <ol>
               {EXPERIENCE.map((x) => (
-                <Mark key={x.organization} when={x.period} title={`${x.role} | ${x.organization}`}>
+                <Mark key={x.organization} when={x.period} title={<RoleAt item={x} />}>
                   {x.detail && <p>{x.detail}</p>}
                 </Mark>
               ))}
@@ -63,7 +64,7 @@ export function Path() {
               <li key={x.role + x.organization}>
                 <strong>{x.role}</strong>
                 <span>{x.organization}</span>
-                <span>{x.detail ?? x.period}</span>
+                {(x.detail ?? x.period) && <span>{x.detail ?? x.period}</span>}
               </li>
             ))}
           </ul>

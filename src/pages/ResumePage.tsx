@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DownloadButton } from "../components/motion/DownloadButton";
 import { PdfViewer } from "../components/PdfViewer";
-import { Penned } from "../components/Pen";
+import { RoleAt } from "../components/RoleAt";
 import { ToggleSquash } from "../components/motion/ToggleSquash";
 import { EDUCATION, EXPERIENCE, LEADERSHIP, SELECTED_PROJECTS, SITE, SKILL_GROUPS } from "../data/portfolio";
 import { useTitle } from "../hooks/useTitle";
@@ -16,7 +16,7 @@ export function ResumePage() {
       <header className="wrap resume-head">
         <div>
           <h1 className="h-xl">
-            My journey, <Penned>on paper.</Penned>
+            My journey, <em>on paper.</em>
           </h1>
           <p className="lead">Education, technical skills, internships and projects, in one concise view.</p>
         </div>
@@ -37,7 +37,7 @@ export function ResumePage() {
               {EXPERIENCE.map((x) => (
                 <li key={x.organization}>
                   <h3>
-                    {x.role} | {x.organization}
+                    <RoleAt item={x} />
                   </h3>
                   <span>{x.period}</span>
                   {x.detail && <p>{x.detail}</p>}
@@ -94,9 +94,9 @@ export function ResumePage() {
               {LEADERSHIP.map((x) => (
                 <li key={x.role + x.organization}>
                   <h3>
-                    {x.role} | {x.organization}
+                    <RoleAt item={x} />
                   </h3>
-                  {/^\d/.test(x.period) && <span>{x.period}</span>}
+                  {x.period && <span>{x.period}</span>}
                   {x.detail && <p>{x.detail}</p>}
                 </li>
               ))}

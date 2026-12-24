@@ -4,15 +4,19 @@ import { Link } from "react-router-dom";
 interface VenomButtonProps {
   children: ReactNode;
   to?: string;
+  /** Passed along with `to`, such as where to go back to. */
+  state?: unknown;
   href?: string;
   external?: boolean;
   onClick?: () => void;
   className?: string;
+  /** For when the visible words are not the whole name. */
+  label?: string;
   type?: "button" | "submit";
 }
 
 /** The primary action. Colour spreads from where the pointer lands. */
-export function VenomButton({ children, to, href, external, onClick, className = "", type = "button" }: VenomButtonProps) {
+export function VenomButton({ children, to, state, href, external, onClick, className = "", label, type = "button" }: VenomButtonProps) {
   const drop = useRef<HTMLSpanElement>(null);
   const aim = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -24,6 +28,7 @@ export function VenomButton({ children, to, href, external, onClick, className =
     onPointerEnter: aim,
     onPointerLeave: aim,
     onClick,
+    "aria-label": label,
   };
   const inner = (
     <>
@@ -31,7 +36,7 @@ export function VenomButton({ children, to, href, external, onClick, className =
       {children}
     </>
   );
-  if (to) return <Link to={to} {...shared}>{inner}</Link>;
+  if (to) return <Link to={to} state={state} {...shared}>{inner}</Link>;
   if (href)
     return (
       <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} {...shared}>

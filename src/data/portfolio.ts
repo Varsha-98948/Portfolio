@@ -20,11 +20,15 @@ export interface ExperienceItem {
 
 export const SITE = {
   name: "Varsha Jairam",
-  roles: ["Computer engineering student", "Software developer", "Product and UI/UX enthusiast"],
   location: "Pune, Maharashtra, India",
+  timeZone: "IST, UTC+5:30",
+  working: "Remote or hybrid",
+  replies: "Within a day",
   email: "Varsha.98948@gmail.com",
   github: "https://github.com/Varsha-98948",
   linkedin: "https://www.linkedin.com/in/varsha-jairam-6b0738358",
+  /** Paste the profile address here and the link appears in the footer, on the contact page and in Aion's answers. */
+  leetcode: "https://leetcode.com/u/Varsha98948/",
   resumePdf: "/assets/pdf/Varsha-Jairam-Resume.pdf",
 };
 
@@ -72,15 +76,14 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
 ];
 
-export const LEADERSHIP: ExperienceItem[] = [
+/** Only the ones with a known date carry one. */
+export const LEADERSHIP: (Omit<ExperienceItem, "period"> & { period?: string })[] = [
   {
-    period: "Leadership",
     role: "Secretary",
     organization: "Computer Club",
     detail: "Organised technical events and student initiatives.",
   },
   {
-    period: "Team",
     role: "Problem Statement Team Member",
     organization: "RoboHawk",
   },
@@ -159,7 +162,7 @@ export const SKILL_NOTES: Record<string, string> = {
 };
 
 /**
- * One GreenGrid feature, taken apart for the exploded view on the homepage.
+ * One GreenGrid feature, taken apart for the exploded view on its own page.
  * Routes and tables are the real ones from the GreenGrid repository.
  */
 export const EXPLODED = {

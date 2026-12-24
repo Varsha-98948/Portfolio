@@ -1,29 +1,40 @@
 import { useState, type FormEvent } from "react";
-import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
-import { AionFace } from "../components/aion/AionFace";
-import { Penned } from "../components/Pen";
+import { useLocation } from "react-router-dom";
+import { ArrowRight, ArrowUpRight, Code2, Github, Linkedin } from "lucide-react";
 import { CheckmarkDraw } from "../components/motion/CheckmarkDraw";
 import { CopyButton } from "../components/motion/CopyButton";
 import { FloatingField } from "../components/motion/FloatingField";
 import { VenomButton } from "../components/motion/VenomButton";
 import { SITE } from "../data/portfolio";
-import { openAion } from "../lib/aion/events";
 import { useTitle } from "../hooks/useTitle";
 
 const LIMIT = 1200;
+
+/** The browser accepts spaces and "a@b", so those are caught here, in the browser's own message bubble. */
+const MISSING: Record<string, string> = { name: "Please add your name", email: "Please add an email I can reply to", subject: "Please add a subject", message: "Please write a message" };
 
 export function ContactPage() {
   useTitle("Contact");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
+  // Other pages can suggest a subject, such as the one for finding everything on the wall.
+  const suggested = (useLocation().state as { subject?: string } | null)?.subject ?? "";
+  const [subject, setSubject] = useState(suggested);
   const [message, setMessage] = useState("");
   const [drafted, setDrafted] = useState(false);
 
   const body = `${message.trim()}\n\n${name.trim()}\n${email.trim()}`;
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    for (const [key, say] of Object.entries(MISSING)) {
+      const field = e.currentTarget.elements.namedItem(key) as HTMLInputElement;
+      const value = field.value.trim();
+      if (value && (key !== "email" || /@[^@\s]+\.[^@\s.]{2,}$/.test(value))) continue;
+      field.setCustomValidity(say);
+      field.reportValidity();
+      return;
+    }
     window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(subject.trim())}&body=${encodeURIComponent(body)}`;
     setDrafted(true);
   };
@@ -33,11 +44,10 @@ export function ContactPage() {
       <div className="wrap contact-grid">
         <header>
           <h1>
-            Let's start a <Penned>conversation.</Penned>
+            Let's start a <em>conversation.</em>
           </h1>
           <p className="lead">
-            I'm looking for opportunities where I can learn, contribute and build meaningful software. Open to
-            internships, collaborations, and conversations with people working on interesting ideas.
+            I'm looking for places where I can learn, contribute and build software that matters to somebody.
           </p>
           <div className="contact-mail">
             <a href={`mailto:${SITE.email}`} className="sweep">
@@ -54,19 +64,21 @@ export function ContactPage() {
               </a>
             </li>
             <li>
-              <a href={`https://mail.google.com/mail/?view=cm&to=${SITE.email}`} target="_blank" rel="noreferrer" className="link">
-                <Mail size={18} aria-hidden="true" />
-                <span className="sweep">Gmail</span>
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            </li>
-            <li>
               <a href={SITE.linkedin} target="_blank" rel="noreferrer" className="link">
                 <Linkedin size={18} aria-hidden="true" />
                 <span className="sweep">LinkedIn</span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             </li>
+            {SITE.leetcode && (
+              <li>
+                <a href={SITE.leetcode} target="_blank" rel="noreferrer" className="link">
+                  <Code2 size={18} aria-hidden="true" />
+                  <span className="sweep">LeetCode</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </li>
+            )}
           </ul>
           <dl className="contact-facts">
             <div>
@@ -75,35 +87,28 @@ export function ContactPage() {
             </div>
             <div>
               <dt>Time zone</dt>
-              <dd>IST, UTC+5:30</dd>
+              <dd>{SITE.timeZone}</dd>
             </div>
             <div>
               <dt>Working</dt>
-              <dd>Remote or hybrid</dd>
+              <dd>{SITE.working}</dd>
             </div>
             <div>
               <dt>I reply</dt>
-              <dd>Within a day</dd>
+              <dd>{SITE.replies}</dd>
             </div>
           </dl>
-          <button type="button" className="contact-aion" onClick={() => openAion()}>
-            <AionFace size={64} />
-            <span>
-              <strong>Curious first?</strong>
-              <span className="sweep">Ask Aion Lite anything about my work</span>
-            </span>
-          </button>
         </header>
 
         <form
           onSubmit={submit}
+          onInput={(e) => (e.target as HTMLInputElement).setCustomValidity("")}
           aria-label="Write an email"
           className="contact-form"
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === "Enter") e.currentTarget.requestSubmit();
           }}
         >
-          <p className="hand contact-hand">always happy to connect</p>
           <div className="contact-two">
             <FloatingField label="Your name" name="name" autoComplete="name" required value={name} onChange={setName} />
             <FloatingField label="Your email" name="email" type="email" autoComplete="email" required value={email} onChange={setEmail} />
@@ -127,7 +132,7 @@ export function ContactPage() {
                 <CopyButton text={`Subject: ${subject}\n\n${body}`} label="Copy the message" className="btn btn-line btn-sm" />
               </>
             ) : (
-              <p>This opens a draft in your own email app. Nothing is sent or stored from this page. Ctrl and Enter works too.</p>
+              <p>This opens a draft in your own email app. Nothing is sent or stored from this page.</p>
             )}
           </div>
         </form>
