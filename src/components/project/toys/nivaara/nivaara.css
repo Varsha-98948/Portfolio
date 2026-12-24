@@ -1,0 +1,30 @@
+/* panel.ts lays out the dial (--dx, --dy, --dk) and hangs the signs (--sw, --sh). */
+.care { padding-inline: var(--gutter); user-select: none; -webkit-user-select: none; }
+.care canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.care-dial { position: absolute; left: calc(var(--dx) - var(--dk) * 1.6); top: calc(var(--dy) - var(--dk) * 1.6); width: calc(var(--dk) * 3.2); height: calc(var(--dk) * 3.2); border-radius: 50%; cursor: grab; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.care-dial:active { cursor: grabbing; }
+.care-dial:focus-visible { outline: 3px solid var(--pi); outline-offset: 3px; }
+.care-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.care-dial text { font-family: var(--display); font-size: 0.185px; text-anchor: middle; fill: #2b160d; opacity: 0.9; letter-spacing: 0.002px; }
+.care-dial g:last-child text { fill: #fff3df; }
+.care-dial [data-on] text { opacity: 1; }
+
+.care-signs { position: absolute; inset: 0; pointer-events: none; }
+.care-sign {
+  --plate: #fff6e6; --rim: #2b160d; color: #2b160d;
+  position: absolute; left: 0; top: 0; width: var(--sw); height: var(--sh); transform-origin: 0 0; pointer-events: auto; visibility: hidden;
+  display: flex; align-items: center; justify-content: center; gap: calc(var(--sh) * 0.17); padding-inline: calc(var(--sh) * 0.3); border-radius: calc(var(--sh) * 0.15);
+  /* Enamel on steel: a gloss across the top, a raised edge, and a line painted inside it. */
+  background: linear-gradient(174deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.1) 34%, transparent 35%, rgba(40, 10, 6, 0.12)), var(--plate);
+  box-shadow: inset 0 0 0 calc(var(--sh) * 0.045) var(--plate), inset 0 0 0 calc(var(--sh) * 0.07) color-mix(in srgb, var(--rim) 70%, var(--plate)), inset 0 2px 1px rgba(255, 255, 255, 0.75), inset 0 -3px 3px rgba(40, 10, 6, 0.3), 0 1px 1px rgba(50, 18, 10, 0.5), 7px 13px 16px -3px rgba(60, 24, 12, 0.42);
+}
+[data-theme="dark"] .care-sign { filter: brightness(0.86) sepia(0.12); box-shadow: inset 0 0 0 calc(var(--sh) * 0.045) var(--plate), inset 0 0 0 calc(var(--sh) * 0.07) color-mix(in srgb, var(--rim) 70%, var(--plate)), inset 0 2px 1px rgba(255, 236, 200, 0.6), inset 0 -3px 3px rgba(20, 4, 4, 0.4), 6px 14px 20px -2px rgba(8, 2, 4, 0.7); }
+.care-sign.is-call { --plate: #b9222f; --rim: #fff3df; color: #fff6e8; }
+.care-sign.is-care { --plate: #1f5560; --rim: #fff3df; color: #fff6e8; }
+.care-sign.is-warning { --plate: #e9ac3b; }
+/* A brass ring round the hole in each upper corner. */
+.care-sign::before, .care-sign::after { content: ""; position: absolute; top: calc(var(--sh) * 0.1); width: calc(var(--sh) * 0.1); height: calc(var(--sh) * 0.1); border-radius: 50%; background: #3a1c10; box-shadow: 0 0 0 calc(var(--sh) * 0.026) #d9a94f; }
+.care-sign::before { left: calc(var(--sh) * 0.11); }
+.care-sign::after { right: calc(var(--sh) * 0.11); }
+.care-sign svg { flex: none; width: calc(var(--sh) * 0.5); height: calc(var(--sh) * 0.5); fill: currentColor; }
+.care-sign span { font-family: var(--display); font-size: calc(var(--sh) * 0.46); line-height: 1; white-space: nowrap; padding-top: 0.08em; }

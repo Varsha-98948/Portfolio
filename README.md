@@ -7,6 +7,7 @@ A personal portfolio for selected software projects, product experiments and pro
 - React Router
 - Motion for React
 - Lucide icons
+- Three.js for the shelf on About and the stand on Work, Matter.js for the blocks
 - Hand-written CSS in `src/styles`, one file per area
 
 ## Development
@@ -28,6 +29,10 @@ npm run dev
 - `src/components/about/Skills.tsx`: the blocks. Tools and groups come from `SKILL_GROUPS`, what a block says from `SKILL_NOTES`, and logos from `src/data/tool-icons.ts`. They are drawn and dropped in `about/toybox`, with Matter.js.
 - `src/components/about/Path.tsx`: the cable with a bulb for every date, and the badges under it. The cable itself is `src/lib/rope.ts`.
 - `src/lib/paperPlane.ts`: how the letter on Contact folds and flies off. The email draft opens first, whatever the animation does.
+- `src/components/home/WorkIndex.tsx`: the five pictures on the homepage wall (`HUNG`). `home/hang.ts` swings them, and `src/components/ContactBand.tsx` is the front door below.
+- `src/components/work/stand`: the brass stand on Work, drawn with Three.js. The short line under each project is in `work/lines.ts`.
+- `src/components/project/toys`: the thing to play with at the top of each project page. The rules for a new one are at the top of `index.ts`; a project that isn't listed there shows its cover. What the toys contain (beds, messages, bank rows and so on) is made up.
+- `src/components/resume/Printer.tsx` prints the resume page, and `src/components/lost` is the television on the 404 page.
 - `src/components/home/Hero.tsx`: the wall, the light and the five hidden signs (`SIGNS`). Their places on the wall are in `src/styles/hero.css`. A new photo needs new files in `assets/images/web/profile`: `varsha-cutout.webp` and `varsha-shadow.webp` for the wall, `varsha-framed.webp` for the frame on About, and a new `assets/images/web/share.jpg`.
 - `vite.config.ts`: `SITE_URL` is the published address. Shared links and their picture (`assets/images/web/share.jpg`) use it, so change it if the site moves.
 - `src/context/FavoritesContext.tsx`: projects a visitor saves with the heart. They stay in that browser and show under "Saved by you" on the Work page.

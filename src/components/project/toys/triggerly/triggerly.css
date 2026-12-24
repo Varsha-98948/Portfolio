@@ -1,0 +1,34 @@
+/* machine.ts lays out the buttons, the printer (--px, --py, --kp) and the brass mouth beside it (--mx, --my). */
+.chute { padding-inline: var(--edge); user-select: none; -webkit-user-select: none; --parts: url("/assets/images/web/toys/triggerly-parts-light.webp"); }
+[data-theme="dark"] .chute { --parts: url("/assets/images/web/toys/triggerly-parts-dark.webp"); }
+.chute canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* The brass push is painted on the canvas. The address under it is an enamel plate that hides where the ball comes out. */
+.chute-call { position: absolute; padding: 0; background: none; cursor: pointer; border-radius: 12px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.chute-call span {
+  position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 76%; padding: 0.3em 0.7em 0.16em; border-radius: 0.28em; text-align: center; white-space: nowrap;
+  font-family: var(--display); font-size: clamp(18px, calc(var(--k) * 0.235), 30px); line-height: 1.05; color: #fff3e2;
+  background: linear-gradient(174deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 36%, transparent 37%, rgba(20, 0, 6, 0.2)), #4a1a2a;
+  box-shadow: inset 0 0 0 2px #4a1a2a, inset 0 0 0 3px rgba(255, 233, 210, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.5), 0 1px 1px rgba(50, 14, 10, 0.5), 4px 8px 11px -2px rgba(70, 26, 14, 0.46);
+}
+[data-theme="dark"] .chute-call span { filter: brightness(0.9); box-shadow: inset 0 0 0 2px #4a1a2a, inset 0 0 0 3px rgba(255, 224, 190, 0.6), inset 0 2px 1px rgba(255, 230, 200, 0.4), 4px 9px 14px -2px rgba(8, 2, 4, 0.8); }
+.chute-call:hover span { translate: -50% -1px; }
+.chute-call:focus-visible { outline: 3px solid var(--pi); outline-offset: 4px; }
+
+.chute-printer, .chute-mouth { position: absolute; background-image: var(--parts); pointer-events: none; }
+.chute-printer { left: var(--px); top: var(--py); }
+.chute-mouth { left: var(--mx); top: var(--my); }
+.chute-paper { position: absolute; left: calc(var(--px) - var(--kp) * 0.96); width: calc(var(--kp) * 1.92); top: var(--roll); height: calc(var(--py) - var(--kp) * 0.72 - var(--roll)); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; padding-right: 0; }
+.chute-paper ol {
+  position: relative; margin: 0; padding: 22px clamp(7px, calc(var(--kp) * 0.12), 14px) 9px; list-style: none; color: #3b1420; font-size: clamp(0.86rem, calc(var(--kp) * 0.158), 1.14rem); line-height: 1.2;
+  background: linear-gradient(90deg, rgba(120, 70, 40, 0.12), transparent 9% 90%, rgba(120, 70, 40, 0.16)), linear-gradient(transparent calc(100% - 46px), rgba(70, 26, 14, 0.24)), #fffaf0;
+  /* Torn off along the top. */
+  -webkit-mask: conic-gradient(from 135deg at top, transparent 25%, #000 0) 0 0 / 10px 6px repeat-x, linear-gradient(#000 0 0) 0 5.5px / 100% 100% no-repeat; mask: conic-gradient(from 135deg at top, transparent 25%, #000 0) 0 0 / 10px 6px repeat-x, linear-gradient(#000 0 0) 0 5.5px / 100% 100% no-repeat;
+}
+[data-theme="dark"] .chute-paper ol { background: linear-gradient(90deg, rgba(60, 26, 20, 0.2), transparent 9% 90%, rgba(60, 26, 20, 0.24)), linear-gradient(transparent calc(100% - 46px), rgba(30, 8, 8, 0.4)), #e3cfb6; }
+.chute-paper li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; padding: 4px 0 3px; border-bottom: 1.5px dotted rgba(59, 20, 32, 0.28); }
+.chute-paper li[hidden] { display: none; }
+.chute-paper li:last-child { border-color: transparent; }
+.chute-paper b { font-weight: 750; }
+.chute-paper [data-state="received"] span { opacity: 0.8; }
+.chute-paper [data-state="failed"] span { color: #a8230f; font-weight: 750; }
+.chute-paper em { flex: 0 0 100%; font-style: normal; font-size: 0.93em; color: #a8230f; }

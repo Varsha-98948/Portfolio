@@ -77,7 +77,9 @@ export function Skills() {
               onTidy: setTidy,
               onBuilt: (slug) => {
                 setBuilt(slug);
-                if (!slug) setWanted(null);
+                if (!slug) return setWanted(null);
+                const r = sign.current!.getBoundingClientRect();
+                if (r.top < 62 || r.bottom > window.innerHeight) sign.current!.scrollIntoView({ block: "end", behavior: still ? "instant" : "smooth" });
               },
             });
             box.choose(now.current.skill ?? "");
@@ -115,6 +117,8 @@ export function Skills() {
     setBuilt(null);
     setWanted(next);
     toybox.current?.build(next);
+    // On a low screen the plate may be above what is in view.
+    if (next && sign.current!.getBoundingClientRect().top < 200) stage.current!.scrollIntoView({ block: "start", behavior: still ? "instant" : "smooth" });
   };
   const toss = () => {
     if (!toybox.current) return;

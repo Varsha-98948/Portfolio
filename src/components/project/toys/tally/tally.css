@@ -1,0 +1,77 @@
+/* A statement under a brass roller, and what was spent as piles of coins. */
+.sums { container-type: size; user-select: none; -webkit-user-select: none; }
+.sums-paper {
+  position: absolute; left: var(--edge, var(--gutter)); top: 6px; bottom: 74px; width: min(46cqw, 640px); display: flex; flex-direction: column; padding: 16px clamp(16px, 2.200cqw, 34px) 44px; border-radius: 3px; color: #14302c;
+  background: linear-gradient(100deg, transparent 80%, rgba(80, 60, 30, 0.12)), #fffaf0; box-shadow: inset 0 0 0 1px rgba(60, 40, 20, 0.14), 1px 2px 2px rgba(60, 40, 20, 0.4), 6px 7px 0 #e4d6ba, 14px 28px 26px -6px rgba(0, 18, 20, 0.62);
+}
+.sums-head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 14px; font-weight: 600; }
+.sums-head b { font-family: var(--display); font-size: 1.75rem; font-weight: 400; line-height: 1.1; }
+.sums-rows { position: relative; flex: 1; min-height: 0; margin-top: 12px; }
+.sums-rows ul { height: 100%; display: grid; grid-auto-rows: minmax(0, 1fr); }
+.sums-rows li { display: grid; grid-template-columns: 4em minmax(0, 1fr) auto; align-items: center; column-gap: 6px; border-top: 1.5px solid rgba(20, 48, 44, 0.16); font-weight: 560; }
+.sums-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; min-width: 0; line-height: 1.25; }
+.sums-what b { font-size: 1.1em; font-weight: 700; }
+.sums-what small { font-size: 0.95em; color: #4a5f5a; white-space: nowrap; }
+.sums-secret { position: relative; display: inline-block; margin-left: 5px; font-weight: 700; color: #a02338; }
+.sums-secret::after { content: ""; position: absolute; inset: 1px -4px; border-radius: 2px; background: #171310; scale: 0 1; transform-origin: 0 50%; }
+.sums-rows li[data-done] .sums-secret::after { scale: 1 1; transition: scale 220ms var(--ease); }
+.sums-amount { font-weight: 700; font-size: 1.1em; transition: opacity 200ms; }
+.sums-rows li[data-done] .sums-amount { opacity: 0.45; }
+.sums-roller { --at: 0; position: absolute; z-index: 2; left: -44px; right: -44px; top: calc(var(--at) * (100% + 26px)); height: 60px; margin-top: -34px; cursor: grab; touch-action: none; border-radius: 30px; -webkit-tap-highlight-color: transparent; }
+.sums-roller[data-held] { cursor: grabbing; }
+.sums-roller:focus-visible { outline: 3px solid var(--pi); outline-offset: 0; }
+/* The barrel, its two end caps, and marks that turn as it rolls. */
+.sums-roller::before { content: ""; position: absolute; left: 26px; right: 26px; top: 11px; bottom: 11px; border-radius: 5px; background: repeating-linear-gradient(90deg, rgba(90, 50, 8, 0.2) 0 1.5px, transparent 1.5px 13px), linear-gradient(#8a5a1c, #ffeab0 22%, #e0ae4e 42%, #a8742a 72%, #5f3a10); box-shadow: 0 12px 12px -2px rgba(40, 24, 8, 0.55); }
+.sums-roller::after { content: ""; position: absolute; left: 30px; right: 30px; top: 12px; bottom: 12px; border-radius: 5px; background: linear-gradient(transparent 40%, rgba(255, 246, 214, 0.75) 47%, transparent 54%) 0 calc(var(--at) * 900px) / 100% 38px; opacity: 0.6; }
+.sums-roller > i::before, .sums-roller > i::after { content: ""; position: absolute; z-index: 1; top: 3px; bottom: 3px; width: 32px; border-radius: 9px; background: linear-gradient(#5a1427, #c6506c 24%, #94203f 48%, #4a0c20); box-shadow: 4px 12px 10px -1px rgba(20, 10, 8, 0.5); }
+.sums-roller > i::before { left: 0; }
+.sums-roller > i::after { right: 0; }
+.sums-side { position: absolute; right: var(--edge, var(--gutter)); bottom: 74px; top: 6px; width: min(38cqw, 540px); }
+.sums-piles { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; padding: 0 16px; }
+/* The shelf the piles stand on. */
+.sums-piles::before { content: ""; position: absolute; left: 0; right: 0; bottom: 60px; height: 26px; border-radius: 4px; background: linear-gradient(rgba(255, 236, 206, 0.55), rgba(255, 236, 206, 0.1) 40%, rgba(40, 12, 8, 0.4)), url("/assets/images/web/profile/desk.webp") 0 0 / 700px, #8a5434; background-blend-mode: normal, soft-light, normal; box-shadow: 8px 18px 18px -2px rgba(0, 18, 20, 0.6); }
+.sums-pile { position: relative; display: grid; justify-items: center; }
+.sums-coins { position: relative; display: block; width: 74%; max-width: 92px; height: 200px; margin-bottom: 28px; }
+.sums-coins i {
+  position: absolute; left: calc(mod(var(--i) * 7, 5) * 1px - 2px); bottom: calc(var(--i) * 12px); width: 100%; aspect-ratio: 92 / 34; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(150, 96, 24, 0.55) 60%, transparent 62%, transparent 70%, rgba(150, 96, 24, 0.5) 73%, transparent 78%), linear-gradient(100deg, #ffe9ac, #e2b04c 50%, #b98228);
+  box-shadow: 0 3px 0 #a8742a, 0 6px 0 #d9a748, 0 10px 0 #8a5a1c, 0 11px 1px #5f3a10; animation: sums-drop 420ms calc(var(--i) * 26ms) cubic-bezier(0.5, 0, 0.9, 0.6) backwards;
+}
+.sums-coins i:first-child { filter: drop-shadow(7px 8px 5px rgba(0, 18, 20, 0.5)); }
+@keyframes sums-drop { from { translate: 0 -230px; opacity: 0; } 30% { opacity: 1; } }
+.sums-plate { position: relative; display: grid; justify-items: center; height: 60px; align-content: end; line-height: 1.2; font-weight: 600; white-space: nowrap; }
+.sums-plate b { font-family: var(--display); font-size: clamp(1.15rem, 1.6cqw, 1.45rem); font-weight: 400; line-height: 1.05; }
+.sums-again { position: absolute; right: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity 240ms; }
+.sums-again[data-shown] { opacity: 1; visibility: visible; }
+[data-theme="dark"] :is(.sums-paper, .sums-coins, .sums-roller) { filter: brightness(0.88) sepia(0.1); }
+@container (max-width: 1100px) and (min-width: 760px) {
+  .sums-paper { width: 48cqw; padding-inline: 18px; }
+  .sums-rows li { grid-template-columns: 3.400em minmax(0, 1fr) auto; font-size: clamp(0.86rem, 1.700cqw, 1rem); }
+  .sums-what { gap: 0 9px; flex-wrap: nowrap; }
+  .sums-roller { left: -34px; right: -34px; }
+  .sums-side { width: 40cqw; }
+  .sums-piles { gap: 0 8px; padding: 0 8px; }
+}
+@container (max-width: 759px) {
+  .sums-paper { left: calc(var(--gutter) + 10px); right: calc(var(--gutter) + 10px); width: auto; top: 0; bottom: auto; height: 326px; padding: 10px 14px 34px; }
+  .sums-head { padding-bottom: 8px; }
+  .sums-head b { font-size: 1.4rem; }
+  .sums-rows li { grid-template-columns: 3.300em minmax(0, 1fr) auto; font-size: 0.92rem; }
+  .sums-what { gap: 0 9px; }
+  .sums-what small { font-size: 0.88rem; }
+  .sums-roller { left: -26px; right: -26px; height: 52px; margin-top: -30px; }
+  .sums-roller::before { left: 18px; right: 18px; }
+  .sums-roller::after { left: 22px; right: 22px; }
+  .sums-roller > i::before, .sums-roller > i::after { width: 23px; }
+  .sums-side { left: var(--gutter); right: var(--gutter); top: 344px; bottom: 62px; width: auto; }
+  .sums-piles { gap: 0 6px; padding: 0 8px; }
+  .sums-coins { height: 100px; max-width: 58px; }
+  .sums-coins i { bottom: calc(var(--i) * 8px); box-shadow: 0 2px 0 #a8742a, 0 4px 0 #d9a748, 0 7px 0 #8a5a1c; }
+  .sums-piles::before { bottom: 50px; height: 20px; }
+  .sums-plate { height: 50px; font-size: 0.95rem; }
+  .sums-head span[data-finished] { visibility: hidden; }
+  .sums-again { right: 20px; top: -340px; min-height: 44px; padding-inline: 18px; font-size: 0.95rem; background: #0c4a4b; color: #dcf5ee; }
+}
+@container (min-width: 560px) and (max-width: 759px) { .sums-paper, .sums-side { left: 50%; right: auto; width: 500px; translate: -50% 0; } }
+@container (max-width: 359px) { .sums-rows li { font-size: 0.86rem; } .sums-what small { font-size: 0.8rem; } .sums-paper { padding-inline: 11px; } }
+@media (prefers-reduced-motion: reduce) { .sums-coins i { animation: none; } .sums-rows li[data-done] .sums-secret::after { transition: none; } }

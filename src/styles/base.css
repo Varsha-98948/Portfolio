@@ -85,6 +85,13 @@ main:focus { outline: none; }
 .theme-pool { position: fixed; z-index: 400; border-radius: 50%; pointer-events: none; will-change: transform, opacity; background: radial-gradient(closest-side, #1d0b13 84%, transparent); }
 .theme-pool.is-light { background: radial-gradient(closest-side, #fff6e2 60%, #f6ecd9 84%, transparent); }
 
+/* Windows contrast themes drop backgrounds and shadows, so what is made of them needs an edge. */
+@media (forced-colors: active) {
+  html :is(.path-plate, .path-plate button span, .hero-switch button, .skills-rail button, .badge) { border: 1px solid ButtonText; }
+  html .path-side h4 { line-height: 1.3; }
+}
+
 .page-in { animation: page-in 420ms var(--ease); }
 @keyframes page-in { from { opacity: 0; } }
 .page-wait { min-height: 100vh; }
+.page-failed { display: grid; align-content: center; justify-items: start; gap: 24px; min-height: 80svh; padding-top: var(--header); }

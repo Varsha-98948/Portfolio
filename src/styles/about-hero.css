@@ -38,6 +38,8 @@
 .me-stage { position: absolute; left: calc(50% - var(--u) * 11); bottom: calc(var(--floor) - var(--u) * 2.1); width: calc(var(--u) * 22); height: calc(var(--u) * 5.7); }
 .me-stage img { display: block; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
 .me-stage button { position: absolute; pointer-events: auto; cursor: grab; border-radius: 10px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+/* It drives in front of everything else. */
+.me-stage button[data-thing="rover"] { z-index: 1; }
 .me-stage button:active { cursor: grabbing; }
 .me-stage button[data-thing="lamp"] { cursor: pointer; }
 .me-stage button:focus-visible { outline-offset: 2px; }

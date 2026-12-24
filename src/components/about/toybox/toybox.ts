@@ -171,7 +171,7 @@ export function createToybox(o: Options) {
     const away = slug ? toolsOf(slug) : [];
     const pile = blocks.reduce((n, b) => (away.includes(b.id) ? n : n + b.w * b.h), 0) / (W * 0.74);
     // Only a tower needs room above the shelf.
-    return Math.max(o.under() + plate.h + (slug ? 96 : 26), Math.round(floor - pile - (W < 600 ? 34 : 60) - plate.h));
+    return Math.max(o.under() + plate.h + (slug ? 96 : 26), Math.round(floor - pile - (W < 600 ? 50 : 60) - plate.h));
   };
   const showPlate = () => (o.sign.style.transform = `translateY(${(plate.y - plate.h).toFixed(1)}px)`);
 
@@ -239,9 +239,9 @@ export function createToybox(o: Options) {
     const { list, wall, top, room } = towerOf(slug);
     const x = plate.x + (plate.w - wall.w * grid) / 2;
     // Over the tower if there is room, or else partly behind it.
-    const high = Math.min(Math.max(room - Math.min(...wall.tops) * grid, wide ? 230 : 150), wide ? 330 : 230, ((plate.w - grid * 2) / 16) * 10);
+    const high = Math.min(Math.max(room - Math.min(...wall.tops) * grid, wide ? 230 : Math.min(150, room)), wide ? 330 : 230, ((plate.w - grid * 2) / 16) * 10);
     const base = Math.min(Math.min(...wall.tops) * grid, room - high);
-    Object.assign(o.rise.style, { left: `${(plate.x + plate.w / 2 - high * 0.8).toFixed(1)}px`, width: `${(high * 1.6).toFixed(1)}px`, height: `${(top - 6).toFixed(1)}px`, paddingBottom: `${(base - 5).toFixed(1)}px` });
+    Object.assign(o.rise.style, { left: `${(plate.x + plate.w / 2 - high * 0.8).toFixed(1)}px`, width: `${(high * 1.6).toFixed(1)}px`, height: `${(top - 6).toFixed(1)}px`, paddingBottom: `${Math.max(0, base - 5).toFixed(1)}px` });
     return { list, spots: new Map(list.map((b) => [b, place(wall, b, x, top)])) };
   };
 
@@ -966,7 +966,11 @@ export function createToybox(o: Options) {
   const onMenu = (e: Event) => {
     if (held || press) e.preventDefault();
   };
-  const onFocus = () => start();
+  const onFocus = (e: FocusEvent) => {
+    // The blocks fall out from under the browser's own scrolling, so the whole stage comes into view first.
+    if (!started && (e.target as Element).matches(":focus-visible")) stage.scrollIntoView({ block: "nearest", behavior: "instant" });
+    start();
+  };
 
   /** Aion comes through. */
   const onFlight = (e: Event) => {

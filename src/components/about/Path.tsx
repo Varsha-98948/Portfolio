@@ -328,6 +328,7 @@ export function Path() {
       before = { x, y, t: e.timeStamp };
     };
     const onDown = (e: PointerEvent) => {
+      if (held) return;
       dragged = false;
       const item = hung.find((h) => h.el === (e.target as Element).closest("[data-hang]"));
       if (!item || e.button !== 0) return;
@@ -367,16 +368,30 @@ export function Path() {
       shove(f.x - r.left, f.y - r.top, f.r + 26, f.vx * 0.16, f.vy * 0.16, 0.8);
     };
 
-    build();
+    let built = false;
     let width = el.offsetWidth, height = el.offsetHeight;
     const resized = new ResizeObserver(() => {
       // It has no size while the page is being left.
-      if (!el.offsetWidth || (el.offsetWidth === width && el.offsetHeight === height)) return;
+      if (!built || !el.offsetWidth || (el.offsetWidth === width && el.offsetHeight === height)) return;
       width = el.offsetWidth;
       height = el.offsetHeight;
       build();
     });
     resized.observe(el);
+    // Hanging it all up takes a moment, so that waits until someone comes near.
+    const soon = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        soon.disconnect();
+        width = el.offsetWidth;
+        height = el.offsetHeight;
+        built = true;
+        build();
+        if (near) wake();
+      },
+      { rootMargin: "800px 0px" }
+    );
+    soon.observe(el);
     const watch = new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting;
       if (near) wake();

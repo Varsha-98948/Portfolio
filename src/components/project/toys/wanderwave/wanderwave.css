@@ -1,0 +1,101 @@
+/* One unit, --u, is one pixel of the suitcase's picture. A half is 630 by 480 of them. */
+.trip { container-type: size; user-select: none; -webkit-user-select: none; --case: url("/assets/images/web/toys/wanderwave-case-light.webp"); --bits: url("/assets/images/web/toys/wanderwave-bits-light.webp"); --dim: none; }
+[data-theme="dark"] .trip { --case: url("/assets/images/web/toys/wanderwave-case-dark.webp"); --bits: url("/assets/images/web/toys/wanderwave-bits-dark.webp"); --dim: brightness(0.78) sepia(0.16); }
+.trip-case {
+  --u: min(1.12px, min(100cqw - 2 * var(--gutter), var(--wrap)) / 1390, (100cqh - 66px) / 494);
+  /* From the middle of the left half to the middle of the right one. */
+  --mx: 644; --my: 0;
+  position: absolute; left: 50%; top: calc((100cqh - 62px) / 2); width: 0; height: 0;
+}
+.trip-case > * { position: absolute; }
+.trip-tray { background-image: var(--case); left: calc(var(--mx) * var(--u) / -2); top: calc(var(--my) * var(--u) / -2); }
+.trip-tray.is-lid { left: calc(var(--mx) * var(--u) / 2); top: calc(var(--my) * var(--u) / 2); }
+.trip-bit { position: absolute; background-image: var(--bits); pointer-events: none; }
+.is-hinge-a { top: calc(var(--u) * -150); }
+.is-hinge-b { top: calc(var(--u) * 150); }
+.is-handle { left: calc(var(--u) * 640); }
+.is-latch-a { left: calc(var(--u) * 640); top: calc(var(--u) * -160); }
+.is-latch-b { left: calc(var(--u) * 640); top: calc(var(--u) * 160); }
+
+.trip-map { left: calc(var(--u) * (var(--mx) / 2 - 270)); top: calc(var(--u) * (var(--my) / 2 - 197)); width: calc(var(--u) * 540); height: calc(var(--u) * 394); filter: var(--dim); }
+.trip-map img { display: block; width: 100%; height: 100%; box-shadow: 0 0 1px rgba(70, 30, 30, 0.8), calc(var(--u) * 4) calc(var(--u) * 7) calc(var(--u) * 10) rgba(90, 30, 40, 0.42); }
+.trip-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.trip-map path { fill: none; stroke: #b01f42; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; animation: trip-thread 420ms 620ms var(--ease) backwards; }
+.trip-map .is-shade { stroke: rgba(70, 20, 30, 0.36); translate: 4px 7px; }
+@keyframes trip-thread { from { stroke-dashoffset: 1; opacity: 0; } }
+
+/* ---------- a postcard ---------- */
+.trip-card, .trip-ticket { left: calc(var(--u) * var(--mx) / -2 - var(--w) / 2); top: calc(var(--u) * var(--my) / -2 - var(--h) / 2); width: var(--w); height: var(--h); padding: 0; background: none; color: #47102d; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.trip-card {
+  --w: calc(var(--u) * 488); --h: calc(var(--u) * 340); --small: 0.265;
+  transform-origin: 50% 0; transition: transform 700ms cubic-bezier(0.3, 0.1, 0.2, 1);
+  transform: translate(calc(var(--u) * var(--deep) * 5), calc(var(--u) * var(--deep) * 4)) rotate(calc(var(--tilt) * 0.55));
+}
+.trip-card[aria-hidden="true"] { pointer-events: none; }
+.trip-card[data-at="map"] { --lift: trip-away; transform: translate(calc(var(--u) * (var(--mx) + var(--px) * 0.73)), calc(var(--u) * (var(--my) + 170 + var(--py) * 0.73 - 4))) rotate(var(--tilt)) scale(var(--small)); }
+/* A small card is still easy to hit. */
+.trip-card[data-at="map"]::after { content: ""; position: absolute; inset: calc(var(--u) * -40) 0; }
+.trip-card > span { position: absolute; inset: 0; perspective: calc(var(--u) * 1500); transform-origin: 50% 0; animation: var(--lift, trip-home) 700ms ease-in-out; }
+@keyframes trip-away { 40% { scale: 1.22; } }
+@keyframes trip-home { 40% { scale: 1.12; } }
+.trip-turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 620ms cubic-bezier(0.35, 0, 0.2, 1); }
+.trip-card[data-turned] .trip-turn { transform: rotateY(-180deg); }
+.trip-front, .trip-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: calc(var(--u) * 5); overflow: hidden; filter: var(--dim); background: #fbf1df; box-shadow: inset 0 0 calc(var(--u) * 26) rgba(150, 96, 60, 0.3), 0 0 1px rgba(80, 30, 30, 0.7), calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * 12) rgba(80, 26, 36, 0.4); }
+.trip-back { transform: rotateY(180deg); }
+.trip-front img { position: absolute; inset: calc(var(--u) * 17); width: calc(100% - var(--u) * 34); height: calc(100% - var(--u) * 34); object-fit: cover; }
+/* The gloss of an old print, and one corner that has been bent. */
+.trip-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255, 255, 255, 0.26), transparent 34%), linear-gradient(136deg, transparent 93.2%, rgba(90, 40, 30, 0.34) 93.6%, rgba(255, 248, 232, 0.5) 94.4%, transparent 97%); }
+.trip-front b { position: absolute; left: calc(var(--u) * 36); top: calc(var(--u) * 26); font-family: var(--display); font-weight: 400; font-size: max(17px, var(--u) * 46); line-height: 1; color: #fff8e8; text-shadow: 0 1px 1px rgba(80, 16, 36, 0.75), 0 2px 10px rgba(70, 16, 36, 0.6); }
+.trip-card[data-at="map"] .trip-front b { opacity: 0; transition: opacity 200ms 300ms; }
+.trip-back b { position: absolute; left: 7%; top: 0; bottom: 0; width: 47%; display: flex; align-items: center; text-align: left; font-family: var(--display); font-weight: 400; font-size: max(16px, var(--u) * 37); line-height: 1.12; }
+.trip-back::before { content: ""; position: absolute; left: 58%; top: 9%; bottom: 9%; border-left: 1.5px solid rgba(71, 16, 45, 0.45); }
+/* Where an address would go. */
+.trip-back::after { content: ""; position: absolute; left: 63%; right: 7%; bottom: 13%; height: 34%; background: repeating-linear-gradient(transparent 0 calc(33.3% - 1.5px), rgba(71, 16, 45, 0.42) calc(33.3% - 1.5px) 33.3%); }
+.trip-stamp { position: absolute; right: 6%; top: 8%; width: 21%; height: 37%; border: calc(var(--u) * 6) solid #fffaf0; outline: calc(var(--u) * 3) dotted #fffaf0; background-size: cover; background-position: 62% 40%; box-shadow: 0 1px 3px rgba(80, 30, 30, 0.6); }
+.trip-back svg { position: absolute; right: 13%; top: 17%; width: 32%; overflow: visible; rotate: -9deg; opacity: 0.78; }
+.trip-back svg * { fill: none; stroke: #47102d; stroke-width: 2; }
+.trip-back svg text { fill: #47102d; stroke: none; font: 700 12px var(--body); text-anchor: middle; }
+.trip-pin { position: absolute; left: 50%; top: calc(var(--u) * 26); background-image: var(--bits); scale: calc(1 / var(--small)); transform-origin: 13px 13px; opacity: 0; transition: opacity 120ms; }
+.trip-card[data-at="map"] .trip-pin { opacity: 1; transition: opacity 90ms 560ms; }
+.trip-card:focus-visible, .trip-ticket:focus-visible { outline: none; }
+.trip-card:focus-visible .trip-front, .trip-card:focus-visible .trip-back { outline: max(3px, var(--u) * 5) solid #47102d; }
+.trip-card[data-at="map"]:focus-visible .trip-front { outline-width: calc(var(--u) * 18); }
+@media (hover: hover) {
+  .trip-card[data-at="pile"]:hover .trip-turn { transform: translateY(calc(var(--u) * -9)) rotateY(-7deg); }
+  .trip-card[data-turned]:hover .trip-turn { transform: translateY(calc(var(--u) * -9)) rotateY(-173deg); }
+}
+
+/* ---------- the ticket under the pile ---------- */
+.trip-ticket { --w: calc(var(--u) * 460); --h: calc(var(--u) * 216); rotate: -5deg; color: #f8c9d3; visibility: visible; }
+.trip-ticket[aria-hidden="true"] { visibility: hidden; transition: visibility 0s 700ms; }
+.trip-ticket::before {
+  content: ""; position: absolute; inset: 0; filter: var(--dim) drop-shadow(calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * 6) rgba(80, 26, 36, 0.5));
+  background: linear-gradient(115deg, rgba(255, 220, 220, 0.18), transparent 40%), #47102d; border-radius: calc(var(--u) * 12);
+  -webkit-mask: radial-gradient(circle calc(var(--u) * 15) at 72% 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle calc(var(--u) * 15) at 72% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask: radial-gradient(circle calc(var(--u) * 15) at 72% 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle calc(var(--u) * 15) at 72% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+.trip-ticket::after { content: ""; position: absolute; left: 72%; top: 14%; bottom: 14%; border-left: calc(var(--u) * 4) dotted rgba(248, 201, 211, 0.7); }
+.trip-ticket > span { position: absolute; left: 7%; white-space: nowrap; }
+.trip-wm { top: 21%; font-family: "wm-wanderwave", var(--display); font-size: calc(var(--u) * 48); line-height: 1; }
+.trip-ticket .trip-again { bottom: 17%; font-weight: 600; font-size: max(14px, var(--u) * 23); }
+.trip-ticket .trip-stub { left: 86%; top: 50%; font-family: var(--display); font-size: calc(var(--u) * 62); line-height: 1; translate: -50% -50%; rotate: 90deg; }
+.trip-hole { position: absolute; left: 60%; top: 72%; width: calc(var(--u) * 34); height: calc(var(--u) * 34); border-radius: 50%; background: #e2b4ae; box-shadow: inset 2px 4px 5px rgba(60, 10, 24, 0.7); opacity: 0; }
+[data-theme="dark"] .trip-hole { background: #a87a70; }
+.trip-ticket .is-punch { left: calc(60% + var(--u) * 105); top: calc(72% + var(--u) * 128); rotate: -128deg; opacity: 0; translate: calc(var(--u) * 200) calc(var(--u) * 240); transition: translate 380ms var(--ease), opacity 160ms; }
+.trip-ticket[data-punched] .is-punch { opacity: 1; animation: trip-punch 900ms var(--ease) both; }
+.trip-ticket[data-punched] .trip-hole { opacity: 1; transition: opacity 1ms 480ms; }
+@keyframes trip-punch { 0% { translate: calc(var(--u) * 200) calc(var(--u) * 240); } 45% { translate: 0 0; scale: 1; } 52% { translate: 0 0; scale: 0.94; } 62% { translate: 0 0; scale: 1; } 100% { translate: calc(var(--u) * 200) calc(var(--u) * 240); } }
+
+/* On a narrow screen the map lies below the cards. */
+@container (max-width: 699px) {
+  .trip-case { --u: min((100cqw - 2 * var(--gutter)) / 644, (100cqh - 66px) / 980); --mx: 0; --my: 492; }
+  .is-hinge-a, .is-hinge-b { top: 0; rotate: 90deg; transform-origin: calc(var(--u) * 47) calc(var(--u) * 31); }
+  .is-hinge-a { left: calc(var(--u) * -200); }
+  .is-hinge-b { left: calc(var(--u) * 200); }
+  .is-handle, .is-latch-a, .is-latch-b { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-card, .trip-turn, .trip-pin { transition: none !important; }
+  .trip-card > span, .trip-map path, .trip-ticket[data-punched] .is-punch { animation: none; }
+  .trip-ticket[data-punched] .is-punch { opacity: 0; }
+}

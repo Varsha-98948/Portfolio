@@ -1,0 +1,88 @@
+/* A walnut tray of painted tiles. OrbytToy.tsx says where each one lies. */
+.orbit { container-type: size; user-select: none; -webkit-user-select: none; }
+.orbit-modes { position: absolute; left: 50%; top: 0; z-index: 1; translate: -50% 0; display: flex; gap: 8px; }
+.orbit-modes button {
+  min-height: 46px; padding: 3px 22px 0; border-radius: 8px 8px 0 0; font-family: var(--display); font-size: 1.36rem; line-height: 1; color: #3a1c08; cursor: pointer; translate: 0 7px; transition: translate 260ms var(--ease);
+  background: linear-gradient(#ffeab0, #d6a044 30%, #a8742a 76%, #c99643); box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.6), inset 0 -5px 6px rgba(70, 34, 4, 0.4), 0 -2px 8px rgba(10, 2, 14, 0.3);
+}
+.orbit-modes button[aria-pressed="false"] { filter: brightness(0.72) saturate(0.8); }
+.orbit-modes button:is(:hover, [aria-pressed="true"]) { translate: 0 0; }
+.orbit-modes button:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; z-index: 2; }
+.orbit-tray {
+  position: absolute; left: 50%; top: 44px; bottom: 66px; width: min(100cqw - 2 * var(--gutter), 1080px); translate: -50% 0; padding: 18px; border-radius: 16px;
+  background: linear-gradient(rgba(255, 236, 206, 0.24), transparent 12%, transparent 88%, rgba(20, 4, 6, 0.34)), url("/assets/images/web/profile/desk.webp") 0 0 / 760px, #6d3f27; background-blend-mode: normal, soft-light, normal;
+  box-shadow: inset 0 2px 0 rgba(255, 236, 206, 0.45), inset 0 -3px 0 rgba(20, 4, 6, 0.5), 0 9px 0 #351a12, 10px 30px 34px -6px rgba(8, 2, 16, 0.62);
+}
+.orbit-tray::before { content: ""; position: absolute; inset: 13px; border-radius: 9px; background: #1c1131; box-shadow: inset 0 9px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 226, 190, 0.3); }
+.orbit-tray ul { position: relative; height: 100%; }
+.tile { position: absolute; left: 0; top: 0; padding: 5px; transition: transform 460ms cubic-bezier(0.25, 1.35, 0.5, 1); }
+.tile[data-held] { z-index: 3; transition: none; }
+.tile-face {
+  --face: #f6e8cb; --print: #2b1737;
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; width: 100%; height: 100%; padding: clamp(10px, 1.3cqw, 18px); overflow: hidden; text-align: left; border-radius: 8px; color: var(--print); cursor: grab; touch-action: pan-y;
+  background: linear-gradient(rgba(255, 255, 255, 0.24), transparent 40%, rgba(40, 8, 26, 0.16)), url("/assets/images/web/profile/desk.webp") -80px -40px / 620px, var(--face); background-blend-mode: normal, soft-light, normal;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(40, 6, 26, 0.26), 0 6px 0 color-mix(in srgb, var(--face) 56%, #14041c), 4px 13px 12px -2px rgba(0, 0, 0, 0.6);
+  transition: translate 200ms var(--ease), box-shadow 200ms, scale 200ms var(--ease);
+}
+.tile[data-held] .tile-face { cursor: grabbing; translate: 0 -8px; scale: 1.03; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(40, 6, 26, 0.26), 0 7px 0 color-mix(in srgb, var(--face) 56%, #14041c), 12px 34px 26px -4px rgba(0, 0, 0, 0.6); }
+.tile-face:active { translate: 0 2px; }
+.tile-face:focus-visible { outline: 3px solid var(--pi); outline-offset: 2px; }
+.is-milestones .tile-face { --face: #e5a02c; --print: #35120f; }
+.is-recent .tile-face { --face: #a9cde2; --print: #1d1640; }
+.is-pinned .tile-face { --face: #9c2443; --print: #ffeadb; }
+.is-automations .tile-face { --face: #35b78c; --print: #06281f; }
+.is-blueprints .tile-face { --face: #4b43a6; --print: #ece9ff; }
+[data-theme="dark"] .tile-face { filter: brightness(0.9) sepia(0.08); }
+.tile-name { display: flex; align-items: center; gap: 9px; padding-right: 34px; font-family: var(--display); font-size: clamp(1.18rem, 2.1cqw, 1.7rem); line-height: 1; white-space: nowrap; }
+.tile-name svg { flex: none; width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2.300; stroke-linecap: round; stroke-linejoin: round; }
+.tile-in { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(2px, 1.2cqh, 9px); font-size: clamp(0.98rem, 1.3cqw, 1.12rem); font-weight: 600; line-height: 1.25; }
+.tile-task { display: flex; align-items: center; gap: 11px; white-space: nowrap; }
+.tile-task i { flex: none; width: 19px; height: 19px; border-radius: 50%; background: rgba(43, 23, 55, 0.22); box-shadow: inset 0 3px 4px rgba(43, 23, 55, 0.6), 0 1px 0 rgba(255, 255, 255, 0.6); transition: background 160ms, box-shadow 160ms; }
+.tile-task[data-done] i { background: radial-gradient(circle at 35% 30%, #a9f0cf, #1f9c72 60%, #0c5f45); box-shadow: 0 3px 3px rgba(43, 23, 55, 0.5); }
+.tile-task[data-done] { text-decoration: line-through 2px; }
+.tile-page { align-self: flex-start; padding: 5px 13px; border-radius: 3px; background: #fff3df; color: #3b1222; box-shadow: 0 2px 4px rgba(30, 4, 14, 0.5); white-space: nowrap; }
+.is-pinned .tile-in { flex-flow: row wrap; align-items: flex-end; align-content: flex-end; justify-content: flex-start; gap: 8px; }
+.tile-day { font-family: var(--display); font-size: clamp(1.9rem, 4cqw, 3.2rem); font-weight: 400; line-height: 0.85; white-space: nowrap; }
+.tile-lever, .tile-plan, .tile-sheets { position: absolute; left: 0; bottom: 2px; }
+.tile-lever { width: 74px; height: 34px; border-radius: 17px; background: #0e3b2e; box-shadow: inset 0 4px 7px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.4); }
+.tile-lever::after { content: ""; position: absolute; left: 3px; top: 3px; width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff2cc, #e8b758 40%, #8f5d1d); box-shadow: 0 3px 4px rgba(0, 0, 0, 0.5); transition: translate 260ms var(--ease); }
+.tile-lever[data-on] { background: #ffd98a; }
+.tile-lever[data-on]::after { translate: 40px 0; }
+.tile-plan { width: min(128px, 88%); height: min(72px, 90%); border-radius: 3px; background: linear-gradient(#d9d5ff 0 0) 10% 22% / 46% 26% no-repeat, linear-gradient(#d9d5ff 0 0) 90% 22% / 28% 26% no-repeat, linear-gradient(#d9d5ff 0 0) 10% 80% / 22% 30% no-repeat, linear-gradient(#d9d5ff 0 0) 90% 80% / 52% 30% no-repeat, #2b2478; box-shadow: 0 0 0 2px #d9d5ff, 3px 6px 7px 2px rgba(10, 4, 40, 0.5); rotate: -2deg; }
+.tile-sheets { width: 54px; height: min(66px, 92%); border-radius: 3px; background: linear-gradient(#8593ac 0 0) 50% 30% / 62% 3px no-repeat, linear-gradient(#8593ac 0 0) 50% 50% / 62% 3px no-repeat, linear-gradient(#8593ac 0 0) 30% 70% / 40% 3px no-repeat, #fffaf0; box-shadow: 2px 4px 5px rgba(20, 16, 60, 0.45); rotate: -4deg; transition: translate 300ms var(--ease), rotate 300ms var(--ease); }
+.tile-sheets::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 3px; background: #f3e6cd; translate: 20px 0; rotate: 10deg; box-shadow: 2px 4px 5px rgba(20, 16, 60, 0.45); transition: translate 300ms var(--ease); }
+.tile-sheets[data-on] { translate: 26px 0; rotate: 3deg; }
+.tile-sheets[data-on]::before { translate: -22px 0; }
+/* What a finger pulls by: the area is larger than the brass. */
+.tile-knob { position: absolute; right: 0; top: 0; width: 46px; height: 46px; touch-action: none; }
+.tile-knob::after { content: ""; position: absolute; left: 14px; top: 11px; width: 21px; height: 21px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff2cc, #e8b758 34%, #a8742a 68%, #5f3a10); box-shadow: 2px 4px 5px rgba(30, 6, 20, 0.55); }
+@container (max-height: 480px) {
+  .tile-face { padding-block: 10px; }
+  .tile-name { font-size: 1.22rem; }
+  .tile-in { font-size: 0.98rem; line-height: 1.12; gap: 1px; }
+}
+@container (max-width: 899px) {
+  .is-pinned .tile-in { padding-right: 30px; }
+  .tile-name { padding-right: 0; }
+  .tile-knob { top: auto; bottom: 0; }
+  .tile-knob::after { left: 17px; top: 17px; width: 19px; height: 19px; }
+  .tile-name { font-size: clamp(1rem, 2.200cqw, 1.2rem); gap: 7px; }
+}
+@container (max-width: 699px) {
+  .orbit-modes { gap: 4px; }
+  .orbit-modes button { padding-inline: 12px; font-size: 1.16rem; }
+  .orbit-tray { padding: 12px; border-radius: 12px; }
+  .orbit-tray::before { inset: 9px; }
+  .tile { padding: 4px; }
+  .tile-face { padding: 10px 12px; }
+  .tile-name { font-size: 1.16rem; gap: 7px; padding-right: 0; letter-spacing: -0.01em; }
+  .tile-in { font-size: 0.95rem; line-height: 1.15; gap: 3px; }
+  .tile-task i { width: 15px; height: 15px; }
+  .tile-page { padding: 3px 9px; }
+}
+@container (max-width: 359px) {
+  .orbit-modes button { padding-inline: 8px; font-size: 1.04rem; }
+  .tile-name { font-size: 1rem; }
+  .tile-page:last-child { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .tile, .tile-face, .tile-lever::after, .tile-sheets { transition: none; } }

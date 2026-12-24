@@ -1,0 +1,39 @@
+/* The canvas carries the sizes town.ts lays the board out by: the page's margin, the room for the paper, and what stays free below. */
+.town { --side: max(var(--gutter), (100% - var(--wrap)) / 2); --paper: 322px; user-select: none; -webkit-user-select: none; }
+.town-map { position: absolute; inset: 0; }
+.town-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; scroll-margin: 0 var(--paper) 56px max(var(--gutter), (100vw - var(--wrap)) / 2); }
+.town-map button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.town-map button:focus-visible { outline: 3px solid var(--pi); outline-offset: -2px; box-shadow: 0 0 0 3px #fffaf0; }
+[data-theme="dark"] .town-map button:focus-visible { outline-color: #ffd894; box-shadow: none; }
+.town-map .town-van { width: 48px; height: 48px; border-radius: 12px; }
+
+/* The plan, on a sheet of paper beside the town. */
+.town-paper {
+  position: absolute; right: var(--side); top: 14px; width: calc(var(--paper) - 40px); padding: 18px 20px 12px; color: #2a1408; border-radius: 2px; rotate: 1.2deg;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.6), transparent 40%, rgba(120, 80, 50, 0.08)), #fffcf4; box-shadow: 0 1px 1px rgba(40, 24, 12, 0.3), 0 16px 24px -10px rgba(40, 24, 12, 0.5);
+}
+[data-theme="dark"] .town-paper { background-color: #f3e3c8; }
+/* A brass pin holds it. */
+.town-paper::before { content: ""; position: absolute; left: 50%; top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff0c0, #d6a044 45%, #7d4f18); box-shadow: 3px 6px 5px -1px rgba(40, 20, 8, 0.5); }
+.town-paper li { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px; min-height: clamp(30px, 4.1svh, 40px); border-bottom: 1.5px solid rgba(42, 20, 8, 0.13); font-size: 0.98rem; font-weight: 560; line-height: 1.2; }
+.town-paper li:last-child { border: 0; }
+.town-paper b { display: grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 50%; font-family: var(--display); font-weight: 400; font-size: 1rem; line-height: 1; padding-top: 1px; background: var(--van); color: var(--on, #2a1408); transition: background-color 240ms; }
+.town-paper [data-van="red"] { --van: #a8233f; --on: #fff3df; }
+.town-paper [data-van="gold"] { --van: #e5a02c; }
+.town-paper [data-van="blue"] { --van: #6aa6cb; }
+.town-paper [data-van="none"] { --van: #7c7568; --on: #fff; }
+.town-paper [data-van="none"] span { color: #9c2418; }
+.town-paper [data-done] span { opacity: 0.66; }
+@media (prefers-reduced-motion: no-preference) { .town-paper [data-moved] { animation: town-moved 700ms var(--ease); } }
+@keyframes town-moved { 0% { translate: 14px 0; background: #ffe2a0; } 100% { background: transparent; } }
+.town-paper button { min-height: 44px; font-weight: 650; text-decoration: underline 1.5px; text-underline-offset: 4px; visibility: hidden; --focus: #7d4f58; }
+.town-paper button[data-shown] { visibility: visible; }
+@media (max-height: 800px) and (min-width: 700px) { .town-paper { padding-block: 12px 4px; } .town-paper li { font-size: 0.93rem; min-height: 28px; } .town-paper b { width: 22px; height: 22px; font-size: 0.9rem; } .town-paper button { min-height: 40px; } }
+@media (min-width: 700px) and (max-width: 1100px) { .town { --paper: 268px; } .town-paper { padding-inline: 14px; } .town-paper li { font-size: 0.9rem; gap: 9px; } }
+
+.town.is-phone { --paper: 0px; }
+.is-phone .town-map { inset: 0 0 auto; height: calc(100% - 262px); }
+.is-phone .town-map canvas { scroll-margin-right: 0; scroll-margin-bottom: 6px; }
+.is-phone .town-paper { left: var(--gutter); right: var(--gutter); top: auto; bottom: 52px; width: auto; padding: 10px 18px 0; rotate: -0.6deg; }
+.is-phone .town-paper li { min-height: 25px; font-size: 0.95rem; }
+.is-phone .town-paper b { width: 21px; height: 21px; font-size: 0.86rem; }

@@ -1,0 +1,162 @@
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import type { ToyProps } from "./index";
+import { art, onFlight, piece, rock, type Cut } from "./sprite";
+import "./wanderwave/wanderwave.css";
+
+const SPRITES = "/assets/images/web/toys/wanderwave";
+export const hint = "Flip it, then pin it";
+export const load = () =>
+  art(["wanderwave-case", "wanderwave-bits"], ["wanderwave-map", ...CARDS.map((c) => `wanderwave-${c.id}`)]);
+
+const TRAY: Cut = [1, 1, 718, 588, 321, 246];
+const BITS = {
+  hinge: [1, 446, 162, 136, 47, 31],
+  handle: [1, 1, 124, 266, 14, 110],
+  latch: [165, 446, 91, 125, 10, 28],
+  pin: [258, 446, 47, 54, 13, 13],
+  punch: [1, 269, 436, 175, 226, 70],
+} satisfies Record<string, Cut>;
+const Bit = ({ name, at }: { name: keyof typeof BITS; at: string }) => <i className={`trip-bit ${at}`} style={piece(BITS[name], 560)} />;
+
+/** Made-up places on a made-up island. x and y are where the pin goes, on a map of 740 by 540. */
+const CARDS = [
+  { id: "lighthouse", name: "The lighthouse", says: "Windy up here. Worth the stairs.", x: 104, y: 104, tilt: -5 },
+  { id: "viaduct", name: "The viaduct", says: "Best seat is on the left.", x: 322, y: 62, tilt: 4 },
+  { id: "harbour", name: "The harbour", says: "Missed the boat. Stayed for lunch.", x: 618, y: 108, tilt: -4 },
+  { id: "dunes", name: "The dunes", says: "Sand in everything.", x: 494, y: 322, tilt: 6 },
+  { id: "hills", name: "The cold hills", says: "Cold feet, good soup.", x: 262, y: 290, tilt: -6 },
+];
+
+/** An open suitcase: old postcards in one half, a map in the other. A card is turned over, then pinned where it came from. */
+export default function WanderWaveToy({ still }: ToyProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const ticket = useRef<HTMLButtonElement>(null);
+  /** The pinned ones, in the order of the journey. */
+  const [trip, setTrip] = useState<string[]>([]);
+  const [pile, setPile] = useState(() => CARDS.map((c) => c.id));
+  const [turned, setTurned] = useState(false);
+  const [punched, setPunched] = useState(false);
+  const later = useRef(0);
+  const place = (id: string) => CARDS.find((c) => c.id === id)!;
+
+  useEffect(() => {
+    const off = onFlight(root.current!, ".trip-card > span, .trip-ticket", (el, f) => !still && rock(el, Math.max(-9, Math.min(9, f.vx / 90)) || 4));
+    return () => {
+      off();
+      window.clearTimeout(later.current);
+    };
+  }, [still]);
+
+  /** Moves the focus to a card, or to the ticket when none is left. Both take a moment to be there. */
+  const reach = (id?: string) => {
+    window.setTimeout(() => (id ? root.current?.querySelector<HTMLElement>(`[data-id="${id}"]`) : ticket.current)?.focus({ preventScroll: true }), 60);
+  };
+  const press = (e: MouseEvent<HTMLButtonElement>, id: string) => {
+    if (trip.includes(id)) {
+      setTrip(trip.filter((t) => t !== id));
+      setPile([id, ...pile]);
+      setTurned(false);
+      return;
+    }
+    if (!turned) return setTurned(true);
+    setTrip([...trip, id]);
+    setPile(pile.slice(1));
+    setTurned(false);
+    // With the keyboard the next card is under the finger, not the one that has left.
+    if (e.detail === 0) reach(pile[1]);
+  };
+  const punch = () => {
+    if (punched) return;
+    setPunched(true);
+    later.current = window.setTimeout(
+      () => {
+        setPunched(false);
+        if (document.activeElement === ticket.current) reach(CARDS[0].id);
+        setPile(CARDS.map((c) => c.id));
+        setTrip([]);
+      },
+      still ? 900 : 1700
+    );
+  };
+
+  return (
+    <div ref={root} className="trip">
+      <div className="trip-case">
+        <i className="trip-tray" style={piece(TRAY, 820)} />
+        <i className="trip-tray is-lid" style={piece(TRAY, 820)} />
+        <Bit name="hinge" at="is-hinge-a" />
+        <Bit name="hinge" at="is-hinge-b" />
+        <Bit name="handle" at="is-handle" />
+        <Bit name="latch" at="is-latch-a" />
+        <Bit name="latch" at="is-latch-b" />
+        <div className="trip-map">
+          <img src={`${SPRITES}-map.webp`} alt="" />
+          <svg viewBox="0 0 740 540" aria-hidden="true">
+            {trip.slice(1).map((id, i) => {
+              const a = place(trip[i]), b = place(id);
+              const d = `M${a.x} ${a.y}Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + 34} ${b.x} ${b.y}`;
+              return (
+                <g key={`${trip[i]}${id}`}>
+                  <path d={d} pathLength={1} className="is-shade" />
+                  <path d={d} pathLength={1} />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+        <button ref={ticket} type="button" className="trip-ticket" data-punched={punched || undefined} tabIndex={pile.length ? -1 : 0} aria-hidden={pile.length > 0} onClick={punch}>
+          <span className="trip-wm">WanderWave</span>
+          <span className="trip-stub">2024</span>
+          <span className="trip-again">Go round again</span>
+          <i className="trip-hole" />
+          <Bit name="punch" at="is-punch" />
+        </button>
+        {CARDS.map((c) => {
+          const leg = trip.indexOf(c.id);
+          const depth = pile.indexOf(c.id);
+          const top = depth === 0;
+          const back = top && turned;
+          const spot = { "--px": c.x - 370, "--py": c.y - 270, "--tilt": `${c.tilt}deg`, "--deep": depth, zIndex: leg >= 0 ? 20 + leg : 10 - depth } as CSSProperties;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              data-id={c.id}
+              className="trip-card"
+              data-at={leg >= 0 ? "map" : "pile"}
+              data-turned={back || undefined}
+              style={spot}
+              tabIndex={leg >= 0 || top ? 0 : -1}
+              aria-hidden={leg < 0 && !top}
+              aria-label={leg >= 0 ? `${c.name}, stop ${leg + 1} on the map. Take it back` : back ? `The back of ${c.name.toLowerCase()}: ${c.says} Pin it to the map` : `Postcard of ${c.name.toLowerCase()}. Turn it over`}
+              onClick={(e) => press(e, c.id)}
+            >
+              <span>
+                <span className="trip-turn">
+                  <span className="trip-front">
+                    <img src={`${SPRITES}-${c.id}.webp`} alt="" />
+                    <b>{c.name}</b>
+                  </span>
+                  <span className="trip-back">
+                    <b>{c.says}</b>
+                    <i className="trip-stamp" style={{ backgroundImage: `url(${SPRITES}-${c.id}.webp)` }} />
+                    <svg viewBox="0 0 120 60" aria-hidden="true">
+                      <circle cx="30" cy="30" r="24" />
+                      <circle cx="30" cy="30" r="15" />
+                      <path d="M56 18q8-6 16 0t16 0 16 0 16 0M56 30q8-6 16 0t16 0 16 0 16 0M56 42q8-6 16 0t16 0 16 0 16 0" />
+                      <text x="30" y="34.5">2024</text>
+                    </svg>
+                  </span>
+                </span>
+              </span>
+              <i className="trip-pin" style={piece(BITS.pin, 560)} />
+            </button>
+          );
+        })}
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {trip.length > 0 && `${trip.length} of ${CARDS.length} on the map`}
+      </p>
+    </div>
+  );
+}

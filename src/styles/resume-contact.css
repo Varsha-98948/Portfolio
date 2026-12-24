@@ -1,48 +1,184 @@
-/* ---------- resume ---------- */
-.resume { padding-top: calc(var(--header) + clamp(28px, 5vh, 60px)); padding-bottom: var(--space); }
-.resume-head .lead { margin-top: 30px; }
-.resume-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; padding-bottom: clamp(28px, 4vw, 52px); }
-.resume-head h1 { isolation: isolate; font-size: clamp(2.9rem, 7vw, 6.8rem); font-weight: 800; line-height: 0.92; margin-left: -0.04em; }
-.resume-do { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; }
-.resume-toggle { margin-left: 8px; }
+/* ---------- resume: a printer on the desk, and the page is the paper that comes out of it ----------
+   --u is one unit of the pictures of the printer, about 90 pixels on a laptop. The desk sticks to the bottom
+   of the window and lies over the sheet, so the sheet leaves the slot as the page scrolls.             */
+.resume {
+  --wall: #bdb1a3;
+  --u: min(100vw / 16.4, 12svh, 100px);
+  /* How much of the desk stays in sight, from the lip that the paper comes over. */
+  --lip: calc(var(--u) * 2.1);
+  position: relative; isolation: isolate; overflow: clip; padding-top: calc(var(--header) + clamp(16px, 3.4vh, 34px));
+  background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--wall);
+}
+[data-theme="dark"] .resume { --wall: #22101a; background-blend-mode: soft-light; }
+/* The light stays in the window while the wall goes by. Its margins take away its own height. */
+.resume::before {
+  content: ""; display: block; position: sticky; z-index: -1; top: -520px; width: 1700px; height: 1700px; margin: -650px 0 -1050px calc(50% + min(50vw, 700px) - 1280px); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 249, 236, 0.86), rgba(255, 246, 228, 0.5) 34%, rgba(255, 244, 224, 0.14) 70%, transparent);
+}
+[data-theme="dark"] .resume::before { background: radial-gradient(closest-side, rgba(255, 206, 140, 0.34), rgba(255, 196, 124, 0.17) 40%, rgba(255, 190, 116, 0.05) 70%, transparent); }
+
+.resume-room { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 9); column-gap: 24px; }
+.resume-head { position: sticky; top: calc(var(--header) + clamp(16px, 3.4vh, 34px)); align-self: start; padding-top: clamp(0px, 5svh, 56px); }
+.resume-head h1 { isolation: isolate; font-size: clamp(3.2rem, 6.4vw, 6.1rem); font-weight: 800; line-height: 0.92; margin-left: -0.03em; }
+.resume-head h1 em { display: block; font-style: normal; color: var(--hot); }
+.resume-do { display: grid; justify-items: start; gap: 14px; margin-top: clamp(24px, 5svh, 46px); }
 .download-fill { position: absolute; z-index: -1; inset: 0; background: var(--action-hover); transform: scaleX(0); transform-origin: 0 50%; transition: transform 260ms var(--ease); }
 .download.is-busy, .download.is-done { color: var(--action-hover-ink); }
 .download:not(.is-busy):not(.is-done):hover { background: var(--action-hover); }
 
-.resume-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 5vw, 84px); }
-.resume-facts { display: grid; gap: clamp(40px, 5vw, 68px); }
-.resume-facts section { display: grid; grid-template-columns: minmax(130px, 0.32fr) minmax(0, 1fr); gap: 12px 40px; padding-top: 18px; border-top: 2px solid var(--ink); }
-.resume-facts h2 { font-size: 1.6rem; line-height: 1.05; }
-.resume-facts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 24px; align-items: baseline; padding: 0 0 20px; }
-.resume-facts li:last-child { padding-bottom: 0; }
-.resume-facts h3 a { display: inline-flex; align-items: center; min-height: 44px; }
-.resume-facts h3 { font-family: var(--body); letter-spacing: 0; font-weight: 660; font-size: 1.12rem; line-height: 1.4; }
-.resume-facts li > span { color: var(--ink-2); white-space: nowrap; font-size: 0.98rem; }
-.resume-facts li p { grid-column: 1 / -1; color: var(--ink-2); }
-.resume-facts dl { margin: 0; display: grid; gap: 14px; }
-.resume-facts dt { font-weight: 660; }
-.resume-facts dd { margin: 0; color: var(--ink-2); }
-.resume-pdf { display: none; }
-@media (min-width: 1080px) {
-  .resume-body.has-pdf { grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr); }
-  .has-pdf .resume-facts section { grid-template-columns: minmax(0, 1fr); }
-  .resume-pdf { display: block; position: sticky; top: 90px; align-self: start; height: calc(100vh - 120px); min-height: 460px; background: var(--sink); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow); }
-  .pdf { display: flex; flex-direction: column; height: 100%; background: var(--sink); }
-  .pdf-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 18px; background: var(--deep); color: var(--deep-ink); --ink: var(--deep-ink); --bg: var(--deep); --line-2: var(--deep-line); --focus: var(--deep-hot); }
-  .pdf-name { margin-right: auto; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .pdf-bar output { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
-  .pdf-page { flex: 1; min-height: 0; overflow: hidden; }
-  .pdf-page iframe { border: 0; display: block; transform-origin: 0 0; max-width: none; }
+/* ---------- the sheet ---------- */
+.resume-paper { --wide: 6.98; width: calc(var(--u) * var(--wide)); margin-left: calc(50% - var(--u) * var(--wide) / 2); }
+.sheet {
+  --paper: 255, 252, 244; --strip: calc(var(--u) * 0.36);
+  --ink: #2a0f1a; --ink-2: #5a3745; --hot: #94203f; --focus: #94203f; --hole: #a2968a;
+  position: relative; padding: clamp(26px, 4svh, 40px) calc(var(--strip) + var(--u) * 0.36) calc(var(--u) * 1.5); color: var(--ink); color-scheme: light;
+  /* The end that came out first bends away from the room. */
+  background:
+    linear-gradient(rgba(74, 36, 24, 0.42), rgba(74, 36, 24, 0.12) 9px, rgba(255, 255, 255, 0.55) 22px, transparent 54px) no-repeat,
+    radial-gradient(circle, var(--hole) 26%, rgba(42, 15, 26, 0.38) 28% 31%, transparent 34%) 0 14px / var(--strip) 38px repeat-y,
+    radial-gradient(circle, var(--hole) 26%, rgba(42, 15, 26, 0.38) 28% 31%, transparent 34%) 100% 14px / var(--strip) 38px repeat-y,
+    repeating-linear-gradient(rgba(42, 15, 26, 0.3) 0 5px, transparent 5px 10px) var(--strip) 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(rgba(42, 15, 26, 0.3) 0 5px, transparent 5px 10px) calc(100% - var(--strip)) 0 / 1px 100% no-repeat,
+    linear-gradient(90deg, rgba(120, 80, 50, 0.1), transparent 9%, rgba(255, 255, 255, 0.6) 34%, transparent 74%, rgba(120, 80, 50, 0.1)),
+    rgb(var(--paper));
+  box-shadow: 0 0 1px rgba(42, 15, 26, 0.5), 2px 0 4px rgba(50, 25, 20, 0.2), 20px 6px 44px rgba(50, 25, 20, 0.36);
 }
-@media (max-width: 1079px) { .resume-toggle { display: none; } }
-@media (max-width: 700px) {
-  .resume-facts section, .resume-facts li { grid-template-columns: minmax(0, 1fr); }
-  .resume-facts li > span { white-space: normal; }
-  .resume-do { width: 100%; }
-  .resume-do .btn { flex: 1 1 100%; }
+[data-theme="dark"] .sheet { --paper: 246, 232, 212; --hole: #2c1720; box-shadow: 0 0 1px rgba(0, 0, 0, 0.8), 20px 8px 50px rgba(0, 0, 0, 0.6); }
+/* A link that is reached by keyboard comes all the way out of the printer. */
+.sheet a { scroll-margin-bottom: calc(var(--lip) + 24px); }
+.sheet ::selection { background: #f3dcae; color: #2a0f1a; }
+.sheet-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0 20px; padding-bottom: clamp(16px, 2.6svh, 26px); color: var(--ink-2); }
+.sheet-top p { grid-column: 1 / -1; font-family: var(--display); font-size: clamp(2.1rem, var(--u) * 0.5, 3.1rem); line-height: 1; color: var(--ink); }
+.sheet-top a { display: inline-flex; align-items: center; min-height: 44px; margin-block: -6px; font-weight: 600; color: var(--ink); }
+/* A fold between the parts: a dotted line, and the paper a little darker where it turns. */
+.sheet section { position: relative; margin-inline: calc(var(--u) * -0.36); padding: clamp(18px, 2.8svh, 30px) calc(var(--u) * 0.36) clamp(30px, 4.6svh, 48px); background: linear-gradient(rgba(120, 80, 50, 0.1), transparent 70px); }
+.sheet section::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: repeating-linear-gradient(90deg, rgba(42, 15, 26, 0.42) 0 5px, transparent 5px 10px); }
+.sheet h2 { font-size: 1.85rem; line-height: 1.05; color: var(--hot); }
+.sheet ul { display: grid; gap: clamp(13px, 2svh, 19px); margin-top: clamp(10px, 1.7svh, 16px); }
+.sheet li { display: grid; grid-template-columns: minmax(0, 1fr); line-height: 1.45; }
+.sheet h3 { font-family: var(--body); font-weight: 680; font-size: 1.12rem; line-height: 1.35; }
+.sheet li > span, .sheet li p { color: var(--ink-2); }
+.sheet li p { max-width: 46ch; }
+.sheet-work li { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+.sheet-work li p { grid-column: 1 / -1; margin-top: -4px; }
+.sheet-work h3 a { display: inline-flex; align-items: center; min-height: 44px; font-size: 1.75rem; transition: color var(--fast); }
+.sheet-work h3 a:hover { color: var(--hot); }
+.sheet .sheet-work { gap: 8px; margin-top: 4px; }
+.sheet dl { display: grid; gap: 9px; margin: 16px 0 0; }
+.sheet dl div { display: grid; grid-template-columns: 8.4em minmax(0, 1fr); line-height: 1.45; }
+.sheet dt { font-weight: 680; }
+.sheet dd { margin: 0; color: var(--ink-2); }
+
+/* ---------- the PDF, as a second sheet ---------- */
+.resume-pdf { height: calc(100svh - var(--header) - clamp(16px, 3.4vh, 34px) - var(--lip) + var(--u) * 0.3); min-height: 400px; padding-bottom: calc(var(--u) * 0.6); background: var(--deep); border-radius: 4px 4px 0 0; box-shadow: 20px 6px 44px rgba(50, 25, 20, 0.4); }
+.is-pdf .resume-room { padding-bottom: calc(var(--u) * 0.9); }
+.pdf { display: flex; flex-direction: column; height: 100%; background: var(--sink); }
+.pdf-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 18px; background: var(--deep); color: var(--deep-ink); --ink: var(--deep-ink); --bg: var(--deep); --line-2: var(--deep-line); --focus: var(--deep-hot); }
+.pdf-name { margin-right: auto; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pdf-bar output { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.pdf-page { flex: 1; min-height: 0; overflow: hidden; }
+.pdf-page iframe { border: 0; display: block; transform-origin: 0 0; max-width: none; }
+
+/* ---------- the printer ----------
+   Everything is placed from the middle of the printer and from the line where the desk meets the wall. */
+.printer-desk { position: sticky; z-index: 3; bottom: var(--sink-by, 0px); height: calc(var(--u) * 3.12); margin-top: calc(var(--u) * -1.2); pointer-events: none; --half: 4.5; --bent: 6.98; --cells: 11; --head: 1; --tooth: 0; }
+.resume .printer-desk { --shot: url("/assets/images/web/printer/wide-light-1x.webp"); --parts: url("/assets/images/web/printer/wide-light-parts-1x.webp"); --wood: url("/assets/images/web/printer/desk-light-1x.webp"); }
+[data-theme="dark"] .resume .printer-desk { --shot: url("/assets/images/web/printer/wide-dark-1x.webp"); --parts: url("/assets/images/web/printer/wide-dark-parts-1x.webp"); --wood: url("/assets/images/web/printer/desk-dark-1x.webp"); }
+.printer-desk::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 1.04); background: var(--wood) 50% 0 / max(100%, var(--u) * 28) 100%; }
+/* The box is the case alone, because that is what Aion bounces off. */
+.printer { position: absolute; bottom: calc(var(--u) * 0.6); right: calc(max(var(--gutter), (100% - var(--wrap)) / 2) + var(--u) * 0.38); width: calc(var(--u) * 8.24); height: calc(var(--u) * 1.52); }
+.printer > * { --at-x: 0; --at-y: 0; position: absolute; left: calc(50% + var(--u) * var(--at-x)); bottom: calc(var(--u) * (0.42 + var(--at-y))); }
+.printer-body { width: calc(var(--u) * var(--half) * 2); height: calc(var(--u) * 2.92); margin: 0 0 calc(var(--u) * -0.82) calc(var(--u) * var(--half) * -1); background: var(--shot) 0 0 / 100% 100%; -webkit-mask: linear-gradient(90deg, transparent, #000 4% 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4% 96%, transparent); }
+/* The paper turns away from the light as it goes over the roller. */
+.printer::before { content: ""; position: absolute; left: calc(50% - var(--u) * var(--bent) / 2); bottom: calc(100% - var(--u) * 0.02); width: calc(var(--u) * var(--bent)); height: calc(var(--u) * 0.8); background: linear-gradient(transparent 30%, rgba(74, 36, 24, 0.07) 66%, rgba(54, 20, 18, 0.4)); }
+.printer-head, .printer-knob, .printer-lamp, .printer-button i { width: calc(var(--u) * 1.24); height: var(--u); background: var(--parts) calc(var(--cell) * 100% / (var(--cells) - 1)) 0 / calc(var(--cells) * 100%) 100%; }
+.printer-knob { -webkit-mask: linear-gradient(90deg, transparent, #000 18% 80%, transparent); mask: linear-gradient(90deg, transparent, #000 18% 80%, transparent); --cell: calc(3 + var(--tooth)); --at-y: 1.298; margin: 0 0 calc(var(--u) * -0.5) calc(var(--u) * -0.62); --at-x: -4.107; }
+.printer-knob.is-right { --at-x: 4.107; --cell: calc(7 + var(--tooth)); }
+.printer-rail { --at-x: -3.48; --at-y: 1.242; --run: 5.9; width: calc(var(--u) * 6.98); height: 0; }
+.printer-head { --cell: 0; clip-path: inset(0 2%); position: absolute; left: calc(var(--u) * -0.08); bottom: calc(var(--u) * -0.5); transform: translateX(calc(var(--u) * var(--run) * var(--head))); will-change: transform; }
+.printer-lamp { --cell: 2; --at-x: 2.022; --at-y: 0.392; margin: 0 0 calc(var(--u) * -0.5) calc(var(--u) * -0.62); clip-path: circle(calc(var(--u) * 0.19)); opacity: 0; transition: opacity 120ms; }
+.is-printing .printer-lamp { opacity: 1; }
+.printer-button { --at-x: 2.903; --at-y: 0.392; width: calc(var(--u) * 0.84); height: calc(var(--u) * 0.84); min-width: 44px; min-height: 44px; padding: 0; margin: 0; translate: -50% 50%; border-radius: 50%; pointer-events: auto; color: #5a1a2c; --focus: #94203f; }
+.printer-button i { --cell: 1; position: absolute; left: 50%; top: 50%; translate: -50% -50%; clip-path: circle(calc(var(--u) * 0.355)); opacity: 0; }
+.printer-button span { position: relative; display: block; font-family: var(--display); font-size: max(16px, var(--u) * 0.225); line-height: 1; }
+.printer-button:active i { opacity: 1; }
+.printer-button:active span { transform: scale(0.95); }
+.printer-button:focus-visible { outline-offset: 3px; outline-color: var(--hot); }
+
+/* The slip: it is fed out, hangs for a moment, and is torn off. */
+.printer-mouth { --at-y: 0.585; width: calc(var(--u) * 2.2); height: calc(var(--u) * 1.4); margin: 0 0 calc(var(--u) * -1.4) calc(var(--u) * -1.1); overflow: clip; overflow-clip-margin: 0px; }
+.printer-mouth p { padding: calc(var(--u) * 0.16) 0 calc(var(--u) * 0.17); text-align: center; font-family: var(--display); font-size: calc(var(--u) * 0.27); line-height: 1; color: #94203f; background: linear-gradient(rgba(60, 30, 20, 0.45), rgba(60, 30, 20, 0) 16%, rgba(255, 255, 255, 0.4) 40%, transparent), #fff8ea; box-shadow: 0 4px 10px rgba(30, 5, 12, 0.5); }
+[data-theme="dark"] .printer-mouth p { background-color: #f0dfc6; }
+@media (prefers-reduced-motion: no-preference) {
+  .printer-mouth { animation: slip-out 4.6s linear both; }
+  .printer-mouth p { animation: slip 4.6s both; }
+  .is-printing .printer-body, .is-printing .printer-button, .is-printing .printer-lamp { animation: chug 110ms steps(1) infinite; }
+}
+@keyframes chug { 50% { transform: translateY(0.7px); } }
+@keyframes slip-out { 0%, 74% { overflow: clip; } 74.1%, 100% { overflow: visible; } }
+@keyframes slip {
+  0% { transform: translateY(-102%); animation-timing-function: steps(10, end); }
+  26% { transform: none; }
+  74% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  100% { transform: translate(-30%, calc(var(--u) * 3.4)) rotate(-34deg); }
 }
 
-.resume-head h1 em { font-style: normal; color: var(--hot); }
+/* ---------- one column ---------- */
+@media (max-width: 1099px) {
+  .resume { --u: min(100vw / 9.1, 10.8svh, 100px); padding-top: calc(var(--header) + 12px); }
+  .resume-room { grid-template-columns: minmax(0, 1fr); row-gap: clamp(22px, 3.4svh, 34px); }
+  .resume-head { position: static; padding-top: 0; }
+  .resume-head h1 { font-size: clamp(2.9rem, 8.6vw, 5.6rem); }
+  .resume-head h1 em { display: inline; }
+  .resume-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 26px; margin-top: 22px; }
+  .printer { right: auto; left: calc(50% - var(--u) * 4.12); }
+  .resume::before { margin-left: calc(50% - 850px); }
+  .resume-pdf { height: max(420px, 100svh - var(--header) - 230px - var(--lip)); }
+}
+@media (max-width: 860px) { .resume-toggle { display: none; } }
+/* A phone: the narrow printer, standing a little lower than the window's edge until the paper is out. */
+@media (max-width: 640px) {
+  .resume { --u: min(100vw / 3.9, 13.4svh, 116px); --sink-by: calc(var(--u) * -0.5); }
+  .resume-paper { --wide: 3.652; }
+  .resume .printer-desk { --half: 2; --bent: 3.652; --cells: 3; --shot: url("/assets/images/web/printer/slim-light-1x.webp"); --parts: url("/assets/images/web/printer/slim-light-parts-1x.webp"); }
+  [data-theme="dark"] .resume .printer-desk { --shot: url("/assets/images/web/printer/slim-dark-1x.webp"); --parts: url("/assets/images/web/printer/slim-dark-parts-1x.webp"); }
+  .printer { left: calc(50% - var(--u) * 1.93); width: calc(var(--u) * 3.86); }
+  .printer-knob { display: none; }
+  .printer-body { -webkit-mask: none; mask: none; }
+  .printer-rail { --at-x: -1.826; --run: 2.57; }
+  .printer-lamp { --at-x: -0.633; }
+  .printer-button { --at-x: -1.378; }
+  .printer-mouth { --at-x: 0.52; width: calc(var(--u) * 1.5); margin-left: calc(var(--u) * -0.75); }
+  .sheet { --strip: calc(var(--u) * 0.2); padding-inline: calc(var(--strip) + var(--u) * 0.16); }
+  .sheet section { margin-inline: calc(var(--u) * -0.16); padding-inline: calc(var(--u) * 0.16); }
+  .sheet-top { grid-template-columns: minmax(0, 1fr); }
+  .sheet dl { gap: 13px; }
+  .sheet dl div { grid-template-columns: minmax(0, 1fr); }
+  .resume-head h1 { font-size: min(13.6vw, 5rem); }
+  .resume-room { row-gap: 16px; }
+  .resume-do { gap: 4px 14px; margin-top: 16px; }
+  .resume-do .btn { padding-inline: 16px 18px; }
+  .resume-do .link { font-size: 0.95rem; }
+  .sheet { padding-top: 20px; }
+  .sheet-top { padding-bottom: 10px; line-height: 1.4; }
+  .sheet-top p { font-size: 1.9rem; margin-bottom: 4px; }
+  .sheet section { padding-top: 16px; }
+  .sheet h2 { font-size: 1.7rem; }
+}
+/* A phone on its side: only the slot stays in sight. */
+@media (max-height: 520px) {
+  .resume { --u: min(100vw / 9.1, 76px); --sink-by: calc(var(--u) * -1.6); }
+  .sheet a { scroll-margin-bottom: 90px; }
+  .printer-button { display: none; }
+}
+@media (-webkit-min-device-pixel-ratio: 1.3), (min-resolution: 1.3dppx) {
+  .resume .printer-desk { --shot: url("/assets/images/web/printer/wide-light.webp"); --parts: url("/assets/images/web/printer/wide-light-parts.webp"); --wood: url("/assets/images/web/printer/desk-light.webp"); }
+  [data-theme="dark"] .resume .printer-desk { --shot: url("/assets/images/web/printer/wide-dark.webp"); --parts: url("/assets/images/web/printer/wide-dark-parts.webp"); --wood: url("/assets/images/web/printer/desk-dark.webp"); }
+}
+@media (max-width: 640px) and (min-resolution: 1.3dppx) {
+  .resume .printer-desk { --shot: url("/assets/images/web/printer/slim-light.webp"); --parts: url("/assets/images/web/printer/slim-light-parts.webp"); }
+  [data-theme="dark"] .resume .printer-desk { --shot: url("/assets/images/web/printer/slim-dark.webp"); --parts: url("/assets/images/web/printer/slim-dark-parts.webp"); }
+}
 
 /* ---------- contact: a letter on a desk, under a lamp ---------- */
 .contact {
@@ -64,7 +200,8 @@
 .contact .lead { margin-top: 40px; max-width: 36ch; color: var(--ink); }
 .contact-mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 34px; }
 .contact-mail a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 660; font-size: clamp(1.15rem, 1.7vw, 1.5rem); overflow-wrap: anywhere; }
-.contact header ul { display: flex; gap: 28px; margin-top: 18px; }
+.contact header ul { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 18px; }
+.contact header ul svg { flex: none; }
 .contact-facts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 14px 48px; margin: 30px 0 0; }
 .contact-facts dt { color: var(--ink-2); }
 .contact-facts dd { margin: 0; font-weight: 640; }
@@ -153,25 +290,12 @@
   .contact-mat { margin-inline: calc(var(--gutter) * -0.5); }
   .contact::before { right: -200px; top: 44%; }
 }
+@media (max-width: 1399px) { .stamp > svg { right: 0; top: 22px; width: 112px; } }
 @media (max-width: 520px) {
   .contact-two { grid-template-columns: minmax(0, 1fr); }
   .contact-send { flex-wrap: wrap; }
   .contact-form .btn-solid { width: 100%; padding-inline: 14px; }
   .contact-top { padding-right: 104px; }
-  .stamp > svg { right: 0; top: 22px; width: 112px; }
   .contact-top p span { width: 2.9em; }
-  .contact-top b { font-size: 1.45rem; }
+  .contact-top b { font-size: min(1.45rem, 5.4vw); }
 }
-
-/* ---------- not found ---------- */
-.lost { min-height: 100svh; display: grid; align-items: center; padding: calc(var(--header) + 20px) 0 60px; }
-.lost .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(28px, 6vw, 100px); }
-.lost h1 { font-size: clamp(3.6rem, 9.6vw, 9rem); font-weight: 800; line-height: 0.92; }
-.lost .lead { margin: 26px 0 30px; max-width: 40ch; }
-.lost-go { display: flex; flex-wrap: wrap; gap: 12px; }
-.lost-art { overflow: visible; }
-.lost-bars { animation: lost 5s steps(1) infinite; }
-@keyframes lost { 0%, 100% { opacity: 1; } 93% { opacity: 0.55; } 95% { opacity: 1; } 97% { opacity: 0.7; } }
-.lost-scan { animation: scan 6s linear infinite; }
-@keyframes scan { from { transform: translateY(0); } to { transform: translateY(158px); } }
-@media (max-width: 860px) { .lost .wrap { grid-template-columns: minmax(0, 1fr); } .lost-art { width: 56vw; } }

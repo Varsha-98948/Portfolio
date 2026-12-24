@@ -71,6 +71,7 @@ export const AION_TOPICS: AionTopic[] = [
     id: "bmc",
     match: [
       /\bbmc\b/,
+      /\bwhere (is|are|does|do) (varsha|they|you) (work|intern)(s|ing)?\b/,
       /\bhelix\b/,
       /\b(current|present) (job|role|internship|work|position|company|employer)/,
       /\b(work|do)(s|ing)? (right |just )?(now|currently|at present|at the moment|these days)\b/,
@@ -314,7 +315,7 @@ export const AION_TOPICS: AionTopic[] = [
   },
   {
     id: "experience",
-    match: [/\bintern(s|ed|ship|ships)?\b/, /\bexperience\b(?! (with|in|of|using))/, /\b(work|job) history\b/, /\bwork(s|ed|ing)? (at|for)\b/, /\bcareer\b(?! goals?)/, /\bjobs?\b/, /\b(fresher|junior|senior|entry.?level)\b/, /\bcompan(y|ies)\b/],
+    match: [/\bintern(s|ed|ship|ships)?\b/, /\bexperience\b(?! (with|in|of|using))/, /\b(work|job) history\b/, /\bwork(s|ed|ing)? (at|for)\b/, /\bcareer\b(?! goals?)/, /\bjobs?\b/, /\b(fresher|junior|senior|entry.?level)\b/, /\bcompan(y|ies)\b/, /\bwhere (did|has|have) (varsha|they|you) (work|intern)(ed)?\b/],
     answer: () => ({
       text: `${EXPERIENCE.length === 3 ? "Three" : EXPERIENCE.length} internships so far:`,
       list: EXPERIENCE.map((x) => `${x.role} | ${x.organization}, ${x.period}`),
@@ -464,7 +465,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "site",
     match: [/\b(this|the|your) (web ?site|site|portfolio)\b/, /\bhave an? (portfolio|web ?site)\b/, /\bportfolio\b.*\b(built|made|work)/, /\bhow was this (built|made)\b/, /^who (made|built|created|designed|coded) this\b/],
-    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the shelf on About, and Matter.js makes the blocks there fall. The switch on the homepage wall really turns the lights off, and the torch finds five things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
+    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the shelf on About and the brass stand on Work, and Matter.js makes the blocks on About fall. The switch on the homepage wall really turns the lights off, and the torch finds five things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
   },
   {
     id: "hard",
@@ -541,7 +542,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "games",
     match: [/\bgam(e|es|ing)\b/],
-    answer: () => ({ text: "There's no big game here, but the shelf and the blocks on About are there to be played with, and you can throw me. The closest project is LunaOps, a lunar rover you drive across 3D terrain in the browser, built with Three.js.", links: [{ label: "Open LunaOps", to: "/work/lunaops" }] }),
+    answer: () => ({ text: "There's no big game here, but there are things to play with: the shelf and the blocks on About, the toy at the top of every project page, and the old television on the page for wrong addresses. You can throw me too. The closest project is LunaOps, a lunar rover you drive across 3D terrain in the browser, built with Three.js.", links: [{ label: "Open LunaOps", to: "/work/lunaops" }] }),
   },
   {
     id: "projects",

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { LiquidHeart } from "../components/motion/LiquidHeart";
 import { TapPillGlide } from "../components/motion/TapPillGlide";
 import { VenomButton } from "../components/motion/VenomButton";
-import { ProjectCover } from "../components/ProjectCover";
+import { projectVars } from "../components/ProjectCover";
+import { Wordmark } from "../components/Wordmark";
 import { SpiralGallery } from "../components/work/SpiralGallery";
 import { useFavorites } from "../context/FavoritesContext";
 import { PROJECTS, SELECTED_PROJECTS } from "../data/portfolio";
@@ -41,23 +42,18 @@ export function WorkPage() {
       ),
     [setParams]
   );
-  const onSettle = useCallback((slug: string) => update("project", slug), [update]);
-
-  // The bar can wrap to two lines, so whatever sits under it asks how tall it is.
-  const page = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const tell = () => page.current?.style.setProperty("--bar", `${bar.current!.offsetHeight}px`);
-    tell();
-    const seen = new ResizeObserver(tell);
-    seen.observe(bar.current!);
-    return () => seen.disconnect();
-  }, []);
+  const onSettle = useCallback(
+    (slug: string) => {
+      // It comes a moment after the stand stops. By then a project may have been opened, and this would undo that.
+      if (/\/work\/?$/.test(window.location.pathname)) update("project", slug);
+    },
+    [update]
+  );
 
   return (
-    <div ref={page} className="work">
-      <div className={`work-bar ${choosing ? "is-solid" : ""}`}>
-        <div ref={bar} className="wrap">
+    <div className="work">
+      <div className="work-bar">
+        <div className="wrap">
           <h1>Things I've built</h1>
           <TapPillGlide<View>
             options={[
@@ -74,63 +70,46 @@ export function WorkPage() {
           />
         </div>
       </div>
-      {choosing ? (
-        <SaveFirst count={saved.length} onShow={() => setPicking(false)} />
-      ) : (
-        <SpiralGallery
-          all={PROJECTS}
-          visible={view === "saved" ? saved : PROJECTS}
-          initialSlug={params.get("project")}
-          onSettle={onSettle}
-          from={view === "saved" ? "saved" : undefined}
-        />
-      )}
+      <SpiralGallery
+        all={PROJECTS}
+        visible={view === "saved" ? saved : PROJECTS}
+        initialSlug={params.get("project")}
+        onSettle={onSettle}
+        from={view === "saved" ? "saved" : undefined}
+      >
+        {choosing && <SaveFirst count={saved.length} onShow={() => setPicking(false)} />}
+      </SpiralGallery>
     </div>
   );
 }
 
-/** What "Saved by you" shows before anything is saved. */
+/** Beside the empty stand, before anything is saved. Every heart hangs its project on it. */
 function SaveFirst({ count, onShow }: { count: number; onShow: () => void }) {
-  // Coming from the spiral, the page may be scrolled a long way down.
+  // Coming from the full stand, the page may be scrolled a long way down.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
   return (
-    <section className="wrap saves" aria-labelledby="saves-title">
-      <div className="saves-say">
-        <h2 id="saves-title" className="h-lg">
-          Keep the ones you want to come back to
-        </h2>
-        <p className="lead">
-          Tap the heart on any project and it will be waiting here next time, together with the others you liked. The
-          list stays in this browser, and nobody else sees it.
-        </p>
-        <p role="status" className="saves-go">
-          {count > 0 ? (
-            <VenomButton onClick={onShow}>
-              Show the {count === 1 ? "one" : count} I saved <ArrowRight size={18} className="nudge" aria-hidden="true" />
-            </VenomButton>
-          ) : (
-            "Not sure where to start? These are good ones."
-          )}
-        </p>
-      </div>
-      <ul>
+    <div className="wrap saves">
+      <h2>Hang your favourites</h2>
+      <p className="saves-say">Tap a heart and that project goes on the stand. Only this browser remembers it.</p>
+      <ul aria-label="Good ones to start with">
         {SELECTED_PROJECTS.map((p) => (
-          <li key={p.slug}>
-            <Link to={`/work/${p.slug}`} tabIndex={-1} aria-hidden="true">
-              <ProjectCover project={p} eager />
+          <li key={p.slug} style={projectVars(p)}>
+            <LiquidHeart slug={p.slug} name={p.name} />
+            <Link to={`/work/${p.slug}`}>
+              <Wordmark project={p} />
             </Link>
-            <div>
-              <Link to={`/work/${p.slug}`}>
-                <strong className="sweep">{p.name}</strong>
-                <span>{p.noun}</span>
-              </Link>
-              <LiquidHeart slug={p.slug} name={p.name} />
-            </div>
           </li>
         ))}
       </ul>
-    </section>
+      <p role="status" className="saves-go">
+        {count > 0 && (
+          <VenomButton onClick={onShow}>
+            Show the {count === 1 ? "one" : count} I saved <ArrowRight size={18} className="nudge" aria-hidden="true" />
+          </VenomButton>
+        )}
+      </p>
+    </div>
   );
 }

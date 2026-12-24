@@ -115,7 +115,7 @@ function elsewhere(raw: string): AionReply | null {
 
 /** Words that shape a question about the projects without naming a subject. */
 const NOT_SUBJECTS =
-  /^(a|an|all|and|any|are|as|at|app|apps|application|applications|been|big|build|built|can|cool|could|count|did|do|does|done|else|ever|far|find|for|from|give|good|great|has|have|here|how|i|in|interesting|is|it|kind|know|list|made|make|makes|making|many|me|more|most|much|nice|number|of|on|one|ones|or|other|our|personal|please|project|projects|real|rest|see|show|side|site|so|software|some|something|stuff|tell|that|the|their|them|there|these|they|things?|this|to|total|type|types|use|used|uses|using|varsha|varsha's|was|website|were|what|what's|which|who|with|work|worked|works|you|your|about)$/;
+  /^(a|an|all|and|any|are|as|at|app|apps|application|applications|been|big|build|built|can|cool|could|count|did|do|does|done|else|ever|far|find|for|from|give|good|great|has|have|here|how|i|in|interesting|is|it|kind|know|list|made|make|makes|making|many|me|more|most|much|nice|number|of|on|one|ones|or|other|our|personal|please|project|projects|real|rest|see|show|side|site|so|software|some|something|stuff|tell|that|the|their|them|there|these|they|things?|this|to|total|type|types|use|used|uses|using|varsha|varsha's|was|website|were|what|what's|when|where|which|who|why|with|work|worked|works|you|your|about)$/;
 
 /** What people call a field, next to what the projects call it. */
 const SAME_SUBJECT: Record<string, string> = { fintech: "finance", money: "finance", banking: "bank", healthcare: "health", medical: "health", ecommerce: "commerce", "e-commerce": "commerce", shopping: "commerce", chat: "messenger", messaging: "messenger" };

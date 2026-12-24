@@ -217,6 +217,12 @@ export function InMyWords() {
       if (near) return wake();
       cancelAnimationFrame(frame);
       frame = 0;
+      // A word that is still in the air would otherwise hang over the rest of the page.
+      for (const w of words) {
+        if (w === held?.word) continue;
+        w.x = w.y = w.vx = w.vy = w.turn = w.spin = w.free = 0;
+        w.el.style.transform = "";
+      }
     });
     watch.observe(el);
     el.addEventListener("pointermove", onMove, { passive: true });

@@ -9,7 +9,7 @@
   background-blend-mode: soft-light;
 }
 [data-theme="dark"] .skills { --riser: #5a1a33; --riser-low: #3f1023; }
-.skills-stage { position: relative; height: clamp(500px, 100svh - 62px - 92px, 860px); overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.skills-stage { scroll-margin-top: 62px; position: relative; height: clamp(500px, 100svh - 62px - 92px, 860px); overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .skills-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .skills-front { z-index: 2; }
 .skills-pool { position: absolute; left: -620px; top: -620px; width: 1240px; height: 1240px; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 252, 240, 0.62), rgba(255, 250, 232, 0.24) 45%, transparent); }
@@ -34,7 +34,7 @@
 .skills-cover::before, .skills-cover::after { content: ""; position: absolute; top: 100%; left: 5%; width: 13px; height: 500px; background: linear-gradient(90deg, #fff8ea 0 60%, #cdbb9d 60%); }
 .skills-cover::after { left: auto; right: 5%; }
 
-.skills-plate { position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; color: #ffeadb; pointer-events: none; transition: opacity 200ms; --focus: #f6c777; }
+.skills-plate { scroll-margin-bottom: 18px; position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; color: #ffeadb; pointer-events: none; transition: opacity 200ms; --focus: #f6c777; }
 [data-tidy] .skills-plate { opacity: 0; }
 .skills-plate p { width: 100%; text-align: center; font-size: 0.98rem; font-weight: 600; opacity: 0.72; }
 .skills-open { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%; padding: 0 18px; font-family: var(--display); font-size: 1.7rem; pointer-events: auto; }
@@ -86,7 +86,9 @@
   .skills-picks { display: contents; }
   .skills-rail button { padding: 0 8px; font-size: clamp(1rem, 2.5vw, 1.5rem); }
 }
-@media (min-width: 720px) and (max-width: 1099px) { .skills-stage { height: clamp(540px, 100svh - 240px, 900px); } }
+@media (min-width: 720px) and (max-width: 1099px) { .skills-stage { height: clamp(680px, 100svh - 240px, 900px); } }
+/* Aion sits in the corner. */
+@media (min-width: 861px) and (max-width: 1099px) { .skills-rail { padding-right: 104px; } }
 @media (max-width: 719px) {
   .skills-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
   .skills-rail button { min-height: 46px; padding: 0 4px; font-size: clamp(1rem, 4.7vw, 1.4rem); }

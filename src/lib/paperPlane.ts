@@ -317,6 +317,46 @@ export function flyAway({ canvas, print, sheet, paper, onLeave, onGone }: Trip):
   };
 }
 
+/** Copies a small drawing on the sheet: shapes and short words, where they are and as they are turned. */
+function drawArt(ctx: CanvasRenderingContext2D, art: SVGSVGElement, box: DOMRect) {
+  const seen = Number(getComputedStyle(art).opacity);
+  if (!seen) return;
+  for (const el of art.querySelectorAll<SVGGraphicsElement>("path, circle, ellipse, text")) {
+    const css = getComputedStyle(el);
+    const at = el.getScreenCTM();
+    if (!at || !el.getClientRects().length || el.closest("defs") || el.querySelector("textPath")) continue;
+    let shown = seen;
+    for (let up: Element | null = el; up && up !== art; up = up.parentElement) shown *= Number(getComputedStyle(up).opacity);
+    if (shown < 0.02) continue;
+    ctx.save();
+    ctx.globalAlpha = shown;
+    ctx.transform(at.a, at.b, at.c, at.d, at.e - box.left, at.f - box.top);
+    const get = (name: string) => Number(el.getAttribute(name) ?? 0);
+    if (el instanceof SVGTextElement) {
+      ctx.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.fillStyle = css.fill;
+      ctx.fillText(el.textContent ?? "", get("x"), get("y"));
+    } else {
+      const shape = el instanceof SVGPathElement ? new Path2D(el.getAttribute("d")!) : new Path2D();
+      if (el instanceof SVGCircleElement) shape.arc(get("cx"), get("cy"), get("r"), 0, Math.PI * 2);
+      if (el instanceof SVGEllipseElement) shape.ellipse(get("cx"), get("cy"), get("rx"), get("ry"), 0, 0, Math.PI * 2);
+      if (css.fill !== "none") {
+        // The one gradient in these drawings is Aion's body.
+        ctx.fillStyle = css.fill.startsWith("url") ? "#e0e0f5" : css.fill;
+        ctx.fill(shape);
+      }
+      if (css.stroke !== "none") {
+        ctx.strokeStyle = css.stroke;
+        ctx.lineWidth = parseFloat(css.strokeWidth);
+        ctx.lineCap = "round";
+        ctx.stroke(shape);
+      }
+    }
+    ctx.restore();
+  }
+}
+
 /** What is written on the sheet now, copied from the page so that it can be folded. */
 export function printSheet(sheet: HTMLElement): HTMLCanvasElement {
   const box = sheet.getBoundingClientRect();
@@ -339,6 +379,9 @@ export function printSheet(sheet: HTMLElement): HTMLCanvasElement {
     if (el instanceof HTMLTextAreaElement) {
       const row = parseFloat(css.lineHeight);
       const top = parseFloat(css.paddingTop);
+      ctx.fillStyle = "rgba(42, 15, 26, 0.2)";
+      for (let rule = row; rule <= r.height; rule += row) ctx.fillRect(x, y + rule - 1.5, r.width, 1.5);
+      ctx.fillStyle = css.color;
       ctx.save();
       ctx.beginPath();
       ctx.rect(x, y + top - 4, r.width, r.height - top);
@@ -364,12 +407,12 @@ export function printSheet(sheet: HTMLElement): HTMLCanvasElement {
   const stamp = sheet.querySelector<HTMLElement>("[data-stamp]");
   if (stamp) {
     const r = stamp.getBoundingClientRect();
+    const left = r.left - box.left, top = r.top - box.top;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(left + 3.5, top + 3.5, r.width - 7, r.height - 7);
     ctx.fillStyle = getComputedStyle(stamp).getPropertyValue("--stamp");
-    ctx.fillRect(r.left - box.left, r.top - box.top, r.width, r.height);
-    ctx.fillStyle = "#e4e4f6";
-    ctx.beginPath();
-    ctx.arc(r.left - box.left + r.width / 2, r.top - box.top + r.height * 0.55, r.width * 0.31, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(left + 7, top + 7, r.width - 14, r.height - 14);
+    for (const art of stamp.parentElement!.querySelectorAll<SVGSVGElement>("svg")) drawArt(ctx, art, box);
   }
   return canvas;
 }

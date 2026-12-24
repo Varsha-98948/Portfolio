@@ -119,6 +119,8 @@ export function AboutHero() {
     return [e.clientX - r.left, e.clientY - r.top] as const;
   };
   const down = (e: PointerEvent) => {
+    // A second finger must not take over from the one that is holding something.
+    if (grip.current?.does) return;
     moved.current = false;
     if (e.button !== 0) return;
     const thing = ((e.target as HTMLElement).closest<HTMLElement>("[data-thing]")?.dataset.thing ?? null) as ThingId | null;
@@ -237,6 +239,13 @@ export function AboutHero() {
                   setLast(id);
                   shelf.current?.show(id);
                 }}
+                onKeyDown={(e) => {
+                  // The link under the shelf comes next after the thing it belongs to.
+                  const link = last === id && words.current?.querySelector("a");
+                  if (e.key !== "Tab" || e.shiftKey || !link) return;
+                  e.preventDefault();
+                  link.focus();
+                }}
                 onClick={(e) => {
                   if (moved.current && e.detail) return;
                   press(id);
@@ -254,7 +263,16 @@ export function AboutHero() {
         <p key={last}>
           {thing ? thing.says : upright ? "Tap anything, or drag the shelf." : "Go on, pick something up."}{" "}
           {thing?.to && (
-            <Link to={thing.to} className="sweep is-on">
+            <Link
+              to={thing.to}
+              className="sweep is-on"
+              onKeyDown={(e) => {
+                if (e.key !== "Tab") return;
+                const next = THINGS[THINGS.indexOf(thing) + (e.shiftKey ? 0 : 1)];
+                e.preventDefault();
+                buttons.current[next.id]?.focus();
+              }}
+            >
               {thing.see}
             </Link>
           )}

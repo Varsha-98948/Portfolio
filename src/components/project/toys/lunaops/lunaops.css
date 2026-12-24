@@ -1,0 +1,24 @@
+.luna { overflow: hidden; user-select: none; -webkit-user-select: none; }
+/* The canvas carries the page's margin, so the signs can keep to it. */
+.luna canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; opacity: 0; transition: opacity 500ms; scroll-margin-left: var(--gutter); }
+.luna canvas[data-ready] { opacity: 1; }
+.luna > button { opacity: 0; }
+.luna canvas[data-ready] ~ button { opacity: 1; }
+.luna-rover { position: absolute; left: 0; top: 0; border-radius: 14px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.luna-sign {
+  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border-radius: 5px; white-space: nowrap; font-weight: 650; font-size: 0.98rem; line-height: 1;
+  color: #18202f; background: linear-gradient(#f6f8fc, #cfd6e2); box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8d97a8, 0 9px 14px -3px rgba(4, 7, 16, 0.7); transition: background-color var(--fast);
+}
+[data-theme="dark"] .luna-sign { background: linear-gradient(#ffe9c4, #d9b987); box-shadow: inset 0 1px 0 #fff4dc, 0 2px 0 #7d6238, 0 9px 14px -3px rgba(4, 7, 16, 0.8); }
+.luna-sign:hover { background: linear-gradient(#fff, #e6ecf6); }
+.luna-sign svg { flex: none; }
+.luna-sign:not([data-way="left"]) > .lucide-arrow-left, .luna-sign:not([data-way="right"]) > .lucide-arrow-right { display: none; }
+.luna-battery { position: absolute; left: max(var(--gutter), (100% - var(--wrap)) / 2); top: 8px; display: flex; align-items: center; gap: 10px; font-weight: 620; font-variant-numeric: tabular-nums; pointer-events: none; }
+.luna-battery i { position: relative; width: 38px; height: 18px; border: 2px solid var(--pi); border-radius: 4px; }
+.luna-battery i::before { content: ""; position: absolute; inset: 2px; border-radius: 1px; background: var(--pa); transform-origin: 0 50%; transform: scaleX(var(--at)); }
+.luna-battery i::after { content: ""; position: absolute; right: -6px; top: 4px; width: 3px; height: 6px; border-radius: 0 2px 2px 0; background: var(--pi); }
+.luna-battery[data-low] i::before { background: #ffb052; }
+/* The near ground falls into shade, which is also what the hint is written on. */
+.luna::after { content: ""; position: absolute; inset: auto 0 0; height: 130px; pointer-events: none; background: linear-gradient(transparent, rgba(14, 19, 31, 0.92) 78%); }
+/* No lamp shines on this wall. It's the sky. */
+[data-theme] .case-hero:has(.toy-lunaops)::before { background: linear-gradient(115deg, rgba(120, 140, 180, 0.1), transparent 50%); }
