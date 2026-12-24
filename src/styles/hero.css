@@ -74,6 +74,8 @@
 
 /* ---------- the switch ---------- */
 .hero-switch { position: absolute; z-index: 4; right: var(--edge); top: 47%; display: grid; justify-items: center; gap: 12px; font-weight: 640; font-size: 0.98rem; }
+/* Where Aion sits. */
+.hero-switch > i { position: absolute; left: 50%; top: 2px; }
 .hero-switch button {
   width: 78px; height: 118px; padding: 11px; border-radius: 9px; background: #f7f2ea; cursor: pointer;
   box-shadow: inset 0 0 0 1px rgba(70, 45, 35, 0.16), inset 0 2px 0 #fff, 0 2px 2px rgba(60, 35, 25, 0.25), 0 14px 22px -10px rgba(60, 35, 25, 0.5);
@@ -141,7 +143,7 @@
   /* The page's own colour takes over where the photo ends. */
   .hero::before { content: ""; position: absolute; z-index: 3; top: var(--room); bottom: 0; left: 0; right: 0; background: var(--bg); }
   .hero-under, .hero-found { width: auto; max-width: 36em; }
-  .hero-switch { right: 14px; top: calc(var(--room) - var(--tall) * 0.56); gap: 8px; font-size: 0.86rem; }
+  .hero-switch { right: 14px; top: calc(var(--room) - var(--tall) * 0.5); gap: 8px; font-size: 0.86rem; }
   .hero-switch button { width: 58px; height: 88px; padding: 8px; }
   .hero-signs { inset: 0 0 auto; height: var(--room); }
   .hero-signs button { width: 48px; height: 48px; }

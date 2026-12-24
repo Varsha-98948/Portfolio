@@ -54,101 +54,41 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   /** What was last asked for. A quick second press arrives before `theme` has changed. */
   const wanted = useRef(theme);
-  /** The wipe that is on screen now. */
-  const wipe = useRef<ViewTransition | null>(null);
+  /** The pool of light, or of dark, that is spreading now. */
+  const pool = useRef<HTMLElement | null>(null);
 
-  // While a wipe runs the browser sends every press to the page itself, so a second flick of a switch
-  // would be lost. The wipe is cut short instead and the press goes to what was under it.
-  useEffect(() => {
-    /** One press is passed on once, whether the wipe caught its start or only its end. */
-    let done = false;
-    const pass = (e: MouseEvent) => {
-      if (e.type === "pointerdown") done = false;
-      const running = wipe.current;
-      if (done || !running || e.button !== 0 || e.target !== document.documentElement) return;
-      done = true;
-      wipe.current = null;
-      const { clientX, clientY } = e;
-      running.skipTransition();
-      void running.finished.then(() =>
-        document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>("a, button")?.click()
-      );
+  // Not a view transition: Chrome loses the whole tab when something is dragged while one runs.
+  const toggleTheme = useCallback((origin?: { x: number; y: number }) => {
+    const next: ThemeMode = wanted.current === "dark" ? "light" : "dark";
+    wanted.current = next;
+    const change = () => {
+      applyDomTheme(wanted.current);
+      setTheme(wanted.current);
     };
-    window.addEventListener("pointerdown", pass, true);
-    // A press can also begin on the switch and end on the wipe that has just appeared.
-    window.addEventListener("click", pass, true);
-    return () => {
-      window.removeEventListener("pointerdown", pass, true);
-      window.removeEventListener("click", pass, true);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+
+    // Pressed again while it spreads: it retreats, and nothing has changed.
+    if (pool.current) {
+      pool.current.remove();
+      pool.current = null;
+      if (document.documentElement.dataset.theme === next) return;
+    }
+
+    const x = origin?.x ?? window.innerWidth - 64;
+    const y = origin?.y ?? 36;
+    const far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) * 1.2;
+    const el = document.createElement("div");
+    el.className = `theme-pool is-${next}`;
+    Object.assign(el.style, { left: `${x - far}px`, top: `${y - far}px`, width: `${far * 2}px`, height: `${far * 2}px` });
+    document.body.appendChild(el);
+    pool.current = el;
+    el.animate([{ transform: "scale(0.03)" }, { transform: "scale(1)" }], { duration: 300, easing: "cubic-bezier(0.45, 0, 0.7, 1)", fill: "forwards" }).onfinish = () => {
+      if (pool.current !== el) return;
+      pool.current = null;
+      change();
+      el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, easing: "ease-out", fill: "forwards" }).onfinish = () => el.remove();
     };
   }, []);
-
-  const toggleTheme = useCallback(
-    (origin?: { x: number; y: number }) => {
-      const next: ThemeMode = wanted.current === "dark" ? "light" : "dark";
-      wanted.current = next;
-      const reduced = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
-      const x = origin?.x ?? window.innerWidth - 64;
-      const y = origin?.y ?? 36;
-      const maxRadius = Math.hypot(
-        Math.max(x, window.innerWidth - x),
-        Math.max(y, window.innerHeight - y)
-      );
-
-      if ("startViewTransition" in document && !reduced) {
-        const transition = document.startViewTransition(() => {
-          applyDomTheme(next);
-          setTheme(next);
-        });
-        wipe.current = transition;
-        void transition.finished.finally(() => {
-          if (wipe.current === transition) wipe.current = null;
-        });
-        transition.ready
-          .then(() => {
-            document.documentElement.animate(
-              {
-                clipPath: [
-                  `circle(0px at ${x}px ${y}px)`,
-                  `circle(${maxRadius}px at ${x}px ${y}px)`,
-                ],
-              },
-              {
-                duration: 540,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                pseudoElement: "::view-transition-new(root)",
-              }
-            );
-          })
-          .catch(() => {});
-        return;
-      }
-
-      if (!reduced) {
-        const overlay = document.createElement("div");
-        overlay.className = "theme-wipe-overlay";
-        overlay.style.background = next === "dark" ? "#1d0b13" : "#e8f0f5";
-        overlay.style.clipPath = `circle(0px at ${x}px ${y}px)`;
-        document.body.appendChild(overlay);
-        requestAnimationFrame(() => {
-          overlay.style.clipPath = `circle(${maxRadius}px at ${x}px ${y}px)`;
-        });
-        window.setTimeout(() => {
-          applyDomTheme(next);
-          setTheme(next);
-          overlay.style.opacity = "0";
-          window.setTimeout(() => overlay.remove(), 220);
-        }, 340);
-        return;
-      }
-
-      applyDomTheme(next);
-      setTheme(next);
-    },
-    []
-  );
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme }}>

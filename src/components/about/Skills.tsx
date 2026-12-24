@@ -1,94 +1,202 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { SKILL_GROUPS, SKILL_NOTES } from "../../data/portfolio";
+import { useTheme } from "../../context/ThemeContext";
+import { SELECTED_PROJECTS, SKILL_GROUPS, SKILL_NOTES, getProject, projectsUsing } from "../../data/portfolio";
 import { useReducedMotionPref } from "../../hooks/useCapabilities";
-import { LEARNING_NEXT, projectsWith } from "../../lib/aion/match";
+import { projectsWith } from "../../lib/aion/match";
+import { ProjectCover, projectVars } from "../ProjectCover";
+import { Wordmark } from "../Wordmark";
+import type { Toybox } from "./toybox/toybox";
 
 const KNOWN = SKILL_GROUPS.flatMap((g) => g.items);
-/** Only tools with a project or a note to show can be picked. The rest are just listed. */
-const canPick = (s: string) => projectsWith(s).length > 0 || (s in SKILL_NOTES && !LEARNING_NEXT.includes(s));
 /** Enough project names for one quiet line. */
-const NAMED = 5;
+const NAMED = 4;
 
-/** The tool's name. Its letters turn over one after another, like the slats on the photo. */
-function Word({ skill, still }: { skill: string; still: boolean }) {
-  // The part in brackets is detail, so it goes under the name instead of stretching it.
-  const [name, detail] = skill.split(/ \((.+)\)/);
-  return (
-    <p className="skills-word" style={{ "--long": Math.max(7, name.length) } as CSSProperties}>
-      <span className="sr-only">{skill}</span>
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={skill}
-          aria-hidden="true"
-          initial={{ opacity: still ? 0 : 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: still ? 0.2 : 0.07 } }}
-        >
-          {[...name].map((letter, i) => (
-            <motion.span
-              key={i}
-              className="skills-letter"
-              initial={still ? false : { rotateY: -105, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 19, delay: still ? 0 : i * 0.028 }}
-            >
-              {letter === " " ? "\u00a0" : letter}
-            </motion.span>
-          ))}
-          {detail && <small>{detail}</small>}
-        </motion.span>
-      </AnimatePresence>
-    </p>
-  );
-}
-
-/** What each tool is for in Varsha's hands. Point at one to read it, press it to keep it. */
+/** Every tool is a block. Throw them about, press one to read what it's for, or have them build a project. */
 export function Skills() {
   const { search, hash } = useLocation();
   const navigate = useNavigate();
+  const { theme } = useTheme();
   const still = useReducedMotionPref();
-  const [over, setOver] = useState("");
-  const wait = useRef(0);
-  const asked = new URLSearchParams(search).get("skill");
-  const kept = KNOWN.find((s) => s.toLowerCase() === asked?.toLowerCase()) ?? "React";
-  const skill = over || kept;
-  const used = projectsWith(skill);
+  const stage = useRef<HTMLDivElement>(null);
+  const room = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const pool = useRef<HTMLDivElement>(null);
+  const rise = useRef<HTMLDivElement>(null);
+  const sign = useRef<HTMLDivElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const say = useRef<HTMLDivElement>(null);
+  const buttons = useRef(new Map<string, HTMLElement>());
+  const titles = useRef(new Map<string, HTMLElement>());
+  const toybox = useRef<Toybox | null>(null);
+  /** Fixed is live without the physics. Plain is a list, for when nothing could be loaded. */
+  const [state, setState] = useState<"wait" | "live" | "fixed" | "plain">("wait");
+  const [tidy, setTidy] = useState(false);
+  const [wanted, setWanted] = useState<string | null>(null);
+  const [built, setBuilt] = useState<string | null>(null);
 
-  const pick = (next: string) => {
+  const asked = new URLSearchParams(search).get("skill");
+  const skill = KNOWN.find((s) => s.toLowerCase() === asked?.toLowerCase());
+  const used = skill ? projectsWith(skill) : [];
+  const done = getProject(built ?? undefined);
+
+  const now = useRef({ skill, wanted, theme });
+  useLayoutEffect(() => {
+    now.current = { skill, wanted, theme };
+  });
+
+  useEffect(() => {
+    const el = stage.current!;
+    const parts = {
+      stage: el, room: room.current!, front: front.current!, pool: pool.current!, rise: rise.current!, sign: sign.current!,
+      buttons: buttons.current, titles: titles.current,
+    };
+    const top = head.current!;
+    const note = say.current!;
+    let gone = false;
+    let box: Toybox | null = null;
+    // The blocks, their logos and the physics are only fetched when someone gets near them.
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        const physics = still ? null : import("matter-js").then((m) => m.default).catch(() => null);
+        const fonts = document.fonts?.load("20px Rakkas").catch(() => {});
+        Promise.all([import("./toybox/toybox"), physics, fonts])
+          .then(([{ createToybox }, M]) => {
+            if (gone) return;
+            box = createToybox({
+              ...parts,
+              // On a wide screen what a block is for is written on the wall too.
+              under: () => Math.max(top.offsetTop + top.offsetHeight, note.offsetTop < el.offsetHeight ? note.offsetTop + note.offsetHeight : 0),
+              physics: M,
+              still,
+              dark: now.current.theme === "dark",
+              onTidy: setTidy,
+              onBuilt: (slug) => {
+                setBuilt(slug);
+                if (!slug) setWanted(null);
+              },
+            });
+            box.choose(now.current.skill ?? "");
+            if (now.current.wanted) box.build(now.current.wanted);
+            toybox.current = box;
+            setTidy(still || !M);
+            setState(M ? "live" : "fixed");
+          })
+          .catch(() => !gone && setState("plain"));
+      },
+      { rootMargin: "700px 0px" }
+    );
+    near.observe(el);
+    return () => {
+      gone = true;
+      near.disconnect();
+      box?.destroy();
+      toybox.current = null;
+      setState("wait");
+      setBuilt(null);
+    };
+  }, [still]);
+
+  useLayoutEffect(() => toybox.current?.setDark(theme === "dark"), [theme]);
+  useEffect(() => toybox.current?.choose(skill ?? ""), [skill]);
+
+  const pick = (next: string, byKey: boolean) => {
+    if (!byKey && toybox.current?.wasDragged()) return;
     const params = new URLSearchParams(search);
     params.set("skill", next);
     navigate({ search: params.toString(), hash }, { replace: true, preventScrollReset: true });
   };
-  // A short wait, so crossing the list on the way somewhere else doesn't flick through every name.
-  const point = (e: PointerEvent, next: string) => {
-    if (e.pointerType !== "mouse") return;
-    window.clearTimeout(wait.current);
-    wait.current = window.setTimeout(() => setOver(next), 70);
+  const make = (slug: string) => {
+    const next = slug === wanted ? null : slug;
+    setBuilt(null);
+    setWanted(next);
+    toybox.current?.build(next);
   };
-  useEffect(() => () => window.clearTimeout(wait.current), []);
+  const toss = () => {
+    if (!toybox.current) return;
+    // Tidying puts the project away too, so every block goes back to its own pile.
+    if (!tidy && wanted) {
+      setBuilt(null);
+      setWanted(null);
+      toybox.current.build(null);
+    }
+    toybox.current.setTidy(!tidy);
+    setTidy(!tidy);
+  };
+  const hint = (slug: string | null) =>
+    toybox.current?.hint(slug && slug !== wanted ? KNOWN.filter((s) => projectsUsing(s).some((p) => p.slug === slug)) : null);
 
   return (
-    <section
-      id="skills"
-      className="skills"
-      aria-labelledby="skills-title"
-      // The last one pointed at stays, so its links can be reached.
-      onPointerLeave={(e) => point(e, "")}
-    >
-      <div className="wrap">
-        <div className="skills-head">
+    <section id="skills" className={`skills is-${state}`} aria-labelledby="skills-title">
+      <div ref={stage} className="skills-stage">
+        <canvas ref={room} className="skills-room" aria-hidden="true" />
+        <div ref={pool} className="skills-pool" aria-hidden="true" />
+        <div ref={rise} className="skills-rise">
+          <AnimatePresence>
+            {done && (
+              <motion.div
+                key={done.slug}
+                className="skills-cover"
+                initial={{ y: still ? 0 : "104%" }}
+                animate={{ y: 0 }}
+                exit={{ y: still ? 0 : "104%", transition: { duration: still ? 0 : 0.24, ease: "easeIn" } }}
+                transition={{ type: "spring", stiffness: 170, damping: 19 }}
+              >
+                <ProjectCover project={done} eager />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+        <canvas ref={front} className="skills-front" aria-hidden="true" />
+
+        <div ref={head} className="skills-head">
           <h2 id="skills-title">The stuff I build with</h2>
-          <p>
-            The tools that helped me go from “what if I built this?” to “okay, it actually works.” Pick one to see what I
-            use it for.
-          </p>
         </div>
 
-        <div className="skills-read">
-          <Word skill={skill} still={still} />
-          <div className="skills-use" aria-live="polite">
+        <div className="skills-pile">
+          {SKILL_GROUPS.map((g) => (
+            <div key={g.title} role="group" aria-label={g.title}>
+              <h3 ref={(el) => void (el ? titles.current.set(g.title, el) : titles.current.delete(g.title))}>
+                <span>{g.title}</span>
+              </h3>
+              {g.items.map((s) => (
+                <button
+                  key={s}
+                  ref={(el) => void (el ? buttons.current.set(s, el) : buttons.current.delete(s))}
+                  type="button"
+                  data-tool
+                  aria-pressed={s === skill}
+                  onClick={(e) => pick(s, e.detail === 0)}
+                >
+                  <span>{s}</span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        <div ref={sign} className="skills-plate" aria-live="polite">
+          {done ? (
+            <Link to={`/work/${done.slug}`} className="skills-open">
+              <Wordmark project={done} />
+              <span>
+                See the project <ArrowUpRight size={18} aria-hidden="true" />
+              </span>
+            </Link>
+          ) : (
+            <p aria-hidden="true">{wanted ? "" : "Pick a project and it gets built here"}</p>
+          )}
+        </div>
+      </div>
+
+      <div ref={say} className="skills-say" aria-live="polite">
+        {skill ? (
+          <>
+            <p className="skills-name">{skill}</p>
             <p className="skills-note">{SKILL_NOTES[skill] ?? "Part of my toolkit"}</p>
             {used.length > 0 && (
               <p className="skills-where">
@@ -102,43 +210,43 @@ export function Skills() {
                 {used.length > NAMED && (
                   <>
                     {" "}
-                    and <Link to="/work">more of my work</Link>
+                    and <Link to="/work">more</Link>
                   </>
                 )}
               </p>
             )}
-          </div>
-        </div>
+          </>
+        ) : (
+          <p className="skills-ask">
+            {still ? "Press a block to see what I use it for." : "Throw them around. Press one to see what I use it for."}
+          </p>
+        )}
+      </div>
 
-        <div className="skills-groups">
-          {SKILL_GROUPS.map((g) => (
-            <div key={g.title}>
-              <h3>{g.title}</h3>
-              <ul>
-                {g.items.map((s) => (
-                  <li key={s}>
-                    {canPick(s) ? (
-                      <button
-                        type="button"
-                        aria-pressed={s === kept}
-                        onClick={() => pick(s)}
-                        onPointerEnter={(e) => point(e, s)}
-                        onPointerLeave={() => window.clearTimeout(wait.current)}
-                      >
-                        <span className={`sweep ${s === kept ? "is-on" : ""}`}>{s}</span>
-                      </button>
-                    ) : (
-                      // Search can still link here, so it can still be the current one.
-                      <span className="skills-plain" aria-current={s === kept || undefined}>
-                        {s}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <div className="skills-rail">
+        <div className="skills-picks" role="group" aria-label="Build a project">
+          {SELECTED_PROJECTS.map((p) => (
+            <button
+              key={p.slug}
+              type="button"
+              style={projectVars(p)}
+              aria-pressed={p.slug === wanted}
+              onClick={() => make(p.slug)}
+              onPointerEnter={(e) => e.pointerType === "mouse" && hint(p.slug)}
+              onPointerLeave={() => hint(null)}
+              onFocus={() => hint(p.slug)}
+              onBlur={() => hint(null)}
+            >
+              <span className="sr-only">Build </span>
+              <Wordmark project={p} />
+            </button>
           ))}
         </div>
+        {!still && state !== "fixed" && (
+          <button type="button" className="skills-tidy" onClick={toss}>
+            {tidy ? "Mess it up" : "Tidy up"}
+          </button>
+        )}
       </div>
     </section>
   );

@@ -187,6 +187,7 @@ export function Hero() {
       </div>
 
       <div className="hero-switch">
+        <i data-perch />
         <button ref={plate} type="button" role="switch" aria-checked={!dark} aria-label="Lights" onClick={flip}>
           <span className="hero-rocker" />
         </button>

@@ -24,9 +24,17 @@ export function AionFace({ size = 40, className = "" }: { size?: number; classNa
         <circle cx="59" cy="78" r="4" fill="#fff" />
         <circle cx="95" cy="78" r="4" fill="#fff" />
       </g>
+      {/* Other faces, shown by data-mood in aion.css. */}
+      <g className="aion-shut" fill="none" stroke="#17172e" strokeWidth="5" strokeLinecap="round">
+        <path d="M52 84q10 8 20 0M88 84q10 8 20 0" />
+      </g>
+      <g className="aion-dizzy" fill="none" stroke="#17172e" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M54 74l15 8-15 8M106 74l-15 8 15 8" />
+      </g>
       <ellipse cx="50" cy="98" rx="9" ry="5" fill="#8aa4ff" opacity=".3" />
       <ellipse cx="110" cy="98" rx="9" ry="5" fill="#8aa4ff" opacity=".3" />
-      <path d="M74 106q6 4 12 0" fill="none" stroke="#4a4a5e" strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse className="aion-oh" cx="80" cy="110" rx="6" ry="7.5" fill="#4a4a5e" />
+      <path className="aion-smile" d="M74 106q6 4 12 0" fill="none" stroke="#4a4a5e" strokeWidth="2.5" strokeLinecap="round" />
     </svg>
   );
 }

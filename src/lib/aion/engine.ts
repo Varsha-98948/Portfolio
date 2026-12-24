@@ -141,7 +141,7 @@ function aboutSubject(q: string): AionReply | null {
 }
 
 /** What this site itself is made with. */
-const SITE_TOOLS = /\b(react|typescript|vite|motion)\b/;
+const SITE_TOOLS = /\b(react|typescript|vite|motion|three(\.?js| js)?|matter(-?js| js|\.js)?)\b/;
 
 const lower = (p: Project) => inSentence(p.noun);
 const page = (p: Project) => ({ label: `Open ${p.name}`, to: `/work/${p.slug}` });

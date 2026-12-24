@@ -1,22 +1,47 @@
+/* ---------- Aion itself: AionBody.tsx moves the button and names the mood ---------- */
 .aion-launch {
-  position: fixed; z-index: 90; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom));
-  display: flex; align-items: center; justify-content: flex-end; height: 60px; min-width: 60px; padding: 0 7px; border-radius: 30px;
-  background: var(--deep); color: var(--deep-ink); font-weight: 640;
-  box-shadow: 0 0 0 3px var(--bg), 0 12px 28px -8px rgba(0, 0, 0, 0.5);
-  transition: background-color var(--fast), transform var(--mid) var(--ease), visibility var(--mid);
+  position: fixed; z-index: 90; left: 0; top: 0; width: 62px; height: 62px; padding: 0; background: none; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
 }
-.aion-launch-text { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: max-width var(--mid) var(--ease), opacity var(--fast), padding var(--mid) var(--ease); }
-@media (hover: hover) {
-  .aion-launch:hover .aion-launch-text { max-width: 160px; opacity: 1; padding: 0 8px 0 15px; }
-}
-.aion-launch:focus-visible .aion-launch-text { max-width: 160px; opacity: 1; padding: 0 8px 0 15px; }
+.aion-launch:active { cursor: grabbing; }
+/* Easier to hit in the air than it looks. */
+.aion-launch[data-loose] { z-index: 110; }
+.aion-launch[data-loose]::before { content: ""; position: absolute; inset: -26px; border-radius: 50%; }
+.aion-launch:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 50%; }
 .aion-launch.is-open { visibility: hidden; }
-/* Out of the way while someone reads, and while the footer offers the same thing. */
-.aion-launch.is-away:not(:focus-visible) { transform: translateY(calc(100% + 24px)); visibility: hidden; }
+.aion-body { position: relative; display: block; transform-origin: 50% 100%; transition: opacity var(--fast), translate var(--mid) var(--ease), visibility var(--mid); filter: drop-shadow(0 5px 6px rgba(42, 15, 26, 0.34)); }
+.aion-body .aion-face { display: block; width: 100%; height: auto; }
+/* Out of the way while someone reads on a phone, and while the footer offers the same thing. */
+.aion-launch[data-away]:not(:focus-visible) { visibility: hidden; transition: visibility var(--mid); }
+.aion-launch[data-away]:not(:focus-visible) .aion-body { translate: 0 90px; opacity: 0; }
+
+.aion-say {
+  position: absolute; bottom: calc(100% + 8px); padding: 7px 13px 8px; border-radius: 15px; background: var(--deep); color: var(--deep-ink);
+  font-weight: 620; font-size: 0.96rem; line-height: 1.25; white-space: nowrap; pointer-events: none; opacity: 0; translate: 0 6px; transition: opacity var(--fast), translate var(--fast) var(--ease);
+}
+.aion-say.is-left { right: -4px; border-bottom-right-radius: 3px; }
+.aion-say.is-right { left: -4px; border-bottom-left-radius: 3px; }
+.aion-say.is-on, .aion-launch:focus-visible .aion-say { opacity: 1; translate: none; }
+@media (hover: hover) { .aion-launch:hover:not(:active) .aion-say { opacity: 1; translate: none; } }
+
 .aion-face { flex: none; overflow: visible; }
-.aion-eyes { transform-origin: 80px 82px; }
-.aion-launch:hover .aion-eyes, .footer-aion:hover .aion-eyes { animation: aion-blink 520ms var(--ease); }
-@keyframes aion-blink { 45% { transform: scaleY(0.08); } }
+.aion-eyes { transform-origin: 80px 82px; translate: var(--look-x, 0) var(--look-y, 0); transition: translate 160ms ease-out; }
+.aion-shut, .aion-dizzy, .aion-oh { display: none; }
+[data-mood="asleep"] .aion-eyes, [data-mood="dizzy"] .aion-eyes, [data-mood="wow"] .aion-smile, [data-mood="dizzy"] .aion-smile { display: none; }
+[data-mood="asleep"] .aion-shut, [data-mood="dizzy"] .aion-dizzy, [data-mood="wow"] .aion-oh, [data-mood="dizzy"] .aion-oh { display: block; }
+[data-mood="wow"] .aion-eyes { scale: 1.16; }
+.aion-leaf { transform-origin: 80px 50px; transform-box: view-box; }
+/* With the lights off, Aion is a night light. */
+[data-theme="dark"] .aion-body { filter: drop-shadow(0 0 12px rgba(186, 192, 255, 0.42)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6)); }
+@media (prefers-reduced-motion: no-preference) {
+  .aion-launch .aion-eyes { animation: aion-blink 6s linear infinite; }
+  .aion-launch:hover .aion-leaf { animation: aion-leaf 700ms ease-in-out; }
+  .aion-launch[data-mood="asleep"] .aion-body { animation: aion-sleep 3.6s ease-in-out infinite; }
+  .footer-aion:hover .aion-eyes { animation: aion-blink 520ms linear; }
+}
+@keyframes aion-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+@keyframes aion-leaf { 25% { transform: rotate(16deg); } 60% { transform: rotate(-12deg); } }
+@keyframes aion-sleep { 50% { transform: scale(1.03, 0.95); } }
 
 .aion-panel {
   position: fixed; z-index: 120; right: 16px; bottom: 16px; width: 404px; height: min(640px, calc(100dvh - 100px));
@@ -53,7 +78,7 @@
 @keyframes aion-dot { 0%, 100% { transform: translateY(2px); opacity: 0.35; } 40% { transform: translateY(-4px); opacity: 1; } }
 
 .aion-ask { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 5px 5px 5px 18px; border-radius: 99px; border: 1.5px solid var(--line-2); transition: border-color var(--fast); }
-.aion-ask:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1.500px var(--ink); }
+.aion-ask:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
 .aion-ask input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: none; font-size: 1rem; }
 .aion-ask input::placeholder { color: var(--ink-3); opacity: 1; }
 .aion-ask .icon-btn { border: 0; background: var(--action); color: var(--action-ink); }
@@ -62,8 +87,7 @@
 .aion-shade { position: fixed; inset: 0; z-index: 119; background: rgba(9, 13, 28, 0.55); }
 
 @media (max-width: 600px) {
-  .aion-launch { height: 54px; min-width: 54px; padding: 0 6px; }
-  .aion-launch .aion-face { width: 42px; height: 42px; }
+  .aion-launch { width: 50px; height: 50px; }
   .aion-panel { right: 0; left: 0; bottom: 0; width: auto; height: min(86dvh, 720px); border-radius: 26px 26px 0 0; padding-bottom: env(safe-area-inset-bottom); }
   .aion-top { padding-top: 26px; touch-action: none; }
   .aion-grip { display: block; position: absolute; top: 10px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 9px; background: var(--deep-line); }

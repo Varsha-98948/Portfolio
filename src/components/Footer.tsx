@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -24,8 +24,14 @@ export function Footer() {
   const { theme, toggleTheme } = useTheme();
   const door = useRef<HTMLDivElement>(null);
   const day = theme === "light";
+  /** What the lever last asked for. The light itself follows a moment later. */
+  const asked = useRef(day);
+  useEffect(() => {
+    asked.current = day;
+  }, [day]);
   const flip = (next: boolean) => {
-    if (next === day) return;
+    if (next === asked.current) return;
+    asked.current = next;
     const r = door.current!.querySelector(".lever")!.getBoundingClientRect();
     toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
   };

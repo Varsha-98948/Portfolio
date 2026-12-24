@@ -81,11 +81,9 @@ main:focus { outline: none; }
   }
 }
 
-/* Dark Mode Wipe: the new theme opens from the switch. */
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) { z-index: 2; }
+/* Dark Mode Wipe: light, or the dark, spreads from the switch and the room comes back inside it. */
+.theme-pool { position: fixed; z-index: 400; border-radius: 50%; pointer-events: none; will-change: transform, opacity; background: radial-gradient(closest-side, #1d0b13 84%, transparent); }
+.theme-pool.is-light { background: radial-gradient(closest-side, #fff6e2 60%, #f6ecd9 84%, transparent); }
 
 .page-in { animation: page-in 420ms var(--ease); }
 @keyframes page-in { from { opacity: 0; } }

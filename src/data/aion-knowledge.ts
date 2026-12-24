@@ -114,6 +114,11 @@ export const AION_TOPICS: AionTopic[] = [
     answer: () => ({ text: "Press the light switch on the homepage wall. The whole site goes dark and your pointer, or your finger, becomes a torch. Five things about Varsha are hidden on that wall, and I'm not telling you where.", links: [{ label: "To the wall", to: "/" }] }),
   },
   {
+    id: "throw",
+    match: [/\b(throw|toss|catch|juggle|bounce|pick) (you|aion|this|it)\b/, /\b(can|do) (you|we) play\b/, /\b(play|game|games)\b.*\b(you|here|this site)\b/, /\bwhat (else )?can you do\b/],
+    answer: () => ({ text: "Besides answering questions about Varsha's work, I can be thrown. Close this chat, drag me and let go. Tap me before I land and I'll keep count, or aim me at a light switch." }),
+  },
+  {
     id: "outside",
     match: [/\b(outside|besides|apart from|other than|away from|beyond) (of )?(the )?(cod(e|ing)|work|class(es|room)?|college|studies|programming)\b/, /\bhobb(y|ies)\b/, /\b(free|spare) time\b/, /\bfor fun\b/, /\bevents?\b/, /\banimat(e|es|ion|ions|or)\b/, /\brender ?day\b/],
     answer: (q) => {
@@ -459,7 +464,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "site",
     match: [/\b(this|the|your) (web ?site|site|portfolio)\b/, /\bhave an? (portfolio|web ?site)\b/, /\bportfolio\b.*\b(built|made|work)/, /\bhow was this (built|made)\b/, /^who (made|built|created|designed|coded) this\b/],
-    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite, with Motion for the interaction. The switch on the homepage wall really turns the lights off, and the torch finds five things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
+    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the shelf on About, and Matter.js makes the blocks there fall. The switch on the homepage wall really turns the lights off, and the torch finds five things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
   },
   {
     id: "hard",
@@ -536,7 +541,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "games",
     match: [/\bgam(e|es|ing)\b/],
-    answer: () => ({ text: "There's no game here. The closest is LunaOps, a lunar rover you drive across 3D terrain in the browser, built with Three.js.", links: [{ label: "Open LunaOps", to: "/work/lunaops" }] }),
+    answer: () => ({ text: "There's no big game here, but the shelf and the blocks on About are there to be played with, and you can throw me. The closest project is LunaOps, a lunar rover you drive across 3D terrain in the browser, built with Three.js.", links: [{ label: "Open LunaOps", to: "/work/lunaops" }] }),
   },
   {
     id: "projects",

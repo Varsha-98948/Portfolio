@@ -23,7 +23,12 @@ npm run dev
 - `src/lib/aion/provider.ts`: set `VITE_AION_ENDPOINT` to a server of your own to replace the local answers. Keep API keys on that server.
 - `src/styles/tokens.css`: colours for both themes: claret, gold and pale blue.
 - `src/styles/lettering.css`: the fonts. Rakkas for headlines, Familjen Grotesk for reading, and one small font per project for its name.
-- `src/components/home/Hero.tsx`: the wall, the light and the five hidden signs (`SIGNS`). Their places on the wall are in `src/styles/hero.css`. A new photo needs new files in `assets/images/web/profile`: `varsha-cutout.webp` and `varsha-shadow.webp` for the wall, `about-photo.webp` for the panel on About, and a new `assets/images/web/share.jpg`.
+- `src/components/aion/AionBody.tsx`: how Aion sits, flies, bounces and hits light switches. `data-perch` on an element gives it a seat there; add the page to `SEATED` too.
+- `src/components/about/AboutHero.tsx`: the shelf on About and what each thing on it says (`THINGS`). The things are built in `about/shelf/things.ts` and move in `about/shelf/scene.ts`. The pictures in `assets/images/web/shelf` are photographs of that scene, shown until it is ready. Take them again when the shelf or the framed photo changes.
+- `src/components/about/Skills.tsx`: the blocks. Tools and groups come from `SKILL_GROUPS`, what a block says from `SKILL_NOTES`, and logos from `src/data/tool-icons.ts`. They are drawn and dropped in `about/toybox`, with Matter.js.
+- `src/components/about/Path.tsx`: the cable with a bulb for every date, and the badges under it. The cable itself is `src/lib/rope.ts`.
+- `src/lib/paperPlane.ts`: how the letter on Contact folds and flies off. The email draft opens first, whatever the animation does.
+- `src/components/home/Hero.tsx`: the wall, the light and the five hidden signs (`SIGNS`). Their places on the wall are in `src/styles/hero.css`. A new photo needs new files in `assets/images/web/profile`: `varsha-cutout.webp` and `varsha-shadow.webp` for the wall, `varsha-framed.webp` for the frame on About, and a new `assets/images/web/share.jpg`.
 - `vite.config.ts`: `SITE_URL` is the published address. Shared links and their picture (`assets/images/web/share.jpg`) use it, so change it if the site moves.
 - `src/context/FavoritesContext.tsx`: projects a visitor saves with the heart. They stay in that browser and show under "Saved by you" on the Work page.
 - `SITE.leetcode` in `src/data/portfolio.ts`: paste a LeetCode profile link there and it appears in the footer, on Contact and in Aion's answers.
