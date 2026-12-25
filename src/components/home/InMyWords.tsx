@@ -1,7 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useReducedMotionPref } from "../../hooks/useCapabilities";
 import { FLIGHT_EVENT, type Flight } from "../../lib/aion/flight";
 
@@ -262,10 +260,6 @@ export function InMyWords() {
             </span>
           ))}
         </p>
-        <Link to="/about" className="link">
-          <span className="sweep is-on">More about me</span>
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </Link>
       </div>
     </section>
   );

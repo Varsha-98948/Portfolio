@@ -231,7 +231,6 @@ a:hover > .sweep, button:hover > .sweep, a.sweep:hover, .sweep.is-on, a.active >
 .fold-body { padding: 0 0 26px; color: var(--ink-2); max-width: 62ch; }
 
 /* ---------- small pieces ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
 .chip {
   padding: 4px 12px;
   border-radius: 99px;
@@ -248,7 +247,7 @@ a:hover > .sweep, button:hover > .sweep, a.sweep:hover, .sweep.is-on, a.active >
   border-radius: 50%;
   border: 2px solid currentColor;
 }
-.status[data-kind="live"] i, .status[data-kind="device"] i { background: currentColor; }
+.status[data-kind="live"] i { background: currentColor; }
 .status[data-kind="working"] i { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
 .dots li { position: relative; padding-left: 24px; margin-bottom: 10px; }
 .dots li::before {

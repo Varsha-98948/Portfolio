@@ -3,8 +3,10 @@ import type { Cut } from "../sprite";
 import { makeStage, picture, pull as ease, spring, type Stage } from "../stage";
 
 const SPRITES = "/assets/images/web/toys/braviaboost";
-/** Four that can go, and the three that BraviaBoost refuses to switch off. */
-export const PLUGS: { stays?: string }[] = [{}, {}, {}, {}, { stays: "HDMI" }, { stays: "Tuner" }, { stays: "Casting" }];
+/** The kinds of thing the toolkit switches off, and the three that BraviaBoost refuses to touch. */
+export const PLUGS: { name: string; stays?: boolean }[] = [{ name: "Ads" }, { name: "Tracking" }, { name: "Promos" }, { name: "Extras" }, { name: "HDMI", stays: true }, { name: "Tuner", stays: true }, { name: "Casting", stays: true }];
+/** What the four tiles on the home screen open: films, music, photos, games. Drawn in a box of 24. */
+const APPS = ["M8 5l11 7-11 7z", "M9 18a3 3 0 1 1-2-2.8V5l12-2v12a3 3 0 1 1-2-2.8V7.500L9 9z", "M3 19l6-9 4 6 3-4 5 7zM17 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z", "M7 8h10a5 5 0 0 1 0 10l-3-3h-4l-3 3A5 5 0 0 1 7 8z"].map((d) => new Path2D(d));
 
 /** Pixels to a unit on each sheet. Everything is seen from 20 degrees above. */
 const TV_UNIT = 130, PLUG_UNIT = 150;
@@ -49,12 +51,14 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
   const shake = spring(0);
   /** The highlight: which tile it is on, where it is going, and how far along the step it is. */
   const mark = { at: 0, step: 0, to: 0, t: 0, x: spring(0) };
+  /** How often it still goes from one end to the other by itself. */
+  let laps = 5;
   const inUse = () => plugs.slice(0, 4).filter((p) => p.up.to === 0).length;
 
   const size_ = (s: Stage) => {
     const { w } = s;
     const h = s.h - 60;
-    wide = w >= 700 || s.h < 440;
+    wide = w >= 860 || s.h < 440;
     const pad = parseFloat(getComputedStyle(root).paddingLeft) || 20;
     if (wide) {
       // On a phone on its side Aion sits right beside the last plug, so make room.
@@ -67,11 +71,11 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
       boards = [{ x: left + 944 * k, y: top + 368 * k, k: 0.93 * k }];
       plugs.forEach((p, i) => Object.assign(p, { x: left + (i < 4 ? 640 + i * 92 : 1022 + (i - 4) * 113) * k, y: top + 368 * k }));
     } else {
-      const room = Math.min(w - pad * 2, 460);
+      const room = Math.min(w - pad * 2, w < 700 ? 460 : 580, (h - 8) / 1.32);
       const k = room / 780;
       size = (room / 4 / 100) * 0.9;
       const high = 172 * size, board = 104 * k;
-      const tvk = Math.min(room * 0.78, (h - 2 * (high + board)) * 1.72) / 559;
+      const tvk = Math.max(100, Math.min(room * 0.78, (h - 2 * (high + board)) * 1.72)) / 559;
       const spare = Math.max(0, h - 318 * tvk - 2 * (high + board)) / 3;
       tv = { x: w / 2, y: 4 + spare / 2 + 152 * tvk, k: tvk };
       const one = 4 + 318 * tvk + spare + high;
@@ -86,10 +90,9 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
     const face = 0.74 * OUT * TV_UNIT, front = 0.62 * TALL * TV_UNIT;
     set("--row-a", boards[0].y + (face + front * (wide ? 0.6 : 0.66)) * boards[0].k);
     set("--row-b", boards[boards.length - 1].y + (face + front * (wide ? 0.6 : 0.66)) * boards[0].k);
-    set("--spare", (plugs[1].x + plugs[2].x) / 2);
     set("--face", front * boards[0].k);
     plugs.forEach((p, i) => {
-      if (i > 3) set(`--x${i}`, p.x);
+      set(`--x${i}`, p.x);
       const half = Math.max(22, 50 * size);
       const tall = Math.max(44, 170 * size);
       spots[i].style.cssText = `left:${p.x - half}px;top:${p.y - tall + 20 * size}px;width:${half * 2}px;height:${tall}px`;
@@ -126,6 +129,14 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
       TILES.forEach((c, i) => {
         ctx.globalAlpha = r ? 0.5 : 1;
         css(ctx, x0 + i * (tw + gap), y0 + r * (th + gap * 2.1), tw, th, gap * 0.4, TILES[r ? 3 - i : i]);
+        if (r || (mark.at === i && moving && inUse() > 1)) return;
+        const z = (th * 0.62) / 24;
+        ctx.save();
+        ctx.translate(x0 + i * (tw + gap) + tw / 2 - 12 * z, y0 + th / 2 - 12 * z);
+        ctx.scale(z, z);
+        ctx.fillStyle = i ? "rgba(255, 250, 240, 0.92)" : "rgba(60, 20, 26, 0.8)";
+        ctx.fill(APPS[i]);
+        ctx.restore();
       });
     ctx.globalAlpha = 1;
     const x = x0 + mark.x.at * (tw + gap);
@@ -214,6 +225,7 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
           mark.at += mark.step;
           mark.t = 0;
           mark.x.to = mark.at;
+          if (mark.at === mark.to && laps-- > 0) turn();
         }
       }
     }
@@ -278,16 +290,23 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
   };
   void fetchArt();
 
+  function turn() {
+    mark.to = mark.at > 1 ? 0 : 3;
+    mark.step = Math.sign(mark.to - mark.at);
+    mark.t = 0;
+  }
   const browse = () => {
-    if (mark.at === mark.to) {
-      mark.to = mark.at > 1 ? 0 : 3;
-      mark.step = Math.sign(mark.to - mark.at);
-      mark.t = 0;
-    }
+    laps = Math.max(laps, 5);
+    if (mark.at === mark.to) turn();
     stage.wake();
   };
-  // Before anything is touched it shows how slow it is.
+  // Before anything is touched it shows how slow it is, and one plug gives a little to show that it can come out.
   const first = window.setTimeout(browse, 700);
+  const nudge = window.setTimeout(() => {
+    if (still || plugs.some((p) => p.up.to)) return;
+    plugs[0].jolt.v = 560;
+    stage.wake();
+  }, 2400);
 
   const onFly = (e: Event) => {
     if (still || !stage.seen()) return;
@@ -326,6 +345,7 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
     stop() {
       gone = true;
       window.clearTimeout(first);
+      window.clearTimeout(nudge);
       window.removeEventListener(FLIGHT_EVENT, onFly);
       stage.stop();
     },

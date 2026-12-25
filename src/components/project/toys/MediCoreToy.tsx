@@ -3,7 +3,8 @@ import type { ToyProps } from "./index";
 import { knockable } from "./knock";
 import "./medicore/medicore.css";
 
-export const hint = "Change the question";
+export const hint = "Press a cream word to change the question";
+export const means = "The hospital's records answer it straight away.";
 
 interface Bed {
   bed: string;
@@ -43,6 +44,10 @@ export default function MediCoreToy({ still }: ToyProps) {
   const shown = found.slice(0, limit);
   const turn = (n: number, of: number) => setAt((all) => all.map((v, i) => (i === n ? (v + 1) % of : v)));
 
+  /** The same question in plain words. */
+  const what = value === "free" ? "free beds" : value === "taken" ? "taken beds" : field === "ward" ? `beds in ${String(value).toLowerCase()}` : `beds on floor ${value}`;
+  const plain = `Show me ${what}, sorted by ${by === "bed" ? "number" : by}, ${limit} at most.${found.length < limit ? ` There are only ${found.length}.` : ""}`;
+
   const word = (n: number, of: number, before: string, text: string) => (
     <span className="record-part">
       <span className="record-key">{before}</span>
@@ -55,6 +60,7 @@ export default function MediCoreToy({ still }: ToyProps) {
 
   return (
     <div ref={root} className="record">
+      <p className="record-plain">{plain}</p>
       <div className="record-line">
         <span className="record-part">
           <span className="record-key">

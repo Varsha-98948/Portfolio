@@ -4,7 +4,8 @@ import { art, piece } from "./sprite";
 import { createMachine, CUTS, JOBS, SHEET, type Machine } from "./triggerly/machine";
 import "./triggerly/triggerly.css";
 
-export const hint = "Press a red button";
+export const hint = "Press one of these to say it just happened";
+export const means = "Triggerly notices, does the job by itself and writes down how it went.";
 export const load = () => art(["triggerly-parts"]);
 
 interface Run {
@@ -14,7 +15,7 @@ interface Run {
   why?: string;
 }
 
-/** Three small automations, each with its own address. A call sends a ball down, something gets done, and the log says how it went. */
+/** Three small automations: when this happens, do that. Pressing one makes it happen. A ball runs down, the job gets done, and the log says how it went. */
 export default function TriggerlyToy({ still, dark }: ToyProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -56,7 +57,7 @@ export default function TriggerlyToy({ still, dark }: ToyProps) {
   useLayoutEffect(() => {
     // Lines that no longer fit have gone round the back.
     const list = paper.current!;
-    const lines = [...list.children] as HTMLElement[];
+    const lines = [...list.children].slice(1) as HTMLElement[];
     lines.forEach((li) => (li.hidden = false));
     for (const li of lines) {
       if (list.offsetHeight <= list.parentElement!.clientHeight) break;
@@ -70,21 +71,33 @@ export default function TriggerlyToy({ still, dark }: ToyProps) {
     printer.current!.animate([{ translate: "0 0" }, { translate: "1px -1px" }, { translate: "-1px 0" }, { translate: "0 0" }], { duration: 110, iterations: 3 });
   }, [last?.id, still]);
 
-  const words = ({ job, state, why }: Run) => `${JOBS[job].path} ${state}${why ? `. ${why}` : ""}`;
+  const SAYS = { received: "started", completed: "done", failed: "failed" };
+  const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+  const words = ({ job, state, why }: Run) => `${cap(JOBS[job].does)}: ${SAYS[state]}${why ? `. ${why}` : ""}`;
   const ended = [...log].reverse().find((r) => r.state !== "received");
   return (
     <div className="chute">
       <canvas ref={canvas} aria-hidden="true" />
       {JOBS.map((j, i) => (
-        <button key={j.path} ref={(el) => void (buttons.current[i] = el)} type="button" className="chute-call" aria-label={`Call ${j.path}. ${j.does}`} onClick={() => call(i)}>
-          <span>{j.path}</span>
+        <button key={j.when} ref={(el) => void (buttons.current[i] = el)} type="button" className="chute-call" aria-label={`When ${j.when}, ${j.does}`} onClick={() => call(i)}>
+          <span>
+            <small>When</small> {j.when}
+          </span>
         </button>
+      ))}
+      {JOBS.map((j, i) => (
+        <p key={j.does} className="chute-does" style={{ left: `var(--x${i})` }} aria-hidden="true">
+          {j.does}
+        </p>
       ))}
       <div className="chute-paper" role="group" aria-label="Log">
         <ol ref={paper}>
+          <li className="chute-title" aria-hidden="true">
+            What happened
+          </li>
           {log.map((r) => (
             <li key={r.id} data-state={r.state}>
-              <b>{JOBS[r.job].path}</b> <span>{r.state}</span>
+              <b>{cap(JOBS[r.job].does)}</b> <span>{SAYS[r.state]}</span>
               {r.why && <em>{r.why}</em>}
             </li>
           ))}

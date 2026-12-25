@@ -19,6 +19,9 @@ export const ORDER: SignName[][] = [
 export const MIDDLE = [-101.25, -33.75, 33.75, 101.25];
 const END = MIDDLE[3];
 /** Signs below the first are this much smaller. */
+/** Room above the signs for what is wrong, on a wide and on a narrow screen. */
+const SAYS = 66;
+const SAYS_SMALL = 42;
 const SMALL = 0.74;
 
 interface Hung {
@@ -76,18 +79,18 @@ export function createPanel({ canvas, signs, level, onLevel, still, dark }: Part
     let left: number, top: number, high: number;
     if (wide) {
       const r = Math.min(room, 540, w * 0.38) / 2;
-      sign.h = Math.min(116, (room - 84) / 3.22, (w - pad * 2 - r * 2 - 60) / 4.1);
+      sign.h = Math.min(116, (room - 84 - SAYS) / 3.22, (w - pad * 2 - r * 2 - 60) / 4.1);
       sign.w = sign.h * 4.1;
       const gap = Math.min(130, w * 0.075);
       const from = (w - r * 2 - gap - sign.w) / 2;
       dial = { x: from + r, y: room / 2 + 2, k: r / 1.6 };
       left = from + r * 2 + gap + sign.w / 2;
-      high = sign.h * 3.22 + 84;
-      top = Math.max(8, room / 2 - high / 2 + 4);
+      high = sign.h * 3.22 + 84 + SAYS;
+      top = Math.max(8, room / 2 - high / 2 + 4) + SAYS;
     } else {
-      const r = Math.min(w * 0.36, (room - 236) / 2, 150);
+      const r = Math.min(w * 0.36, (room - 236 - SAYS_SMALL) / 2, 150);
       dial = { x: w / 2, y: r + 2, k: r / 1.6 };
-      top = r * 2 + 16;
+      top = r * 2 + 16 + SAYS_SMALL;
       sign.h = Math.min(66, (room - top - 66) / 3.22);
       sign.w = Math.min(w - pad * 2, sign.h * 5);
       left = w / 2;
@@ -102,6 +105,8 @@ export function createPanel({ canvas, signs, level, onLevel, still, dark }: Part
       y += cord + sign.h * k + gap;
       return one;
     });
+    root.style.setProperty("--lx", `${left}px`);
+    root.style.setProperty("--ly", `${top}px`);
     root.style.setProperty("--dx", `${dial.x}px`);
     root.style.setProperty("--dy", `${dial.y}px`);
     root.style.setProperty("--dk", `${dial.k}px`);

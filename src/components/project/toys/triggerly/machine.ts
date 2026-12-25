@@ -5,9 +5,9 @@ import { CUTS } from "./cuts";
 export { CUTS, SHEET } from "./cuts";
 
 export const JOBS = [
-  { path: "/water", does: "It waters the plant" },
-  { path: "/ring", does: "It rings the bell" },
-  { path: "/toast", does: "It makes toast" },
+  { when: "the soil is dry", does: "water the plant" },
+  { when: "a guest arrives", does: "ring the bell" },
+  { when: "it's 7 am", does: "make toast" },
 ];
 /** Pixels to a unit on the sheet. A lane is about two and a half units wide. */
 const UNIT = 130;
@@ -85,10 +85,10 @@ export function createMachine({ canvas, buttons, still, dark, onEnd }: Parts): M
     if (wide) {
       // A little is left free on the right, for Aion.
       const room = w - pad * 2 - 44;
-      k = Math.min(room / 10.7, h / 4.52, 132);
+      k = Math.min(room / 10.7, h / 4.62, 132);
       const pitch = Math.min(k * 3, (room - k * 3.2) / 3);
       const left = pad + (room - pitch * 3 - k * 3.2) / 2;
-      top = (h - k * 4.5) / 2;
+      top = (h - k * 4.6) / 2;
       lanes = [0.5, 1.5, 2.5].map((i) => left + pitch * i);
       kp = k;
       px = left + pitch * 3 + k * 1.75;
@@ -98,14 +98,15 @@ export function createMachine({ canvas, buttons, still, dark, onEnd }: Parts): M
       pipe = null;
     } else {
       const pitch = (w - 20) / 3;
-      k = Math.min(pitch / 2.02, (h - 178) / 4.05);
+      kp = Math.min(118, (w - pad - 106) / 2.72);
+      // The printer, and three lines of its paper, always have room.
+      k = Math.min(pitch / 2.02, (h - 140 - kp * 0.72) / 4.05);
       top = 2;
       lanes = [0.5, 1.5, 2.5].map((i) => 10 + pitch * i);
-      kp = Math.min(130, (w - pad - 106) / 2.72);
       px = pad + kp * 1.26;
       py = s.h - 60;
       gutter = { x0: 10, y0: 3.8, x1: w - 38, y1: 3.96 };
-      mouth = { x: w - 33, y: top + k * 4.38 };
+      mouth = { x: w - 33, y: top + k * 4.05 + 26 };
       pipe = [mouth.x, mouth.y, px + kp * 1.3, py - kp * 0.42];
     }
     buttons.forEach((b, i) => {
@@ -113,7 +114,9 @@ export function createMachine({ canvas, buttons, still, dark, onEnd }: Parts): M
       set(b, "top", top);
       set(b, "width", k * 1.9);
       set(b, "height", Math.max(44, k * 1.24));
+      set(root, `--x${i}`, lanes[i] - (i === 2 && !wide ? k * 0.3 : 0));
     });
+    set(root, "--say", top + k * 4.1 + (wide ? 4 : 0));
     set(root, "--u", kp / UNIT);
     root.style.setProperty("--u", `${(kp / UNIT).toFixed(4)}px`);
     set(root, "--px", px);
@@ -122,7 +125,7 @@ export function createMachine({ canvas, buttons, still, dark, onEnd }: Parts): M
     set(root, "--my", mouth.y);
     set(root, "--kp", kp);
     set(root, "--k", k);
-    set(root, "--roll", wide ? top + 4 : top + k * 4.2);
+    set(root, "--roll", wide ? top + 4 : top + k * 4.05 + 26);
     cut.clear();
     // Where everything stands has changed, so a ball on its way is counted as arrived.
     for (const b of balls) onEnd(b.id, b.why);

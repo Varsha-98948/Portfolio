@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import type { ToyProps } from "./index";
 import { art, onFlight, piece, rock, type Cut } from "./sprite";
 import "./wanderwave/wanderwave.css";
 
 const SPRITES = "/assets/images/web/toys/wanderwave";
-export const hint = "Flip it, then pin it";
+export const hint = "Turn a postcard over, then drag or tap it onto the map";
+export const means = "That's planning a trip: read about a place, then add it.";
 export const load = () =>
   art(["wanderwave-case", "wanderwave-bits"], ["wanderwave-map", ...CARDS.map((c) => `wanderwave-${c.id}`)]);
 
@@ -37,6 +38,9 @@ export default function WanderWaveToy({ still }: ToyProps) {
   const [turned, setTurned] = useState(false);
   const [punched, setPunched] = useState(false);
   const later = useRef(0);
+  const map = useRef<HTMLDivElement>(null);
+  const held = useRef<{ id: number; x: number; y: number; far: boolean } | null>(null);
+  const dragged = useRef(false);
   const place = (id: string) => CARDS.find((c) => c.id === id)!;
 
   useEffect(() => {
@@ -51,7 +55,46 @@ export default function WanderWaveToy({ still }: ToyProps) {
   const reach = (id?: string) => {
     window.setTimeout(() => (id ? root.current?.querySelector<HTMLElement>(`[data-id="${id}"]`) : ticket.current)?.focus({ preventScroll: true }), 60);
   };
+  const pin = (id: string) => {
+    setTrip([...trip, id]);
+    setPile(pile.slice(1));
+    setTurned(false);
+  };
+  const down = (e: PointerEvent<HTMLButtonElement>) => {
+    dragged.current = false;
+    // Where the map lies below the cards, a finger going down is scrolling. A tap pins there.
+    if (e.button || held.current || (e.pointerType === "touch" && root.current!.clientWidth < 700)) return;
+    held.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: false };
+  };
+  const move = (e: PointerEvent<HTMLButtonElement>) => {
+    const h = held.current;
+    if (!h || h.id !== e.pointerId) return;
+    const [dx, dy] = [e.clientX - h.x, e.clientY - h.y];
+    if (!h.far) {
+      if (Math.hypot(dx, dy) < 7) return;
+      h.far = dragged.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    e.currentTarget.dataset.held = "";
+    e.currentTarget.style.translate = `${dx}px ${dy}px`;
+  };
+  const up = (e: PointerEvent<HTMLButtonElement>, id: string) => {
+    const h = held.current;
+    if (!h || h.id !== e.pointerId) return;
+    held.current = null;
+    if (!h.far) return;
+    const el = e.currentTarget;
+    const from = el.style.translate;
+    el.style.translate = "";
+    delete el.dataset.held;
+    if (!still) el.animate([{ translate: from }, { translate: "0px 0px" }], { duration: 560, easing: "cubic-bezier(0.3, 0.1, 0.2, 1)" });
+    const box = map.current!.getBoundingClientRect();
+    const over = e.clientX > box.left && e.clientX < box.right && e.clientY > box.top && e.clientY < box.bottom;
+    if (over && e.type === "pointerup") pin(id);
+  };
   const press = (e: MouseEvent<HTMLButtonElement>, id: string) => {
+    // Letting go of a dragged card is not a press.
+    if (dragged.current && e.detail) return void (dragged.current = false);
     if (trip.includes(id)) {
       setTrip(trip.filter((t) => t !== id));
       setPile([id, ...pile]);
@@ -59,9 +102,7 @@ export default function WanderWaveToy({ still }: ToyProps) {
       return;
     }
     if (!turned) return setTurned(true);
-    setTrip([...trip, id]);
-    setPile(pile.slice(1));
-    setTurned(false);
+    pin(id);
     // With the keyboard the next card is under the finger, not the one that has left.
     if (e.detail === 0) reach(pile[1]);
   };
@@ -89,7 +130,7 @@ export default function WanderWaveToy({ still }: ToyProps) {
         <Bit name="handle" at="is-handle" />
         <Bit name="latch" at="is-latch-a" />
         <Bit name="latch" at="is-latch-b" />
-        <div className="trip-map">
+        <div ref={map} className="trip-map">
           <img src={`${SPRITES}-map.webp`} alt="" />
           <svg viewBox="0 0 740 540" aria-hidden="true">
             {trip.slice(1).map((id, i) => {
@@ -107,7 +148,7 @@ export default function WanderWaveToy({ still }: ToyProps) {
         <button ref={ticket} type="button" className="trip-ticket" data-punched={punched || undefined} tabIndex={pile.length ? -1 : 0} aria-hidden={pile.length > 0} onClick={punch}>
           <span className="trip-wm">WanderWave</span>
           <span className="trip-stub">2024</span>
-          <span className="trip-again">Go round again</span>
+          <span className="trip-again">Start again</span>
           <i className="trip-hole" />
           <Bit name="punch" at="is-punch" />
         </button>
@@ -129,6 +170,11 @@ export default function WanderWaveToy({ still }: ToyProps) {
               tabIndex={leg >= 0 || top ? 0 : -1}
               aria-hidden={leg < 0 && !top}
               aria-label={leg >= 0 ? `${c.name}, stop ${leg + 1} on the map. Take it back` : back ? `The back of ${c.name.toLowerCase()}: ${c.says} Pin it to the map` : `Postcard of ${c.name.toLowerCase()}. Turn it over`}
+              onPointerDown={top ? down : undefined}
+              onPointerMove={top ? move : undefined}
+              onPointerUp={top ? (e) => up(e, c.id) : undefined}
+              onPointerCancel={top ? (e) => up(e, c.id) : undefined}
+              onDragStart={(e) => e.preventDefault()}
               onClick={(e) => press(e, c.id)}
             >
               <span>

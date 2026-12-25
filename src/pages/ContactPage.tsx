@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Code2, Github, Linkedin } from "lucide-react";
-import { AionFace } from "../components/aion/AionFace";
 import { CopyButton } from "../components/motion/CopyButton";
 import { FloatingField } from "../components/motion/FloatingField";
 import { VenomButton } from "../components/motion/VenomButton";
@@ -17,13 +16,13 @@ const MISSING: Record<string, string> = { name: "Please add your name", email: "
 
 const REPLIES_TO = /@[^@\s]+\.[^@\s.]{2,}$/;
 
-/** Aion, on a stamp. It is cancelled as soon as there is an address to answer to. */
+/** The stamp on the letter. It is cancelled as soon as there is an address to answer to. */
 function Stamp({ used }: { used: boolean }) {
   const today = new Date();
   return (
     <div className={`stamp ${used ? "is-used" : ""}`} aria-hidden="true">
       <span data-stamp>
-        <AionFace size={56} />
+        <img src="/assets/images/web/toys/wanderwave-lighthouse.webp" alt="" />
       </span>
       <svg viewBox="0 0 150 90">
         <path id="postmark-ring" d="M45 75.5a30.5 30.5 0 1 1 .1 0" fill="none" stroke="none" />

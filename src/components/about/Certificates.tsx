@@ -73,9 +73,9 @@ export function Certificates() {
     <section id="certificates" className="certs" aria-labelledby="certs-title">
       <div className="wrap certs-head">
         <h2 id="certs-title" className="h-xl">
-          The wall of proof
+          Certificates
         </h2>
-        <p className="lead certs-lead">Internships, competitions, courses and the moments that shaped the craft. Tap any of them to read it properly.</p>
+        <p className="lead certs-lead">Tap one to read it properly.</p>
         <TapPillGlide<Filter>
           options={FILTERS}
           value={filter}

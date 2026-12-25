@@ -19,4 +19,4 @@
 @keyframes days-run { 0%, 12% { opacity: 0; transform: translateY(18px) scale(0.8); } 20% { opacity: 1; transform: translateY(-5px) scale(1.04); } 26%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .days-run { animation-duration: 6s; } @keyframes days-run { 0%, 96% { opacity: 1; } 100% { opacity: 0; } } }
 .days-again { position: absolute; z-index: 3; left: var(--bx); top: 12px; translate: -50% 0; }
-@media (max-width: 699px) { .days-run { font-size: 1.2rem; padding: 6px 13px 4px; } .toy-greengrid + .toy-hint { font-size: 1.2rem; left: 66px; right: 66px; bottom: 6px; } .days-again { top: calc(var(--tile) * 3); } }
+@media (max-width: 699px) { .days-run { font-size: 1.2rem; padding: 6px 13px 4px; } .days-again { top: calc(var(--tile) * 3); } }

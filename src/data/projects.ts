@@ -51,7 +51,10 @@ export interface Project {
   overview: string;
   whyBuilt: string;
   whatMakesDifferent: string;
+  /** What it can do. Aion and the search read all of it. */
   highlights: string[];
+  /** Which highlights the text above already tells, counted from 0. The page leaves those out of its list. */
+  told?: number[];
   challenges: string[];
   lessons: string[];
   stack: string[];
@@ -87,7 +90,7 @@ export const ALL_PROJECTS: Project[] = [
     slug: "greengrid",
     name: "GreenGrid",
     selected: true,
-    noun: "DSA practice tracker",
+    noun: "Coding practice tracker",
     category: "Developer tools",
     chapter: "completed",
     status: "Live",
@@ -99,11 +102,11 @@ export const ALL_PROJECTS: Project[] = [
     description:
       "Every coding problem you solve becomes a real commit in your own GitHub repository, with your notes, complexity and streaks kept alongside it.",
     overview:
-      "GreenGrid gives a scattered problem-solving routine one home. You log a solution with its notes and complexity, and the backend writes it to a repository you own as a single commit containing the code, a README and its metadata.",
+      "You log a solution with its notes and complexity, and the backend writes it to a repository you own as a single commit containing the code, a README and its metadata.",
     whyBuilt:
       "It started as a personal system for logging every solved problem and organising it by topic, so practice stopped disappearing the moment the tab closed.",
     whatMakesDifferent:
-      "Your progress lives in your GitHub account, not in someone else's database. GreenGrid also counts streaks in your own timezone, stops you logging the same problem twice, and lets friends follow each other's progress.",
+      "It counts streaks in your own timezone, stops you logging the same problem twice, and lets friends follow each other's progress.",
     highlights: [
       "One commit per solved problem, built with the GitHub Git Data API",
       "Email or GitHub sign-in, with GitHub tokens encrypted at rest",
@@ -112,6 +115,7 @@ export const ALL_PROJECTS: Project[] = [
       "Friend requests and a friend's progress page",
       "A Chrome extension, by a teammate, that saves accepted LeetCode solutions in one click",
     ],
+    told: [0, 4],
     challenges: [
       "Making three files land as one commit, including in an empty repository",
       "Preventing duplicate problems when two saves arrive at once",
@@ -206,6 +210,7 @@ export const ALL_PROJECTS: Project[] = [
       "Voice input where the browser supports it",
       "Light and dark themes with reduced-motion support",
     ],
+    told: [0],
     challenges: [
       "Getting dependable structured data back from a free-tier language model",
       "Normalising public hospital records with missing addresses and placeholder phone numbers",
@@ -267,6 +272,7 @@ export const ALL_PROJECTS: Project[] = [
       "Simulated battery, temperature and radiation, drawn as live charts",
       "First-person rover view with a minimap and event timeline",
     ],
+    told: [1, 2],
     challenges: [
       "Keeping the physics and the picture in agreement about where the ground is",
       "Rendering the rover view and the minimap from one WebGL canvas",
@@ -337,6 +343,7 @@ export const ALL_PROJECTS: Project[] = [
       "Admin, dispatcher and viewer roles enforced in the database",
       "Audit log for every confirmed disruption",
     ],
+    told: [1, 2],
     challenges: [
       "Replanning mid-shift without rewriting completed stops",
       "Time-dependent road closures over a shared travel matrix",
@@ -396,18 +403,19 @@ export const ALL_PROJECTS: Project[] = [
     team: "Built with a teammate.",
     year: "2025",
     description:
-      "An Android marketplace for the shops within 7 km of you, with separate journeys for the person buying, the person selling and the person delivering.",
+      "An Android marketplace for the shops within 7 km of you.",
     overview:
       "GalliMart brings nearby local stores into one Android app. Buyers find shops around them, shopkeepers manage live inventory, and delivery partners pick up orders and follow the map, all on the same real-time data.",
     whyBuilt:
       "Plenty of local shops are only minutes away and still hard to discover online. GalliMart makes them reachable.",
     whatMakesDifferent:
-      "It was role-aware from the first screen. Three kinds of people use the same app and each one sees only what their job needs.",
+      "Each of the three sees only what their own job needs, from the first screen on.",
     highlights: [
       "Shop discovery within a 7 km radius on OSMDroid maps",
       "Separate buyer, shopkeeper and delivery partner experiences",
       "Real-time inventory and order state through Firebase and Supabase",
     ],
+    told: [0, 1, 2],
     challenges: [
       "Location-based discovery without a paid maps API",
       "Keeping inventory, orders and delivery status in step across three roles",
@@ -487,16 +495,16 @@ export const ALL_PROJECTS: Project[] = [
     noun: "Personal workspace",
     category: "Productivity",
     chapter: "building",
-    status: "Working build, not deployed",
+    status: "In progress",
     statusKind: "working",
     platform: "Web",
     role: "Full-stack developer",
     team: "Built with a teammate. I worked on private workspaces, automation recipes, blueprints and the command assistant.",
     year: "2026",
     description:
-      "One private workspace for students and developers: pages, tasks and deadlines, with layouts you can save as blueprints and routines you can run in one go.",
+      "One private workspace for students and developers, for pages, tasks and deadlines.",
     overview:
-      "Orbyt keeps notes, tasks and deadlines together and lets you switch the whole workspace between Work, Personal, Study and Projects. The dashboard and sidebar are yours to rearrange, and a layout that works can be saved, shared and applied somewhere else.",
+      "You can switch the whole workspace between Work, Personal, Study and Projects. The dashboard and sidebar are yours to rearrange, and a layout that works can be saved, shared and applied somewhere else.",
     whyBuilt:
       "Notes, tasks, deadlines and routine actions usually sit in separate tools, each with a layout someone else decided on.",
     whatMakesDifferent:
@@ -508,6 +516,7 @@ export const ALL_PROJECTS: Project[] = [
       "Blueprints: save, preview, share and apply a workspace layout",
       "Command palette plus a typed or spoken command assistant",
     ],
+    told: [1, 3],
     challenges: [
       "Running user-built automations safely, with an allowlist and ownership checks",
       "Reading free-text commands predictably, including natural dates",
@@ -578,6 +587,7 @@ export const ALL_PROJECTS: Project[] = [
       "Ready-made SQL reports, and a box to write your own query",
       "A dashboard with occupancy, revenue and pending admissions",
     ],
+    told: [0],
     challenges: [
       "Turning a typed SQL query into something that runs over documents",
       "Keeping patients, beds and bills in step with each other",
@@ -633,13 +643,14 @@ export const ALL_PROJECTS: Project[] = [
     whyBuilt:
       "Class communication tends to scatter across chat groups, emails and notice boards. SyncZone gathers it into one structured, respectful place.",
     whatMakesDifferent:
-      "Messages pass through a profanity filter in real time, which keeps conversations between students and teachers professional without a moderator.",
+      "The filter works in real time, so the class chat stays civil without a moderator.",
     highlights: [
       "Real-time messaging across classrooms",
       "Automatic profanity filtering with the PurgoMalum API",
       "Separate student and teacher flows for announcements and assignments",
       "Polls inside the class chat",
     ],
+    told: [2],
     challenges: [
       "Designing two different workflows that still feel like one app",
       "Checking messages in real time without making chat feel slow",
@@ -715,7 +726,7 @@ export const ALL_PROJECTS: Project[] = [
     noun: "Private spending insights",
     category: "Personal finance",
     chapter: "building",
-    status: "In development, not deployed",
+    status: "In progress",
     statusKind: "working",
     statusNote:
       "The Python engine and the Flutter app both work on their own. They aren't connected to each other yet.",
@@ -738,6 +749,7 @@ export const ALL_PROJECTS: Project[] = [
       "Rule-based categories, recurring payments and unusual spending",
       "Flutter app with a dashboard, timeline and merchant profiles",
     ],
+    told: [1, 2, 4],
     challenges: [
       "Finding identifiers buried in free-text bank descriptions",
       "Supporting different bank layouts without one fixed format",
@@ -785,7 +797,7 @@ export const ALL_PROJECTS: Project[] = [
     name: "Aion",
     category: "Personal AI",
     chapter: "building",
-    status: "In development",
+    status: "In progress",
     statusKind: "working",
     platform: "Web",
     role: "Designer and developer",
@@ -793,9 +805,9 @@ export const ALL_PROJECTS: Project[] = [
     statusNote:
       "Today it runs on my own computer: add documents, ask about them and see where each answer came from. Tasks and project context come next.",
     description:
-      "A second brain for thoughts, tasks and projects, so ideas stop scattering across ten different apps.",
+      "Ask your own notes and files a question, and see exactly where the answer came from.",
     overview:
-      "Give Aion a PDF or a text file and ask it something. It finds the passages that matter, answers from them and shows its sources. Aion Lite, the assistant on this site, is its small cousin.",
+      "Give Aion a PDF or a text file and ask it something. It finds the passages that matter and answers from them. Aion Lite, the assistant on this site, is its small cousin.",
     whyBuilt:
       "My ideas, notes and project discussions end up everywhere. I want one place that keeps them connected and can bring them back when I need them.",
     whatMakesDifferent:
@@ -806,6 +818,7 @@ export const ALL_PROJECTS: Project[] = [
       "Lists the sources behind every answer",
       "Remembers the last few turns of a conversation",
     ],
+    told: [2],
     challenges: [
       "Designing a memory that stays organised over time",
       "Splitting documents so each piece still makes sense alone",
@@ -827,18 +840,18 @@ export const ALL_PROJECTS: Project[] = [
     name: "Triggerly",
     category: "Automation",
     chapter: "building",
-    status: "In development",
+    status: "In progress",
     statusKind: "working",
     platform: "Web",
     role: "Full-stack developer",
     year: "2026",
     statusNote:
       "Accounts, webhooks and run logs work today. The first action, a Telegram message, is still a stand-in.",
-    description: "When something happens, do the boring part for me. An automation platform, built to find out how they work inside.",
+    description: "When something happens in one app, Triggerly does the next step for you.",
     overview:
       "Each automation gets its own web address. When another service calls that address, Triggerly finds the automation behind it, runs its action and writes down how it went.",
     whyBuilt:
-      "I use tools like this without seeing what they do. Building one is the best way to learn what sits between the trigger and the result.",
+      "I use automation tools without seeing what they do. Building one is the best way to learn what sits between the trigger and the result.",
     whatMakesDifferent:
       "Every run leaves a record: what arrived, whether it finished, and the error if it didn't.",
     highlights: [
@@ -846,6 +859,7 @@ export const ALL_PROJECTS: Project[] = [
       "A log entry for each run, from received to completed or failed",
       "Sign-in, so everyone sees their own automations",
     ],
+    told: [0, 1],
     challenges: [
       "Recording a failed run without losing the reason it failed",
       "Keeping triggers and actions separate, so new ones can be added",
@@ -864,25 +878,26 @@ export const ALL_PROJECTS: Project[] = [
     noun: "TV tune-up",
     category: "Device software",
     chapter: "completed",
-    status: "Runs on one TV",
+    status: "Completed",
     statusKind: "device",
-    statusNote: "There's no link to visit. It runs on one 75-inch Sony BRAVIA, controlled from a computer on the same network.",
+    statusNote: "There's no link to visit, because it runs on one 75-inch Sony BRAVIA.",
     platform: "Android TV",
-    role: "Set up and adapted for one television",
+    role: "Set-up and safety checks",
     year: "2026",
     description:
-      "A slow television at home, cleaned up over the network with an open-source toolkit. A personal fix, not a product.",
+      "My television at home was painfully slow, so I connected to it and cleaned it up.",
     overview:
       "A computer on the same Wi-Fi talks to the TV over the Android Debug Bridge, backs up its settings, switches off what isn't needed and installs a lighter home screen. Nothing is rooted, nothing is uninstalled, and every step can be reversed.",
     whyBuilt:
-      "The TV was slow, it kept throwing authentication errors, and I wanted to fix it for my own use.",
+      "It also kept throwing authentication errors, and I wanted to fix it for my own use.",
     whatMakesDifferent:
-      "Most of this is CleanYourTV's work, not mine. My part was small: fitting it to this one set, and adding checks so it can't switch off HDMI, the tuner or casting.",
+      "My part was small: fitting it to my set, and adding checks so it can't switch off HDMI, the tuner or casting.",
     highlights: [
       "A clean home screen with a dock of the four apps that get used",
       "Checks that refuse to disable HDMI, the tuner or casting",
       "A dry run that prints every command and changes nothing",
     ],
+    told: [1],
     challenges: [
       "Telling removable apps apart from packages the television depends on",
       "Sony's own launcher helper has to stay until the new home screen is active",
@@ -899,7 +914,7 @@ export const ALL_PROJECTS: Project[] = [
       after: { src: `${web}/braviaboost/03-four-app-dock.webp`, label: "02:45, four-app dock" },
     },
     credit: {
-      text: "BraviaBoost is built on CleanYourTV, an open-source toolkit by Gathin (MIT licence). The launcher, the themes and the core tools all come from there.",
+      text: "Most of the work is not mine. The launcher, the themes and the core tools come from CleanYourTV, an open-source toolkit by Gathin (MIT licence).",
       label: "CleanYourTV on GitHub",
       url: "https://github.com/Gathin23/cleanyourtv",
     },
@@ -913,23 +928,23 @@ export const ALL_PROJECTS: Project[] = [
     chapter: "archived",
     status: "Archived",
     statusKind: "archived",
-    statusNote: "The original source and screenshots are gone, so this page is a record rather than a demo.",
+    statusNote: "The original code and screenshots are gone, so the postcards above are only a picture of the idea.",
     platform: "Web",
     role: "Web developer",
     year: "2024",
     description:
-      "An early tourism website for browsing destinations and itineraries, and my first end-to-end build with server-side Java.",
+      "An early tourism website, and my first full build with server-side Java.",
     overview:
-      "WanderWave organised destinations and travel pages behind a Java and JSP backend. The code is no longer available. What it taught me still is.",
+      "People could browse destinations and itineraries, with a Java and JSP backend behind the pages.",
     whyBuilt:
-      "To understand how a complete web application connects its pages to server-side logic across several modules.",
+      "I wanted to understand how a complete web application connects its pages to the logic on the server.",
     whatMakesDifferent:
       "It was the first time I owned both ends of an application, and saw how a decision in the backend shows up in someone's experience of the page.",
     highlights: [
       "Destination browsing and travel pages",
       "Server-side Java and JSP architecture",
-      "A codebase split into modules as it grew",
     ],
+    told: [0, 1],
     challenges: [
       "Connecting JSP logic to a multi-page frontend",
       "Keeping a growing codebase organised",

@@ -4,10 +4,13 @@ import { createSet, PLUGS, type Television } from "./braviaboost/set";
 import { art } from "./sprite";
 import "./braviaboost/braviaboost.css";
 
-export const hint = "Pull out a few plugs";
+export const hint = "Unplug what this TV doesn't need";
+export const means = "Ads and tracking slow it down all day. Without them the menu is quick, and nothing is deleted.";
+
+const SPEED = ["So slow", "A bit quicker", "Getting there", "Nearly there", "Now it's quick"];
 export const load = () => art(["braviaboost-tv", "braviaboost-plugs"]);
 
-/** A television and everything that is plugged into it. Four plugs can go, and it gets quicker. Three are bolted down. */
+/** A slow television and what runs on it. Four things can go, and it gets quicker with each. Three are bolted down. */
 export default function BraviaBoostToy({ still, dark }: ToyProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const spots = useRef<(HTMLButtonElement | null)[]>([]);
@@ -15,7 +18,8 @@ export default function BraviaBoostToy({ still, dark }: ToyProps) {
   const night = useRef(dark);
   const pulling = useRef<{ y: number; done: boolean } | null>(null);
   const [out, setOut] = useState<boolean[]>(PLUGS.map(() => false));
-  const [says, setSays] = useState("");
+  /** What someone just tried to pull out, although the television needs it. */
+  const [stuck, setStuck] = useState("");
   const now = useRef(out);
 
   useEffect(() => {
@@ -28,19 +32,25 @@ export default function BraviaBoostToy({ still, dark }: ToyProps) {
   }, [dark]);
 
   const pull = (i: number) => {
-    const { stays } = PLUGS[i];
+    const { name, stays } = PLUGS[i];
     if (stays) {
       set.current?.tug(i);
-      setSays(`${stays === "Tuner" ? "The tuner" : stays} stays in`);
+      setStuck(`${name} has to stay`);
       return;
     }
     const next = now.current.map((o, k) => (k === i ? !o : o));
     now.current = next;
     setOut(next);
     set.current?.pull(i, next[i]);
-    const gone = next.filter(Boolean).length;
-    setSays(gone === 4 ? "Quicker. And it can all go back" : gone ? "" : "Back as it was");
+    setStuck("");
   };
+  useEffect(() => {
+    if (!stuck) return;
+    const t = window.setTimeout(() => setStuck(""), 2600);
+    return () => window.clearTimeout(t);
+  }, [stuck]);
+  const gone = out.filter(Boolean).length;
+
   const move = (e: PointerEvent, i: number) => {
     const p = pulling.current;
     if (!p || p.done || e.pointerType !== "mouse" || Math.abs(e.clientY - p.y) < 18) return;
@@ -52,7 +62,12 @@ export default function BraviaBoostToy({ still, dark }: ToyProps) {
     <div className="sockets">
       <canvas ref={canvas} aria-hidden="true" />
       <button type="button" className="sockets-screen" aria-label="The television. Move along its home screen" onClick={() => set.current?.browse()}>
-        <span aria-live="polite">{says}</span>
+        <span aria-live="polite">{stuck || SPEED[gone]}</span>
+        <i className="sockets-speed" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map((n) => (
+            <b key={n} data-on={n <= gone || undefined} />
+          ))}
+        </i>
       </button>
       {PLUGS.map((p, i) => (
         <button
@@ -61,7 +76,7 @@ export default function BraviaBoostToy({ still, dark }: ToyProps) {
           type="button"
           className="sockets-plug"
           aria-pressed={p.stays ? undefined : !out[i]}
-          aria-label={p.stays ? `${p.stays}, bolted in` : `Plug ${i + 1}, not needed`}
+          aria-label={p.stays ? `${p.name}, bolted in` : p.name}
           onPointerDown={(e) => void (pulling.current = { y: e.clientY, done: false })}
           onPointerMove={(e) => move(e, i)}
           onPointerUp={() => void (pulling.current &&= pulling.current.done ? pulling.current : null)}
@@ -69,12 +84,9 @@ export default function BraviaBoostToy({ still, dark }: ToyProps) {
           onClick={() => (pulling.current?.done ? void (pulling.current = null) : pull(i))}
         />
       ))}
-      <p className="sockets-tag is-spare" aria-hidden="true">
-        Not needed
-      </p>
-      {PLUGS.map((p, i) => p.stays && (
-        <p key={i} className="sockets-tag" style={{ left: `var(--x${i})` }} aria-hidden="true">
-          {p.stays}
+      {PLUGS.map((p, i) => (
+        <p key={p.name} className={`sockets-tag ${p.stays ? "" : "is-spare"}`} style={{ left: `var(--x${i})` }} aria-hidden="true">
+          {p.name}
         </p>
       ))}
     </div>

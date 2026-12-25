@@ -49,6 +49,7 @@
 .skills-where a:hover { text-decoration-color: currentColor; }
 
 .skills-rail { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 92px; padding: 0 max(var(--edge), 104px) 0 var(--edge); background: linear-gradient(var(--riser), var(--riser-low)); box-shadow: inset 0 3px 0 rgba(255, 220, 190, 0.22); color: var(--riser-ink); --focus: #f6c777; }
+.skills-picks p { font-family: var(--display); font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.1; }
 .skills-picks { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); }
 /* Solid keys. They stay down while their project stands on the plate. */
 .skills-rail button {
@@ -84,6 +85,7 @@
   .skills-where a { color: inherit; text-decoration-color: rgba(255, 234, 219, 0.5); }
   .skills-rail { display: grid; grid-template-columns: repeat(6, auto); gap: 14px 12px; min-height: 0; padding: 10px var(--gutter) 22px; background: linear-gradient(var(--riser), var(--riser-low)); box-shadow: none; }
   .skills-picks { display: contents; }
+  .skills-picks p { grid-column: 1 / -1; }
   .skills-rail button { padding: 0 8px; font-size: clamp(1rem, 2.5vw, 1.5rem); }
 }
 @media (min-width: 720px) and (max-width: 1099px) { .skills-stage { height: clamp(680px, 100svh - 240px, 900px); } }

@@ -46,7 +46,13 @@ export function ToyStage({ project }: { project: Project }) {
           </div>
         )}
       </div>
-      <p className="toy-hint">{toy?.hint}</p>
+      <p className="toy-hint">
+        {toy && (
+          <>
+            <strong>{toy.hint}</strong> <span>{toy.means}</span>
+          </>
+        )}
+      </p>
     </>
   );
 }

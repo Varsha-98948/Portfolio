@@ -1,5 +1,4 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DownloadButton } from "../components/motion/DownloadButton";
 import { ToggleSquash } from "../components/motion/ToggleSquash";
@@ -45,10 +44,6 @@ export function ResumePage() {
             <span onClick={() => setCopies((n) => n + 1)}>
               <DownloadButton href={SITE.resumePdf} filename="Varsha-Jairam-Resume.pdf" label="Download the PDF" />
             </span>
-            <a className="link" href={SITE.resumePdf} target="_blank" rel="noreferrer">
-              <span className="sweep">Open in a new tab</span>
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
             <ToggleSquash
               checked={pdf}
               onChange={change}

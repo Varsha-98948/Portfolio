@@ -9,6 +9,12 @@
 .care-dial g:last-child text { fill: #fff3df; }
 .care-dial [data-on] text { opacity: 1; }
 
+/* What is wrong, said above the signs that answer it. */
+.care-says { position: absolute; left: var(--lx); top: calc(var(--ly) - 14px); translate: -50% -100%; margin: 0; white-space: nowrap; font-family: var(--display); font-size: clamp(1.35rem, 2.6vw, 2.3rem); line-height: 1; color: var(--pi); pointer-events: none; }
+.care-says span { display: block; animation: care-says 260ms var(--ease); }
+@keyframes care-says { from { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .care-says span { animation: none; } }
+
 .care-signs { position: absolute; inset: 0; pointer-events: none; }
 .care-sign {
   --plate: #fff6e6; --rim: #2b160d; color: #2b160d;

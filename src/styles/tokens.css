@@ -1,12 +1,11 @@
 /* ==========================================================================
-   Claret, gold and pale blue. By day the pale blue is the page and claret does
-   the talking. By night the page is claret and gold does.
+   Claret, gold and pale blue on warm paper. By day claret does the talking. By night the page is claret and gold does.
    ========================================================================== */
 :root,
 [data-theme="light"] {
-  --bg: #e8f0f5;
-  --surface: #fbfdfe;
-  --sink: #d6e3ec;
+  --bg: #f4ecdf;
+  --surface: #fffcf6;
+  --sink: #e8dccb;
   --field: #f3dcae;
   --ink: #2a0f1a;
   --ink-2: #5a3745;

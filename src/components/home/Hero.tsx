@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { ArrowRight, Brain, Cloud, Quote, Sprout, Tv, type LucideIcon } from "lucide-react";
+import { ArrowRight, Brain, Quote, Tv, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { EXPERIENCE, SITE } from "../../data/portfolio";
@@ -15,8 +15,6 @@ const SIGNS: { id: string; icon: LucideIcon; short: string; says: string }[] = [
   { id: "brain", icon: Brain, short: "Brainathon", says: "I was still at school when I placed in the top 10 percentile of Brainathon." },
   { id: "learner", icon: Quote, short: "Keen learner", says: "My AI internship certificate calls me “an energetic and a keen learner”." },
   { id: "tv", icon: Tv, short: "My slow TV", says: "My own TV was painfully slow, so I connected to it and sped it up." },
-  { id: "grid", icon: Sprout, short: "GreenGrid", says: "GreenGrid started as my own log of every coding problem I had solved." },
-  { id: "next", icon: Cloud, short: "Learning next", says: "Next on my list to learn: AWS and Kubernetes." },
 ];
 
 /**
@@ -199,7 +197,7 @@ export function Hero() {
 
       {dark && (
         <ul className="hero-signs" aria-label="Things hidden on the wall">
-          {SIGNS.map(({ id, icon: Icon, short }, i) => (
+          {SIGNS.map(({ id, icon: Icon, short, says }, i) => (
             <li key={id} data-at={id} className={found.includes(id) ? "is-found" : ""}>
               <button
                 type="button"
@@ -215,7 +213,7 @@ export function Hero() {
               >
                 <Icon strokeWidth={1.6} aria-hidden="true" />
               </button>
-              <span aria-hidden="true">{short}</span>
+              <span aria-hidden="true">{says}</span>
             </li>
           ))}
         </ul>
@@ -240,8 +238,8 @@ export function Hero() {
               Explore the work <ArrowRight size={18} className="nudge" aria-hidden="true" />
             </VenomButton>
           </Magnetic>
-          <Link to="/about" className="link">
-            <span className="sweep is-on">My story</span>
+          <Link to="/resume" className="link">
+            <span className="sweep is-on">My resume</span>
           </Link>
         </div>
       </div>
@@ -257,18 +255,25 @@ export function Hero() {
             </span>
             {told ? (
               <p key="told">
-                That's all five. Now you know more about me than my resume says.{" "}
-                <Link to="/contact" state={{ subject: "I found all five" }} className="sweep is-on">
+                That's all three. Now you know more about me than my resume says.{" "}
+                <Link to="/contact" state={{ subject: "I found all three" }} className="sweep is-on">
                   Tell me you found them
                 </Link>
               </p>
             ) : (
               <p key={last}>
-                {sign
-                  ? sign.says
-                  : touch
-                    ? "The lights are off. Slide or tap across the wall to find five things about me."
-                    : "The lights are off and you have the torch. Five things about me are hidden on this wall."}
+                {sign ? (
+                  <>
+                    <span className="hero-says">{sign.says}</span>
+                    <span className="hero-left" aria-hidden="true">
+                      {["That's all of them.", "One more to find.", "Two more to find."][SIGNS.length - found.length]}
+                    </span>
+                  </>
+                ) : touch ? (
+                  "The lights are off. Slide or tap across the wall to find three things about me."
+                ) : (
+                  "The lights are off and you have the torch. Three things about me are hidden on this wall."
+                )}
               </p>
             )}
             <span className="sr-only">

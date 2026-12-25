@@ -12,8 +12,6 @@ export const SHOP_NAMES: Record<string, string> = { fruit: "fruit shop", milk: "
 
 /** How far the shops around you reach, in kilometres. */
 const REACH = 7;
-/** Near enough to a door to hand something over. */
-const DOOR = 2.3;
 /** The map is seen from this high up, so it looks shorter by this much. */
 const FLAT = 0.669;
 
@@ -50,7 +48,6 @@ const LOOK = {
 interface Place {
   kind: string;
   shop: boolean;
-  home: boolean;
   fx: number;
   fy: number;
   x: number;
@@ -61,17 +58,18 @@ interface Place {
   open: Spring;
 }
 interface Token {
-  /** 0 on its stand, 1 on the map. */
+  /** 0 beside the map, 1 on it. */
   out: Spring;
   hop: Spring;
 }
+/** 0 choosing, 1 the shopkeeper packs, 2 it is on its way, 3 it has arrived. */
+export type Step = 0 | 1 | 2 | 3;
 export interface News {
-  role: Role;
+  /** How many shops can deliver to you. */
   count: number;
-  /** The delivery partner's job: the shop to fetch from, and whether the parcel is on board. */
+  step: Step;
+  /** The shop you ordered from. */
   shop: string;
-  loaded: boolean;
-  done: number;
 }
 interface Parts {
   canvas: HTMLCanvasElement;
@@ -81,6 +79,8 @@ interface Parts {
   km: HTMLElement;
   stands: Record<Role, HTMLElement>;
   onNews: (news: News) => void;
+  /** Which shops are near enough, in the order of shopsOf. */
+  onOpen: (open: boolean[]) => void;
   still: boolean;
   dark: boolean;
 }
@@ -89,13 +89,18 @@ export interface Market {
   /** Move by some kilometres. */
   step: (dx: number, dy: number) => void;
   hold: (on: boolean) => void;
-  be: (role: Role) => void;
+  /** The shop under this point, or -1. */
+  shopAt: (clientX: number, clientY: number) => number;
+  /** False when that shop is too far away, or an order is still on its way. */
+  order: (shop: number) => boolean;
+  /** Point a shop out. */
+  hot: (shop: number) => void;
   setDark: (dark: boolean) => void;
   stop: () => void;
 }
 export const shopsOf = (phone: boolean) => MAPS[phone ? "phone" : "wide"].spots.filter(([k]) => k in SHOP_NAMES);
 
-export function createMarket({ canvas, phone, you, tags, km, stands, onNews, still, dark }: Parts): Market {
+export function createMarket({ canvas, phone, you, tags, km, stands, onNews, onOpen, still, dark }: Parts): Market {
   const plan = MAPS[phone ? "phone" : "wide"];
   const root = canvas.closest<HTMLElement>(".market")!;
   let art: Record<Theme, HTMLImageElement[] | null> = { light: null, dark: null };
@@ -105,79 +110,99 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
   /** Pixels to a unit of the pictures, and to a kilometre. */
   let unit = 80;
   let kilo = 30;
-  let role: Role = "buyer";
   let held = false;
-  let begun = false;
-  let flip = 1;
   let word = "";
+  let opened = "";
+  let pointed = -1;
+  let ordered = false;
   // Your place, as a share of the map.
   const at = { x: spring(still ? plan.start[0] : 0.14), y: spring(plan.start[1]) };
   at.x.to = plan.start[0];
   const ring = spring(1);
   const lift = spring(0);
   let lean = 0;
-  const tokens = Object.fromEntries(ROLES.map((r) => [r, { out: spring(r === role ? 1 : 0), hop: spring(0) }])) as Record<Role, Token>;
-  const places: Place[] = plan.spots.map(([kind, fx, fy]) => ({ kind, fx, fy, shop: kind in SHOP_NAMES, home: kind.startsWith("home"), x: 0, y: 0, far: 99, on: false, open: spring(0) }));
+  const tokens = Object.fromEntries(ROLES.map((r) => [r, { out: spring(r === "buyer" && still ? 1 : 0), hop: spring(0) }])) as Record<Role, Token>;
+  const places: Place[] = plan.spots.map(([kind, fx, fy]) => ({ kind, fx, fy, shop: kind in SHOP_NAMES, x: 0, y: 0, far: 99, on: false, open: spring(0) }));
   const shops = places.filter((p) => p.shop);
-  const homes = places.filter((p) => p.home);
   let spots: Record<Role, { x: number; y: number }> = { buyer: { x: 0, y: 0 }, keeper: { x: 0, y: 0 }, rider: { x: 0, y: 0 } };
 
-  let job = { shop: shops[0], home: homes[0], loaded: false, wait: 0 };
-  let done = 0;
-  let turn = 0;
-  /** The parcel in the air, from a place to the scooter or the other way. */
-  let toss: { x: number; y: number; t: number; back: boolean } | null = null;
-  const nextJob = () => {
-    // Any shop and a home that it reaches, but not next door.
-    for (let n = 0; n < 60; n++) {
-      turn++;
-      const shop = shops[(turn * 3 + 1) % shops.length], home = homes[(turn * 5 + 2) % homes.length];
-      const far = Math.hypot(shop.x - home.x, (shop.y - home.y) / FLAT) / kilo;
-      if (far < REACH && far > 2.6 && shop !== job.shop) return { shop, home, loaded: false, wait: 0 };
-    }
-    return { shop: shops[0], home: homes[0], loaded: false, wait: 0 };
-  };
-
+  let step: Step = 0;
+  let from: Place = shops[0];
+  /** Seconds since this step began. */
+  let since = 0;
+  /** The parcel in the air, from the delivery partner to you. */
+  let toss = -1;
   const mine = () => ({ x: map.x + at.x.at * map.w, y: map.y + at.y.at * map.h });
 
-  /** You stand on the street in front of it, not on its roof. */
-  const there = (p: Place) => {
+  /** In front of the shop's door. */
+  const door = () => ({ x: from.x + unit * 0.12, y: from.y + unit * 0.62 });
+  /** How far along the delivery partner is. */
+  const along = () => {
+    if (step === 3) return 1;
+    const far = Math.max(2, from.far);
+    const u = Math.max(0, Math.min(1, (since - 0.7) / (0.7 + far * 0.24)));
+    return u * u * (3 - 2 * u);
+  };
+  /** Where each of the three stands on the map. */
+  const place = (r: Role) => {
     const me = mine();
-    return Math.hypot(p.x - me.x, (p.y + unit * 0.45 - me.y) / FLAT) / kilo < DOOR;
+    if (r === "buyer") return me;
+    const d = door();
+    if (r === "keeper") return { x: d.x - unit * 0.42, y: d.y };
+    const u = along(), side = from.x > me.x ? 0.55 : -0.55;
+    return { x: d.x + (me.x + side * unit - d.x) * u, y: d.y + (me.y - d.y) * u };
+  };
+  const next = (to: Step) => {
+    step = to;
+    since = 0;
+    tokens.keeper.out.to = to === 1 ? 1 : 0;
+    tokens.rider.out.to = to === 2 || to === 3 ? 1 : 0;
+    if (to === 3) {
+      toss = still ? -1 : 0;
+      if (still) tokens.rider.out.to = 0;
+    }
+  };
+  /** An order goes on by itself: packed, then on its way, then here. */
+  const carryOn = (dt: number) => {
+    if (!step) return false;
+    since += dt;
+    if (step === 1 && since > 1.9) next(2);
+    else if (step === 2 && along() >= 1) next(3);
+    else if (step === 3) {
+      if (since > 1.1) tokens.rider.out.to = 0;
+      return since < 1.2;
+    }
+    return true;
   };
 
   const look = () => {
     const me = mine();
     for (const p of places) p.far = Math.hypot(p.x - me.x, (p.y - me.y) / FLAT) / kilo;
-    if (role === "rider" && begun && tokens.rider.out.to === 1 && !toss && job.wait <= 0) {
-      if (!job.loaded && there(job.shop)) {
-        job.loaded = true;
-        if (!still) toss = { x: job.shop.x, y: job.shop.y, t: 0, back: false };
-      } else if (job.loaded && there(job.home)) {
-        done++;
-        job.wait = still ? 0 : 1.5;
-        if (still) job = nextJob();
-        else toss = { x: job.home.x, y: job.home.y, t: 0, back: true };
-      }
-    }
     for (const p of places) {
-      p.on = role === "buyer" ? p.shop && p.far <= REACH : role === "keeper" ? p.home && p.far <= REACH : (p === job.shop && !job.loaded) || (p === job.home && job.loaded);
+      p.on = p.shop && p.far <= REACH;
       p.open.to = p.on ? 1 : 0;
       if (still) p.open.at = p.open.to;
     }
+    // Until the first order one shop asks for it. Not the nearest, which you are standing in front of.
+    const first = ordered || pointed >= 0 ? -1 : shops.findIndex((p) => p.on && p.far > 3);
     shops.forEach((p, i) => {
       const el = tags[i];
       if (!el) return;
       // No tag over your own head.
       const under = Math.abs(p.x - me.x) < unit * 0.62 && Math.abs(p.y - unit * 0.72 - me.y) < unit * 0.62;
-      const text = role === "buyer" && p.on && !under ? `${p.far.toFixed(1)} km` : "";
+      const text = p.on && step % 3 === 0 && (i === pointed || (i === first && !under)) ? `Order from the ${SHOP_NAMES[p.kind]}` : "";
       if (text && el.textContent !== text) el.textContent = text;
       el.toggleAttribute("data-on", Boolean(text));
+      el.toggleAttribute("data-hot", i === pointed);
     });
-    const news: News = { role, count: (role === "buyer" ? shops : homes).filter((p) => p.on).length, shop: job.shop.kind, loaded: job.loaded, done };
-    const now = JSON.stringify(news) + (job.wait > 0);
-    if (now !== word) {
-      word = now;
+    const now = shops.map((p) => p.on);
+    if (String(now) !== opened) {
+      opened = String(now);
+      onOpen(now);
+    }
+    const news: News = { count: now.filter(Boolean).length, step, shop: from.kind };
+    if (JSON.stringify(news) !== word) {
+      word = JSON.stringify(news);
       onNews(news);
     }
   };
@@ -319,7 +344,7 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
     const pictures = art[theme] ?? art.light ?? art.dark;
     if (!pictures || !paper) return false;
     const c = LOOK[theme];
-    const from = art[theme] ? theme : art.light ? "light" : "dark";
+    const kind = art[theme] ? theme : art.light ? "light" : "dark";
     let busy = false;
 
     if (still) {
@@ -335,19 +360,14 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
     }
     const vx = at.x.v * map.w;
     lean += (Math.max(-0.3, Math.min(0.3, vx / 1500)) - lean) * Math.min(1, dt * 14);
-    if (Math.abs(vx) > 30) flip = vx < 0 ? -1 : 1;
-    if (job.wait > 0) {
-      busy = true;
-      job.wait -= dt;
-      if (job.wait <= 0) job = nextJob();
-    }
+    if (carryOn(dt)) busy = true;
     look();
 
     ctx.drawImage(paper.canvas, map.x - 20, map.y - 14, map.w + 60, map.h + 60);
     const me = mine();
 
     // The ring, a hoop of violet plastic lying on the map.
-    const shown = role === "rider" ? 0 : ring.at;
+    const shown = ring.at;
     if (shown > 0.02) {
       const rx = REACH * kilo * shown, ry = rx * FLAT;
       ctx.save();
@@ -378,26 +398,22 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
       ctx.stroke();
       ctx.restore();
     }
-    // Where to go next.
-    if (role === "rider") {
-      const goal = job.loaded ? job.home : job.shop;
+    // The way it comes.
+    if (step === 1 || step === 2) {
+      const a = step === 2 ? place("rider") : door();
       ctx.save();
       ctx.lineCap = "round";
-      ctx.lineJoin = "round";
       ctx.setLineDash([1, 13]);
       ctx.lineWidth = 6;
       ctx.strokeStyle = c.ring;
-      if (job.wait <= 0) {
-        ctx.beginPath();
-        ctx.moveTo(me.x, me.y);
-        ctx.lineTo(goal.x, goal.y + unit * 0.3);
-        if (!job.loaded) ctx.lineTo(job.home.x, job.home.y + unit * 0.3);
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.moveTo(me.x, me.y);
+      ctx.lineTo(a.x, a.y);
+      ctx.stroke();
       ctx.restore();
     }
 
-    const cuts = MARKET[from];
+    const cuts = MARKET[kind];
     const k = unit / MARKET_UNIT;
     const things: { y: number; go: () => void }[] = [];
     for (const p of places) {
@@ -407,7 +423,7 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
         go: () => {
           const o = p.open.at;
           // It swells a little as it opens.
-          const swell = p.shop || p.home ? 1 + 0.07 * o : 1;
+          const swell = p.shop ? 1 + 0.07 * o + (p === shops[pointed] ? 0.07 : 0) : 1;
           if (dark && o > 0.1) {
             const g = ctx.createRadialGradient(p.x, p.y + unit * 0.3, 0, p.x, p.y + unit * 0.3, unit * 0.95);
             g.addColorStop(0, `rgba(255, 196, 104, ${0.5 * Math.min(1, o)})`);
@@ -415,19 +431,18 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
             ctx.fillStyle = g;
             ctx.fillRect(p.x - unit, p.y - unit * 0.7, unit * 2, unit * 2);
           }
-          const cut = p.shop ? cuts[o > 0.45 ? p.kind : `${p.kind}0`] : p.home ? cuts[o > 0.45 ? `${p.kind}lit` : p.kind] : cuts[p.kind];
+          const cut = p.shop ? cuts[o > 0.45 ? p.kind : `${p.kind}0`] : cuts[p.kind];
           put(ctx, pictures[0], cut, p.x, p.y, k * swell);
-          if (p === job.shop && role === "rider" && !job.loaded) put(ctx, pictures[0], cuts.parcel, p.x + unit * 0.05, p.y + unit * 0.62, k * 1.15);
-          if (p.home && o > 0.05) pin(ctx, p.x, p.y - unit * 0.98, unit * 0.17 * Math.min(1.2, o));
+          if (p === from && step === 1 && since > 0.8) put(ctx, pictures[0], cuts.parcel, p.x + unit * 0.2, p.y + unit * 0.66, k * 1.25 * Math.min(1, (since - 0.8) * 6));
         },
       });
     }
     const size = (unit * (phone ? 1.12 : 1.02)) / PEOPLE_UNIT;
-    const people = PEOPLE[from];
+    const people = PEOPLE[kind];
     ROLES.forEach((r) => {
       const t = tokens[r];
       const spot = spots[r];
-      // Each stand is a round of wood that keeps the place of whoever is out.
+      // Beside the map each of them stands on a round of wood, to show who does what.
       const wide = phone ? 24 : 29;
       ctx.fillStyle = dark ? "#3a2110" : "#8a5a26";
       ctx.beginPath();
@@ -446,18 +461,22 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
       else if (pull(t.out, dt, 90, 17)) busy = true;
       if (!still && pull(t.hop, dt, 380, 17)) busy = true;
       const o = Math.max(0, Math.min(1, t.out.at));
+      put(ctx, pictures[1], people[r], spot.x, spot.y, size * (phone ? 0.86 : 0.92));
       const goesOut = t.out.to === 1;
+      if (r === "buyer" && !still) t.out.to = 1;
+      const me = place(r);
       const x = spot.x + (me.x - spot.x) * o, y = spot.y + (me.y - spot.y) * o;
-      const high = Math.sin(o * Math.PI) * unit * 1.1 + (goesOut ? lift.at * unit * 0.16 : 0) + Math.max(0, t.hop.at);
+      const high = Math.sin(o * Math.PI) * unit * 1.1 + (r === "buyer" ? lift.at * unit * 0.16 : 0) + Math.max(0, t.hop.at);
       const big = size * (phone ? 0.86 + 0.14 * o : 0.92 + 0.08 * o);
       things.push({
         // You are never lost behind a house.
-        y: o > 0.02 ? 9999 : -1,
+        y: r === "buyer" ? 9999 : 9998,
         go: () => {
+          if (o < 0.02) return;
           ctx.save();
           ctx.translate(x, y - high);
-          if (goesOut) ctx.rotate(lean);
-          const back = r === "rider" && goesOut && flip < 0;
+          if (r === "buyer") ctx.rotate(lean);
+          const back = r === "rider" && mine().x < from.x;
           if (back) ctx.scale(-1, 1);
           put(ctx, pictures[1], people[r], 0, 0, big);
           ctx.restore();
@@ -466,14 +485,14 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
     });
     things.sort((a, b) => a.y - b.y).forEach((t) => t.go());
 
-    if (toss) {
+    if (toss >= 0) {
       busy = true;
-      toss.t += dt * 2.2;
-      const t = Math.min(1, toss.t), b = toss.back ? t : 1 - t;
-      put(ctx, pictures[0], cuts.parcel, me.x + (toss.x - me.x) * b, me.y - unit * 0.3 + (toss.y + unit * 0.5 - me.y) * b - Math.sin(t * Math.PI) * unit * 0.9, k * 1.1 * (0.6 + 0.4 * b));
-      if (toss.t >= 1) {
-        toss = null;
-        tokens.rider.hop.v += 130;
+      toss += dt * 2.2;
+      const u = Math.min(1, toss), a = place("rider");
+      put(ctx, pictures[0], cuts.parcel, a.x + (me.x - a.x) * u, a.y - unit * 0.3 - Math.sin(u * Math.PI) * unit * 0.8, k * 1.2);
+      if (toss >= 1) {
+        toss = -1;
+        tokens.buyer.hop.v += 260;
       }
     }
 
@@ -481,29 +500,12 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
     // The tag rides on the ring, on the side that has room.
     const side = me.x + REACH * kilo + 30 > map.x + map.w ? -1 : 1;
     const slant = 0.62;
-    km.style.transform = `translate(${(me.x + side * REACH * kilo * Math.cos(slant)).toFixed(1)}px, ${(me.y + REACH * kilo * FLAT * Math.sin(slant)).toFixed(1)}px) translate(-50%, -50%)`;
-    km.toggleAttribute("data-on", role !== "rider");
+    km.style.transform = `translate(${(me.x + side * REACH * kilo * Math.cos(slant)).toFixed(1)}px, ${Math.min(map.y + map.h - 18, me.y + REACH * kilo * FLAT * Math.sin(slant)).toFixed(1)}px) translate(-50%, -50%)`;
+    km.toggleAttribute("data-on", true);
     return busy;
   };
 
-  /** A violet pin over a home that can find the shop. */
-  function pin(ctx: CanvasRenderingContext2D, x: number, y: number, r: number) {
-    ctx.beginPath();
-    ctx.moveTo(x, y + r * 1.9);
-    ctx.bezierCurveTo(x - r * 0.4, y + r * 1.1, x - r, y + r * 0.7, x - r, y);
-    ctx.arc(x, y, r, Math.PI, 0);
-    ctx.bezierCurveTo(x + r, y + r * 0.7, x + r * 0.4, y + r * 1.1, x, y + r * 1.9);
-    ctx.fillStyle = dark ? "#8f5cf5" : "#5b21c9";
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(x, y, r * 0.42, 0, 7);
-    ctx.fillStyle = "#fff6e4";
-    ctx.fill();
-  }
-
   const stage = makeStage(canvas, { size: lay, frame });
-  job = nextJob();
-  begun = true;
   look();
   const fetchArt = async (t: Theme) => {
     art[t] = await marketArt(t);
@@ -524,7 +526,7 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
     const me = mine();
     // A hit sends you sliding along with Aion.
     if (Math.hypot(f.x - box.left - me.x, f.y - box.top - me.y + unit * 0.3) < f.r + unit * 0.35 && !held) {
-      tokens[role].hop.v = Math.max(tokens[role].hop.v, 150);
+      tokens.buyer.hop.v = Math.max(tokens.buyer.hop.v, 150);
       go(at.x.at + f.vx / 5000, at.y.at + f.vy / 5000);
     }
   };
@@ -540,21 +542,33 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, sti
     },
     hold(on) {
       held = on;
-      if (!on && !still) tokens[role].hop.v -= 40;
+      if (!on && !still) tokens.buyer.hop.v -= 40;
       stage.wake();
     },
-    be(next) {
-      if (role === next) return;
-      tokens[role].out.to = 0;
-      role = next;
-      tokens[role].out.to = 1;
-      ring.at = still ? 1 : 0.3;
+    shopAt(cx, cy) {
+      const box = canvas.getBoundingClientRect();
+      const x = cx - box.left, y = cy - box.top;
+      return shops.findIndex((p) => Math.abs(p.x - x) < unit * 0.72 && y > p.y - unit * 1.25 && y < p.y + unit * 0.55);
+    },
+    order(i) {
+      if (step === 1 || step === 2 || !shops[i].on) return false;
+      from = shops[i];
+      ordered = true;
+      next(1);
+      pointed = -1;
+      look();
+      stage.wake();
+      return true;
+    },
+    hot(i) {
+      if (i === pointed) return;
+      pointed = i;
       look();
       stage.wake();
     },
-    setDark(next) {
-      if (dark === next) return;
-      dark = next;
+    setDark(to) {
+      if (dark === to) return;
+      dark = to;
       if (stage.w) print(stage);
       if (art[dark ? "dark" : "light"]) stage.wake();
       else void fetchArt(dark ? "dark" : "light");

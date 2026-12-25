@@ -3,7 +3,8 @@ import type { ToyProps } from "./index";
 import { knockable } from "./knock";
 import "./tally/tally.css";
 
-export const hint = "Pull the roller down";
+export const hint = "Pull the roller down the bank statement";
+export const means = "It hides the private numbers and adds up what you spent.";
 
 const GROUPS = ["Food", "Travel", "Bills", "Shopping"] as const;
 interface Row {

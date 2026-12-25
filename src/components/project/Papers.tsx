@@ -4,7 +4,7 @@ import type { Project } from "../../data/portfolio";
 /** Three sheets with a tab each. Pressing a tab brings its sheet to the top of the pile. */
 export function Papers({ project }: { project: Project }) {
   const sheets = [
-    { id: "does", tab: "What it does", items: project.highlights },
+    { id: "does", tab: "What it does", items: project.highlights.filter((_, i) => !project.told?.includes(i)) },
     { id: "hard", tab: "What was hard", items: project.challenges },
     { id: "taught", tab: "What it taught me", items: project.lessons },
   ].filter((s) => s.items.length);

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import type { ToyProps } from "./index";
 import { createDrive, luna, type Drive } from "./lunaops/drive";
 import "./lunaops/lunaops.css";
 
-export const hint = "Press where to drive";
+export const hint = "Press the ground to send the rover there";
+export const means = "It finds its own way, and steep ground costs it power.";
 export const load = luna;
 
 const PLACES = [
@@ -40,8 +41,14 @@ export default function LunaOpsToy({ still, dark }: ToyProps) {
     drive.current?.setDark(dark);
   }, [dark]);
 
+  // The arrow keys drive from anywhere in the picture, also right after a station was pressed.
+  const key = (e: KeyboardEvent, on: boolean) => {
+    if (e.key === "Enter" || e.key === " ") return;
+    if (drive.current?.key(e.key, on)) e.preventDefault();
+  };
+
   return (
-    <div className="luna">
+    <div className="luna" onKeyDown={(e) => key(e, true)} onKeyUp={(e) => key(e, false)}>
       <canvas ref={canvas} aria-hidden="true" />
       <button
         ref={rover}
@@ -49,8 +56,6 @@ export default function LunaOpsToy({ still, dark }: ToyProps) {
         className="luna-rover"
         aria-label="Rover. Drive it with the left and right arrow keys. Up makes it hop."
         onClick={(e) => e.detail > 0 && drive.current?.hop()}
-        onKeyDown={(e) => drive.current?.key(e.key, true) && e.preventDefault()}
-        onKeyUp={(e) => drive.current?.key(e.key, false) && e.preventDefault()}
       />
       {PLACES.map((p) => (
         <button
@@ -62,8 +67,7 @@ export default function LunaOpsToy({ still, dark }: ToyProps) {
         >
           <ArrowLeft size={16} aria-hidden="true" />
           {been.includes(p.id) && <Check size={16} aria-hidden="true" />}
-          <span className="sr-only">Drive to </span>
-          {p.name}
+          <span className="luna-to">Drive to</span> {p.name}
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       ))}

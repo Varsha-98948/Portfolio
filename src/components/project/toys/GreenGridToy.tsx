@@ -3,7 +3,8 @@ import type { ToyProps } from "./index";
 import { createWall, wallArt, type Run, type Wall } from "./greengrid/wall";
 import "./greengrid/greengrid.css";
 
-export const hint = "Press or sweep the empty squares";
+export const hint = "Press a dark square to solve a coding problem";
+export const means = "Each one is saved to your own GitHub, so your practice adds up.";
 export const load = () => wallArt(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 const STEPS: Record<string, number> = { ArrowLeft: 7, ArrowRight: -7, ArrowUp: 1, ArrowDown: -1 };
@@ -108,8 +109,8 @@ export default function GreenGridToy({ still, dark }: ToyProps) {
         </p>
       )}
       <p className="days-label">
-        <b>{commits} commits</b>
-        <span>in your own repository</span>
+        <b>{commits} solved</b>
+        <span>saved to your own GitHub</span>
       </p>
       {full && (
         <button type="button" className="btn btn-solid days-again" onClick={() => wall.current?.again()}>

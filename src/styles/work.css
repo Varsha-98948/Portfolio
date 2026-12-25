@@ -120,8 +120,8 @@
   box-shadow: 0 0 0 3px #c79445, 0 0 0 4px rgba(60, 30, 10, 0.5), 0 5px 5px 1px rgba(40, 12, 4, 0.45); transition: scale var(--fast) var(--ease);
 }
 .spiral-rail button:hover::after, .spiral-rail [aria-current]::after { scale: 1.35; }
-.spiral-rail button > span { opacity: 0; translate: 0 5px; transition: opacity var(--fast), translate var(--fast) var(--ease); }
-.spiral-rail ol:hover span, .spiral-rail ol:focus-within span { opacity: 1; translate: none; }
+.spiral-rail button > span { opacity: 0.74; transition: opacity var(--fast), translate var(--fast) var(--ease); }
+.spiral-rail :is(button:hover, button:focus-visible, [aria-current]) > span { opacity: 1; }
 
 /* Without a mouse, or without the room, the names are always there and scroll. They stop short of Aion's corner. */
 @media (hover: none), (max-width: 1239.98px) {

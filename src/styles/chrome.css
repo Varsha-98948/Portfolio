@@ -125,24 +125,17 @@
 .search-none { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
 
 /* ---------- footer: the wall by the door, a skirting board and a strip of floor ---------- */
-:root { --foot: 206px; }
+:root { --foot: 104px; }
 .site-footer { overflow: clip; color: var(--ink); }
-.footer-wall { box-sizing: border-box; height: var(--foot); padding-bottom: 38px; background-position: 0 0; box-shadow: inset 0 14px 16px -12px rgba(42, 15, 26, 0.4); }
+.footer-wall { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; height: var(--foot); background-position: 0 0; box-shadow: inset 0 14px 16px -12px rgba(42, 15, 26, 0.4); }
 /* The skirting board. */
-.footer-wall::after { content: ""; display: block; height: 38px; background: linear-gradient(#d3c3a9, #fffaf0 5% 20%, #cdbda3 27%, #fbf3e4 36%, #ddceb5 96%, #a08c74); box-shadow: 0 -3px 5px rgba(42, 15, 26, 0.2); }
-.footer-wall > .wrap { position: relative; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: space-between; gap: 32px; height: 100%; }
-.footer-light { display: flex; flex-direction: row-reverse; align-items: center; gap: clamp(20px, 2.400vw, 34px); }
-.footer-light p { font-family: var(--display); font-size: clamp(1.8rem, 2.800vw, 2.7rem); line-height: 0.95; text-wrap: balance; }
-.footer-light .lever { flex: none; width: 76px; }
-.footer-wall :is(p, button) { pointer-events: auto; }
-.footer-aion { display: inline-flex; flex: none; align-items: center; gap: 12px; min-height: 48px; font-weight: 650; }
-.footer-aion .aion-face { flex: none; transition: transform 700ms var(--ease); }
-.footer-aion:hover .aion-face { transform: translateY(-5px) rotate(8deg); }
+.footer-wall::after { content: ""; flex: none; height: 38px; background: linear-gradient(#d3c3a9, #fffaf0 5% 20%, #cdbda3 27%, #fbf3e4 36%, #ddceb5 96%, #a08c74); box-shadow: 0 -3px 5px rgba(42, 15, 26, 0.2); }
 .footer-floor { display: block; position: relative; left: 50%; width: 2400px; max-width: none; height: 60px; translate: -50% 0; background: linear-gradient(rgba(30, 8, 12, 0.42), transparent 26%), linear-gradient(#b97f3f, #d9a45c); }
 .footer-floor path { fill: none; stroke: rgba(84, 40, 20, 0.42); stroke-width: 1.4; }
 /* The edge of the step holds what is left to say. */
 .footer-step { --focus: #f6c777; background: linear-gradient(#7d1b35, #5f1127); box-shadow: inset 0 3px 0 rgba(255, 220, 190, 0.22); color: #ffeadb; }
-.footer-step .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 40px; padding-block: 16px; }
+/* Aion sits at the right end. */
+.footer-step .wrap { padding-right: calc(var(--edge, var(--gutter)) + 84px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 40px; padding-block: 16px; }
 .footer-step li a { min-width: 44px; }
 .footer-step ul { display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 2.400vw, 36px); }
 .footer-fine { font-size: 0.95rem; color: #f0cfc4; }
@@ -150,28 +143,15 @@
 [data-theme="dark"] .footer-floor { background: linear-gradient(rgba(14, 3, 10, 0.6), transparent 26%), linear-gradient(#4a1c28, #6d3036); }
 [data-theme="dark"] .footer-floor path { stroke: rgba(12, 2, 8, 0.6); }
 [data-theme="dark"] .footer-step { background: linear-gradient(#5a1a33, #3f1023); }
-/* With the front door on it the wall runs on from above, and the switch is next to the door. */
+/* With the front door on it the wall runs on from above. */
 :root { --door: clamp(460px, min(76svh, 60vw), 720px); --beside: calc(var(--door) * 0.516 + clamp(36px, 6.500vw, 110px)); }
 main:has(.band) + .site-footer .footer-wall { box-shadow: none; }
-main:has(.band) + .site-footer .footer-wall > .wrap { padding-left: calc(var(--gutter) + var(--beside)); }
 @media (max-width: 1000px) {
-  .footer-wall > .wrap { gap: 20px; }
-  .footer-light p { font-size: clamp(1.6rem, 3.600vw, 2.2rem); }
-  .footer-light .lever { width: 68px; }
-  .footer-aion { flex-direction: column; gap: 2px; white-space: nowrap; }
 }
 @media (max-width: 700px) {
-  :root { --foot: 186px; --door: clamp(272px, 90vw, 600px); --beside: calc(var(--door) * 0.516 + 18px); }
-  .footer-light p { font-size: clamp(1.6rem, 7vw, 2.8rem); }
+  :root { --foot: 96px; --door: clamp(272px, 90vw, 600px); --beside: calc(var(--door) * 0.516 + 18px); }
   .footer-step ul { justify-content: space-between; width: 100%; gap: 0 8px; }
   .footer-step nav { width: 100%; }
   .footer-step .link { gap: 3px; font-size: min(0.98rem, 4.300vw); }
   .footer-fine { font-size: 0.88rem; line-height: 1.5; }
-  /* Next to the door there is only a narrow piece of wall. */
-  :root:has(.band) { --foot: 300px; }
-  main:has(.band) + .site-footer .footer-wall > .wrap { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
-  main:has(.band) + .site-footer .footer-light { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
-  main:has(.band) + .site-footer .footer-light p { font-size: clamp(1.4rem, 6.600vw, 2.6rem); }
-  main:has(.band) + .site-footer .footer-aion { flex-direction: row; gap: 8px; }
-  main:has(.band) + .site-footer .footer-aion svg { width: 34px; height: 34px; }
 }

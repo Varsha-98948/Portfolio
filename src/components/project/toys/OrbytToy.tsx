@@ -3,7 +3,8 @@ import type { ToyProps } from "./index";
 import { knockable } from "./knock";
 import "./orbyt/orbyt.css";
 
-export const hint = "Drag the tiles";
+export const hint = "Switch the tabs, or drag a tile";
+export const means = "Every part of your day gets its own page, laid out the way you like it.";
 
 type Tile = "tasks" | "milestones" | "recent" | "pinned" | "automations" | "blueprints";
 const MODES = ["Work", "Personal", "Study", "Projects"] as const;
@@ -60,6 +61,8 @@ export default function OrbytToy({ still }: ToyProps) {
   const [said, setSaid] = useState("");
   const drag = useRef<{ id: number; tile: Tile; x: number; y: number; left: number; top: number; on: boolean } | null>(null);
   const quiet = useRef(false);
+  const recipe = useRef(0);
+  useEffect(() => () => window.clearInterval(recipe.current), []);
 
   useEffect(() => knockable(root.current!, ".tile-face", still), [still]);
   useLayoutEffect(() => {
@@ -140,6 +143,31 @@ export default function OrbytToy({ still }: ToyProps) {
     }
   };
 
+  const tap = (t: Tile) => {
+    if (quiet.current) return;
+    if (t === "blueprints") {
+      // A saved layout goes on, and off again.
+      const own = SAMPLE[mode].order;
+      const other = SAMPLE[MODES[(MODES.indexOf(mode) + 1) % MODES.length]].order;
+      arrange(order.join() === own.join() ? other : own);
+      return setSaid("Another layout");
+    }
+    setTaps((all) => ({ ...all, [t]: (all[t] ?? 0) + 1 }));
+    if (t !== "automations") return;
+    // Switched on, it works through the tasks by itself.
+    window.clearInterval(recipe.current);
+    if ((taps.automations ?? 0) % 2) return;
+    let left = 3;
+    setTaps((all) => ({ ...all, tasks: 0 }));
+    recipe.current = window.setInterval(() => {
+      setTaps((all) => ({ ...all, tasks: 4 - left }));
+      if (--left === 0) {
+        window.clearInterval(recipe.current);
+        setSaid("The tasks are done");
+      }
+    }, still ? 30 : 450);
+  };
+
   const inside = (t: Tile) => {
     const n = taps[t] ?? 0;
     if (t === "tasks")
@@ -185,7 +213,7 @@ export default function OrbytToy({ still }: ToyProps) {
                   onPointerUp={up}
                   onPointerCancel={up}
                   onKeyDown={(e) => key(e, t)}
-                  onClick={() => !quiet.current && setTaps((all) => ({ ...all, [t]: (all[t] ?? 0) + 1 }))}
+                  onClick={() => tap(t)}
                 >
                   <span className="tile-name">
                     <svg viewBox="0 0 24 24" aria-hidden="true">

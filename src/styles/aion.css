@@ -13,6 +13,8 @@
 .aion-body .aion-face { display: block; width: 100%; height: auto; }
 /* Out of the way while someone reads on a phone, and while the footer offers the same thing. */
 .aion-launch[data-away]:not(:focus-visible) { visibility: hidden; transition: visibility var(--mid); }
+/* On its own project page the big one is on stage at the top, so the small one waits. */
+:root:has(.toy-aion):has(.site-header:not(.is-shrunk)) .aion-launch:not(.is-open, :focus-visible) { visibility: hidden; }
 .aion-launch[data-away]:not(:focus-visible) .aion-body { translate: 0 90px; opacity: 0; }
 
 .aion-say {
@@ -37,7 +39,6 @@
   .aion-launch .aion-eyes { animation: aion-blink 6s linear infinite; }
   .aion-launch:hover .aion-leaf { animation: aion-leaf 700ms ease-in-out; }
   .aion-launch[data-mood="asleep"] .aion-body { animation: aion-sleep 3.6s ease-in-out infinite; }
-  .footer-aion:hover .aion-eyes { animation: aion-blink 520ms linear; }
 }
 @keyframes aion-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
 @keyframes aion-leaf { 25% { transform: rotate(16deg); } 60% { transform: rotate(-12deg); } }

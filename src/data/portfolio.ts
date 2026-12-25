@@ -110,15 +110,15 @@ export const SKILL_GROUPS = [
     items: ["Java", "JavaScript", "TypeScript", "Python", "SQL", "C", "C++", "PHP"],
   },
   {
-    title: "Interface",
+    title: "Frontend",
     items: ["React", "Next.js", "HTML", "CSS", "Bootstrap", "Tailwind CSS", "Three.js", "Android (Java and XML)"],
   },
   {
-    title: "Behind it",
+    title: "Backend and data",
     items: ["Spring Boot", "REST APIs", "PostgreSQL", "MySQL", "Firebase", "Supabase", "SQLite", "OSMDroid"],
   },
   {
-    title: "Shipping",
+    title: "Tools",
     items: ["Git", "GitHub", "Docker", "Flyway", "Vercel", "Render", "GitHub Pages", "Android Studio", "VS Code"],
   },
   {

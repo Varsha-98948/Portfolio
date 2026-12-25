@@ -8,7 +8,7 @@ import { AionFace } from "./AionFace";
 /** Pages with a place for Aion to sit, marked with data-perch. Everywhere else it's the corner. */
 const SEATED = ["/", "/about"];
 /** Every light switch on the site. */
-const SWITCHES = ".site-header .squash, .hero-switch button, .footer-light .lever";
+const SWITCHES = ".site-header .squash, .hero-switch button";
 
 const GRAVITY = 2500;
 const BOUNCE = 0.6;
@@ -61,7 +61,6 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
     const inner = body.current!;
     const size = () => el.offsetWidth;
     const small = window.matchMedia("(max-width: 860px)");
-    const footer = document.querySelector(".footer-aion");
     let mode: Mode = "corner";
     let x = 0, y = 0, vx = 0, vy = 0, turn = 0, spin = 0;
     let frame = 0, last = 0, landed = 0;
@@ -73,7 +72,7 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
     let hold: { x: number; y: number; id: number; moved: boolean; dx: number; dy: number } | null = null;
     let trail: { x: number; y: number; t: number }[] = [];
     let seat: HTMLElement | null = null;
-    let atFooter = false, down = false, lastY = window.scrollY;
+    let down = false, lastY = window.scrollY;
     let nap = 0, moodTimer = 0;
     let waiting = SEATED.includes(pathname);
 
@@ -108,7 +107,7 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
 
     const show = () => {
       const free = mode === "corner" || mode === "hop";
-      const away = waiting || (free && !seatAt() && (atFooter || (down && small.matches && pathname !== "/work")));
+      const away = waiting || (free && !seatAt() && down && small.matches && pathname !== "/work");
       el.toggleAttribute("data-away", away);
       setSide(x > document.documentElement.clientWidth / 2 ? "left" : "right");
     };
@@ -431,11 +430,6 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
     };
     /** The furniture itself moved. A seat that has left the screen is left behind. */
     const carried = () => (mode === "seat" && seatAt() ? settle() : onScroll());
-    const seen = new IntersectionObserver(([entry]) => {
-      atFooter = entry.isIntersecting;
-      show();
-    });
-    if (footer) seen.observe(footer);
     // Fonts, pictures and rotated phones all move the furniture.
     const moved = new ResizeObserver(lay);
     moved.observe(document.body);
@@ -473,7 +467,6 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
         place.current = { x: r.left, y: r.top };
       }
       wait.disconnect();
-      seen.disconnect();
       moved.disconnect();
       window.removeEventListener("pointermove", look);
       window.removeEventListener("scroll", onScroll);
@@ -485,7 +478,8 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
   }, [pathname, still, launcher, say]);
 
   useEffect(() => {
-    if (still) return;
+    // On the project pages it would talk over the toys.
+    if (still || pathname.startsWith("/work")) return;
     const timer = window.setTimeout(() => {
       const el = launcher.current!;
       try {
@@ -494,7 +488,7 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
       } catch {
         return;
       }
-      say("Throw me!");
+      say("Ask me, or throw me");
     }, 4200);
     return () => window.clearTimeout(timer);
   }, [pathname, still, launcher, say]);

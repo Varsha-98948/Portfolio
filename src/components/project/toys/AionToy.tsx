@@ -4,7 +4,8 @@ import type { ToyProps } from "./index";
 import { art, onFlight, piece, rock, type Cut } from "./sprite";
 import "./aion/aion.css";
 
-export const hint = "Ask Aion something";
+export const hint = "Pick a question";
+export const means = "Aion looks for the answer in your own notes, and shows you where it found it.";
 export const load = () => art(["aion-shelf", "aion-page"]);
 
 const SHELF: Cut = [1, 1, 1028, 194, 456, -1];
@@ -22,9 +23,9 @@ const PAGES = [
   { file: "diary.txt", says: "Moved the basil to the open window." },
 ];
 const ASK = [
-  { ask: "What should I pack?", answer: "Something for the rain, and a groundsheet for the tent.", from: [1, 3] },
   { ask: "Why is my basil sad?", answer: "It hates a cold draught, and it stands by the open window.", from: [0, 5] },
   { ask: "What can I cook?", answer: "Lemon rice. You have both, and it takes twenty minutes.", from: [2, 4] },
+  { ask: "What should I pack?", answer: "Something for the rain, and a groundsheet for the tent.", from: [1, 3] },
 ];
 
 /** Aion with a rack full of pages. A question brings out the two that answer it, tied to the answer with a thread. */

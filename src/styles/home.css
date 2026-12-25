@@ -13,27 +13,6 @@
 .is-loose { position: relative; }
 .is-loose [data-word] { display: inline-block; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .is-loose [data-held] { position: relative; z-index: 1; cursor: grabbing; opacity: 1; }
-.words .link { margin-top: clamp(26px, 3vw, 44px); color: var(--deep-ink); }
-
-/* ---------- the light switch by the door, in the footer ---------- */
-.lever { --tip: 48.8; --near: 0.81; --dip: 0; position: relative; display: block; width: 120px; aspect-ratio: 120 / 176; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 14px; }
-.lever:active { cursor: grabbing; }
-.lever-plate {
-  position: absolute; inset: 0; border-radius: 13px; background: #f8f0e8;
-  box-shadow: inset 0 2px 0 #fff, inset 0 -3px 0 #d6c4b8, inset 0 0 0 1px rgba(70, 30, 30, 0.14), 0 16px 26px -10px rgba(20, 0, 8, 0.7);
-  transform: translateY(calc(var(--dip) * 1.5px)) scale(calc(1 - var(--dip) * 0.012));
-  transition: transform 90ms ease-out;
-}
-.lever svg { display: block; width: 100%; height: 100%; overflow: visible; }
-/* What a finger can take hold of: the ball and the stem, wherever they are. */
-.lever-grip { position: absolute; z-index: 1; left: 24%; top: 32%; width: 52%; height: 36%; touch-action: pan-x; transform: translateY(calc(var(--tip) * 0.7%)); }
-.lever-screws { fill: #cdb9ab; stroke: #7b6257; stroke-width: 1.500; }
-/* The stem gets longer and the ball further out as the lever leans; pointing at you, the ball is nearest. */
-.lever-arm, .lever-shade { transform: translate(60px, 87px); }
-.lever-shade { fill: #2a0f1a; opacity: 0.26; transform: translate(63px, 97px) scale(1.06); }
-.lever-stem { transform: scaleY(var(--tip)); }
-.lever-ball { transform: translateY(calc(var(--tip) * 1px)) scale(calc(0.72 + var(--near) * 0.46)); }
-@media (hover: hover) { .lever:hover .lever-ball { filter: brightness(1.07); } }
 
 /* ---------- the wall that ends at the front door ----------
    The plaster is laid from the bottom up, so it runs on without a seam into the footer. */

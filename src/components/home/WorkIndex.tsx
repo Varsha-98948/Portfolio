@@ -20,7 +20,6 @@ const HUNG: { slug: string; print?: boolean; line: string }[] = [
 const PICKS = HUNG.map((h) => ({ ...h, project: getProject(h.slug)! }));
 
 /** Orbyt runs, but it isn't out in the world yet. */
-const statusOf = (p: Project): Project => (p.chapter === "building" ? { ...p, status: "Still being built" } : p);
 
 const made = "/assets/images/web/home";
 /** The frame and its lamp by day and by night. The styles choose, so only one of each is fetched. */
@@ -113,7 +112,7 @@ export function WorkIndex() {
                       </h3>
                       <p className="hung-what">
                         <span>{project.noun}</span>
-                        <Status project={statusOf(project)} />
+                        <Status project={project} />
                       </p>
                       <p className="hung-line">{line}</p>
                     </div>

@@ -64,7 +64,7 @@ function CaseStudy({ project }: { project: Project }) {
           <div>
             <Link to={at < 0 ? "/work" : `/work?${from === "saved" ? "view=saved&" : ""}project=${project.slug}`} className="link case-back">
               <ArrowLeft size={18} aria-hidden="true" />
-              <span className="sweep">Back to the spiral</span>
+              <span className="sweep">All projects</span>
             </Link>
             <h1>
               <Wordmark project={project} />
@@ -122,7 +122,7 @@ function CaseStudy({ project }: { project: Project }) {
           <section className="wrap case-compare" aria-labelledby="compare-title">
             <div>
               <h2 id="compare-title" className="h-lg">
-                Forty-seven minutes apart.
+                Before and after, forty-seven minutes apart.
               </h2>
               <p>Drag across the screen. Both pictures were captured from the television itself, on the same night.</p>
             </div>

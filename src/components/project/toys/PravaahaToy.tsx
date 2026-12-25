@@ -5,7 +5,8 @@ import { createDay, townArt, type Day, type Line, type News } from "./pravaaha/t
 import { steer } from "./stage";
 import "./pravaaha/pravaaha.css";
 
-export const hint = "Press a road, or a van";
+export const hint = "Press a road to close it, or a van to break it down";
+export const means = "The deliveries are planned again around it.";
 export const load = () => townArt(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 const ACROSS = ["Hill Road", "Mill Road", "Market Road", "Station Road"];
@@ -18,7 +19,7 @@ const roadName = ({ a, b }: Road, cols: number) => {
   return b === a + 1 ? `${ACROSS[r]} between ${DOWN[c]} and ${DOWN[c + 1]} Street` : `${DOWN[c]} Street between ${ACROSS[r]} and ${ACROSS[r + 1]}`;
 };
 const tell = (l: Line, upset: boolean) =>
-  l.done ? "Delivered" : l.why ? `Can't be served, ${WHY[l.why]}` : !upset ? `On the ${l.colour} van` : l.colour === l.first ? "Kept" : `Moved to the ${l.colour} van`;
+  l.done ? "Delivered" : l.why ? `Can't be served, ${WHY[l.why]}` : !upset ? `On the ${l.colour} van` : l.colour === l.first ? `Kept, ${l.colour} van` : `Moved to the ${l.colour} van`;
 
 /** A day of deliveries in a toy town. Close a road or stop a van, and what is left of the day is planned again. */
 export default function PravaahaToy({ still, dark }: ToyProps) {

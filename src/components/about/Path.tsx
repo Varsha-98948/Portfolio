@@ -9,10 +9,15 @@ const DATES = EXPERIENCE.length + EDUCATION.length;
 
 /** What is on the back of a badge, where there is a certificate for it. */
 const BACKS: Record<string, string> = {
-  "Engineer's Day Tech Fiesta, ISTE": "tech-fiesta-2024",
-  "TEDx Lonavala": "tedx-lonavala",
   "Engineer's Day Tech Fiesta": "tech-fiesta-2023",
+  "TEDx Lonavala": "tedx-lonavala",
 };
+
+/** Two years at the same event share a badge here. */
+const BADGES: Pick<(typeof LEADERSHIP)[number], "organization" | "role" | "detail" | "period">[] = [
+  ...LEADERSHIP.filter((x) => !x.organization.includes("Tech Fiesta")),
+  { organization: "Engineer's Day Tech Fiesta", role: "Student Coordinator, then Volunteer", period: "2023 and 2024" },
+];
 
 function Bulb({ on, by, onPress }: { on: boolean; by: string; onPress: () => void }) {
   return (
@@ -44,13 +49,13 @@ function Entry({ when, title, children, on, bulb }: { when: string; title: React
   );
 }
 
-function Badge({ item, tone }: { item: (typeof LEADERSHIP)[number]; tone: number }) {
+function Badge({ item, tone }: { item: (typeof BADGES)[number]; tone: number }) {
   const [turned, setTurned] = useState(false);
   const proof = CERTIFICATES.find((c) => c.id === BACKS[item.organization]);
   return (
     <li>
       <i data-hook="badge" />
-      <button type="button" className={`badge badge-${tone}`} data-hang aria-pressed={turned} onClick={() => setTurned(!turned)}>
+      <button type="button" className={`badge badge-${tone}`} data-hang aria-pressed={proof ? turned : undefined} onClick={() => proof && setTurned(!turned)}>
         <span className="badge-yaw">
           <span className="badge-card">
             <span className="badge-front">
@@ -58,16 +63,12 @@ function Badge({ item, tone }: { item: (typeof LEADERSHIP)[number]; tone: number
               <strong>{item.role}</strong> {item.detail && <span className="badge-more">{item.detail}</span>}
               {item.period && <span className="badge-year">{item.period}</span>}
             </span>
-            <span className="badge-back" aria-hidden={!turned}>
-              {proof ? (
-                <>
-                  <img src={proof.thumb} alt={`Certificate: ${proof.title}`} width={proof.width} height={proof.height} loading="lazy" draggable={false} />
-                  <span>{proof.description}</span>
-                </>
-              ) : (
-                <span className="badge-ask">Ask me about this one.</span>
-              )}
-            </span>
+            {proof && (
+              <span className="badge-back" aria-hidden={!turned}>
+                <img src={proof.thumb} alt={`Certificate: ${proof.title}`} width={proof.width} height={proof.height} loading="lazy" draggable={false} />
+                <span>{proof.description}</span>
+              </span>
+            )}
           </span>
         </span>
       </button>
@@ -97,7 +98,6 @@ export function Path() {
   /** What someone chose for a bulb. It wins over the scroll. */
   const [chosen, setChosen] = useState<(boolean | undefined)[]>(() => Array(DATES).fill(undefined));
   const lit = reached.map((r, i) => chosen[i] ?? (still || r));
-  const any = lit.some(Boolean);
   const nudge = useRef<(date: number) => void>(() => {});
 
   const press = (i: number) => setChosen((was) => was.map((c, k) => (k === i ? !lit[i] : c)));
@@ -430,7 +430,7 @@ export function Path() {
     <section id="path" className="path" aria-labelledby="path-title">
       <div className="wrap">
         <h2 id="path-title" className="h-xl">
-          Dates, for the record
+          Where I've been
         </h2>
         <div ref={room} className="path-room">
           <div className="path-scene" aria-hidden="true">
@@ -462,17 +462,12 @@ export function Path() {
               <span className="path-socket" aria-hidden="true">
                 <i data-plug />
               </span>
-              <button type="button" role="switch" aria-checked={any} aria-label="All the lights on this cable" onClick={() => setChosen(Array(DATES).fill(!any))}>
-                <span />
-              </button>
             </div>
             <div className="path-side path-work">
               <h3>Experience</h3>
               <ol>
                 {EXPERIENCE.map((x, i) => (
-                  <Entry key={x.organization} when={x.period} title={<RoleAt item={x} />} on={lit[i]} bulb={<Bulb on={lit[i]} by={`${x.role}, ${x.organization}`} onPress={() => press(i)} />}>
-                    {x.detail && <p>{x.detail}</p>}
-                  </Entry>
+                  <Entry key={x.organization} when={x.period} title={<RoleAt item={x} />} on={lit[i]} bulb={<Bulb on={lit[i]} by={`${x.role}, ${x.organization}`} onPress={() => press(i)} />} />
                 ))}
               </ol>
             </div>
@@ -485,7 +480,7 @@ export function Path() {
                     <Entry key={x.degree} when={x.period} title={x.degree} on={lit[i]} bulb={<Bulb on={lit[i]} by={x.degree} onPress={() => press(i)} />}>
                       <p>{x.institution}</p>
                       <p>
-                        <strong>{x.score}</strong> {x.note}
+                        <strong>{x.score}</strong>
                       </p>
                     </Entry>
                   );
@@ -498,7 +493,7 @@ export function Path() {
             <i data-hook="via" data-via aria-hidden="true" />
             <h3>Outside the classroom</h3>
             <ul>
-              {LEADERSHIP.map((x, i) => (
+              {BADGES.map((x, i) => (
                 <Badge key={x.role + x.organization} item={x} tone={i} />
               ))}
             </ul>

@@ -40,7 +40,8 @@
 /* A toy that comes quickly shouldn't have a picture flash up before it. */
 .toy-cover.is-waiting { animation: toy-in 500ms 900ms backwards; }
 /* Written over the foot of the toy, so a scene can run to the bottom of the wall. */
-.toy-hint { position: absolute; z-index: 2; left: 90px; right: 90px; bottom: 14px; pointer-events: none; text-align: center; font-family: var(--display); font-size: 1.55rem; line-height: 1.2; }
+.toy-hint { position: absolute; z-index: 2; left: 90px; right: 90px; bottom: 14px; pointer-events: none; text-align: center; font-size: 1.1rem; line-height: 1.25; font-weight: 560; }
+.toy-hint strong { margin-right: 0.5em; font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.1; }
 
 /* ---------- the plaster wall ---------- */
 .case-wall { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(56px, 7vw, 108px) clamp(64px, 8vw, 120px); --wall: #bdb1a3; background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--wall); }
@@ -242,6 +243,8 @@ a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(25
   .toy.toy-gallimart { min-height: clamp(560px, 150vw, 620px); }
   .toy.toy-synczone { min-height: 620px; }
   .toy.toy-tally { min-height: 590px; }
+  .toy.toy-triggerly { min-height: 600px; }
+  .toy.toy-braviaboost { min-height: 640px; }
 }
 @media (max-width: 699px) {
   .toy.toy-greengrid { min-height: 580px; }
@@ -263,7 +266,10 @@ a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(25
   .case-say { margin-top: 14px; }
   .case-say > p { max-width: 40em; }
   .toy { flex: 1 0 auto; min-height: clamp(360px, 104vw, 520px); }
-  .toy-hint { left: 70px; right: 70px; bottom: 12px; font-size: 1.3rem; }
+  /* On a phone it is read before the toy is reached. The room for it is kept while the toy is on its way. */
+  .toy { order: 1; margin-top: 10px; }
+  .toy-hint { position: static; min-height: 4.6em; margin: 24px var(--gutter) 0; font-size: 1rem; line-height: 1.3; text-align: left; }
+  .toy-hint strong { display: block; margin: 0 0 2px; font-size: 1.42rem; }
   .case-story, .case-compare { grid-template-columns: minmax(0, 1fr); }
   .prints-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .prints-say { display: contents; }

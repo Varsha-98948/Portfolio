@@ -241,7 +241,7 @@
   --holes: linear-gradient(#000 0 0) 50% / calc(100% - 7px) calc(100% - 7px) no-repeat, radial-gradient(circle 2.7px, transparent 94%, #000) -4.2px -5px / 8.4px 10px;
 }
 .stamp { filter: drop-shadow(0 1px 1.5px rgba(42, 15, 26, 0.45)); }
-.stamp svg.aion-face { margin-top: 4px; }
+.stamp img { width: calc(100% - 14px); height: calc(100% - 14px); object-fit: cover; object-position: 66% 40%; }
 .stamp > svg { position: absolute; right: 40px; top: 16px; width: 136px; max-width: none; color: #51182e; opacity: 0; rotate: -9deg; mix-blend-mode: multiply; }
 .stamp.is-used > svg { opacity: 0.74; }
 .stamp-ring { font-family: var(--body); font-size: 11px; font-weight: 700; fill: currentColor; }

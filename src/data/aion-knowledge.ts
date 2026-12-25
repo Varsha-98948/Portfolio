@@ -111,8 +111,8 @@ export const AION_TOPICS: AionTopic[] = [
   },
   {
     id: "lights",
-    match: [/\b(lights?|torch|lamp|switch)\b.*\b(on|off|wall|find|hidden|work|do|for)\b/, /\bturn (on|off)\b.*\blights?\b/, /\bhidden\b/, /\beaster ?eggs?\b/, /\b(five|six) (things|signs|facts)\b/, /\bdark (mode|theme)\b/],
-    answer: () => ({ text: "Press the light switch on the homepage wall. The whole site goes dark and your pointer, or your finger, becomes a torch. Five things about Varsha are hidden on that wall, and I'm not telling you where.", links: [{ label: "To the wall", to: "/" }] }),
+    match: [/\b(lights?|torch|lamp|switch)\b.*\b(on|off|wall|find|hidden|work|do|for)\b/, /\bturn (on|off)\b.*\blights?\b/, /\bhidden\b/, /\beaster ?eggs?\b/, /\b(three|five|six) (things|signs|facts)\b/, /\bdark (mode|theme)\b/],
+    answer: () => ({ text: "Press the light switch on the homepage wall. The whole site goes dark and your pointer, or your finger, becomes a torch. Three things about Varsha are hidden on that wall, and I'm not telling you where.", links: [{ label: "To the wall", to: "/" }] }),
   },
   {
     id: "throw",
@@ -154,7 +154,7 @@ export const AION_TOPICS: AionTopic[] = [
       text: "I can't judge that for you, but this is what the site can show:",
       list: [
         `${live.length} projects live on the web: ${live.map((p) => p.name).join(", ")}`,
-        `Both ends of an app: ${group("Interface").split(", ").slice(0, 2).join(" and ")} in front, ${group("Behind it").split(", ")[0]} and databases behind`,
+        `Both ends of an app: ${group("Frontend").split(", ").slice(0, 2).join(" and ")} in front, ${group("Backend and data").split(", ")[0]} and databases behind`,
         `Internships: ${EXPERIENCE.map((x) => `${x.role} | ${x.organization}`).join("; ")}`,
         `${degree.score} in ${degree.degree}`,
         ...wins.slice(0, 2).map((c) => `${c.title}, ${c.issuer}`),
@@ -273,7 +273,7 @@ export const AION_TOPICS: AionTopic[] = [
     id: "cloud",
     match: [/\bcloud\b/, /\bdev ?-?ops\b/, /\bdeployments?\b/, /\bdeploy(s|ing)?\b/, /\bhosting\b/, /\binfrastructure\b/],
     answer: () => ({
-      text: `Projects here ship with ${SKILL_GROUPS.find((g) => g.title === "Shipping")!.items.filter((s) => /Docker|Vercel|Render|Pages/.test(s)).join(", ")}. The bigger cloud tools, ${group("Learning next").replace(", ", " and ")}, are still on the list to learn next.`,
+      text: `Projects here ship with ${SKILL_GROUPS.find((g) => g.title === "Tools")!.items.filter((s) => /Docker|Vercel|Render|Pages/.test(s)).join(", ")}. The bigger cloud tools, ${group("Learning next").replace(", ", " and ")}, are still on the list to learn next.`,
       links: [skills],
     }),
   },
@@ -377,25 +377,25 @@ export const AION_TOPICS: AionTopic[] = [
     id: "full-stack",
     match: [/\bfull ?-?stack\b/, /\bfront ?-?end\b.*\bback ?-?end\b/, /\bback ?-?end\b.*\bfront ?-?end\b/],
     answer: () => ({
-      text: `Both. On the interface side: ${group("Interface")}. Behind it: ${group("Behind it")}.`,
+      text: `Both. On the interface side: ${group("Frontend")}. Behind it: ${group("Backend and data")}.`,
       links: [{ label: "Skills and projects", to: "/about#skills" }],
     }),
   },
   {
     id: "frontend",
     match: [/\bfront ?-?end\b/, /\binterface\b.*\bskill/],
-    answer: () => ({ text: `On the interface side: ${group("Interface")}.`, links: [{ label: "Skills and projects", to: "/about#skills" }] }),
+    answer: () => ({ text: `On the interface side: ${group("Frontend")}.`, links: [{ label: "Skills and projects", to: "/about#skills" }] }),
   },
   {
     id: "databases",
     match: [/\bdatabases?\b/, /\bno ?-?sql\b/, /\bdbms\b/],
     answer: () => ({
-      text: `${group("Behind it").split(", ").filter((s) => /SQL/.test(s)).join(", ")}, plus Firebase and Supabase. There's also a MongoDB skill badge for CRUD operations.`,
+      text: `${group("Backend and data").split(", ").filter((s) => /SQL/.test(s)).join(", ")}, plus Firebase and Supabase. There's also a MongoDB skill badge for CRUD operations.`,
       list: ["PostgreSQL", "Firebase", "Supabase", "SQLite"].map((s) => `${s}: ${projectsWith(s).map((p) => p.name).join(", ")}`),
       links: [skills],
     }),
   },
-  { id: "backend", match: [/\bback ?-?end\b/, /\bserver ?side\b/], answer: () => ({ text: `Behind the interface: ${group("Behind it")}.`, links: [{ label: "Skills and projects", to: "/about#skills" }] }) },
+  { id: "backend", match: [/\bback ?-?end\b/, /\bserver ?side\b/], answer: () => ({ text: `Behind the interface: ${group("Backend and data")}.`, links: [{ label: "Skills and projects", to: "/about#skills" }] }) },
   {
     id: "strongest",
     match: [/\b(strongest|best|favou?rite|main|primary|preferred|go-?to|most used|most comfortable|top)\b.*\b(languages?|skills?|tools?|stack|framework|tech\w*)\b/, /\b(languages?|skills?|tools?|stack|framework)\b.*\b(best|strongest|the most|prefers?)\b/],
@@ -465,7 +465,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "site",
     match: [/\b(this|the|your) (web ?site|site|portfolio)\b/, /\bhave an? (portfolio|web ?site)\b/, /\bportfolio\b.*\b(built|made|work)/, /\bhow was this (built|made)\b/, /^who (made|built|created|designed|coded) this\b/],
-    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the shelf on About and the brass stand on Work, and Matter.js makes the blocks on About fall. The switch on the homepage wall really turns the lights off, and the torch finds five things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
+    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the shelf on About and the brass stand on Work, and Matter.js makes the blocks on About fall. The switch on the homepage wall really turns the lights off, and the torch finds three things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
   },
   {
     id: "hard",
@@ -550,7 +550,7 @@ export const AION_TOPICS: AionTopic[] = [
     answer: () => ({
       text: `Useful software, across web, Android and simulation. There are ${PROJECTS.length} projects here:`,
       list: PROJECTS.map((p) => `${p.name}: ${inSentence(p.noun)}`),
-      links: [{ label: "Open the spiral", to: "/work" }],
+      links: [{ label: "See all projects", to: "/work" }],
     }),
   },
   {

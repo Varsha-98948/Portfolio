@@ -3,7 +3,8 @@ import type { ToyProps } from "./index";
 import { knockable } from "./knock";
 import "./synczone/synczone.css";
 
-export const hint = "Send a message";
+export const hint = "Send a message to the class";
+export const means = "Rude words are caught before anyone sees them.";
 
 const LONGEST = 44;
 /** What is written on the slip, one after the other. The last one is a poll. */
@@ -106,7 +107,7 @@ export default function SyncZoneToy({ still }: ToyProps) {
         <p>Class chat</p>
         <ul ref={board}>
           {notes.map((n) => (
-            <li key={n.id}>
+            <li key={n.id} data-mine={n.id > 0 || undefined}>
               <div className="chat-note" data-id={n.id}>
                 <span>{n.text}</span>
                 {n.poll && (

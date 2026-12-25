@@ -18,7 +18,7 @@ interface Entry extends SearchHit {
 }
 
 const PAGES: Array<[title: string, meta: string, to: string, also: string]> = [
-  ["Work", `All ${PROJECTS.length} projects in the spiral gallery`, "/work", "projects portfolio gallery case studies"],
+  ["Work", `All ${PROJECTS.length} projects in one place`, "/work", "projects portfolio gallery case studies"],
   ["About", "Story, skills, education and experience", "/about", "varsha jairam who she her they their them bio"],
   ["Skills", "Every tool, and what it was used for", "/about#skills", "tech stack toolkit technologies"],
   ["Certificates", `${CERTIFICATES.length} certificates in the gallery`, "/about#certificates", "certifications awards achievements courses"],
@@ -26,7 +26,7 @@ const PAGES: Array<[title: string, meta: string, to: string, also: string]> = [
   ["Contact", "Write to Varsha", "/contact", "email mail linkedin github message hire reach"],
 ];
 
-const GROUP_WORDS: Record<string, string> = { Languages: "programming language", Interface: "frontend", "Behind it": "backend" };
+const GROUP_WORDS: Record<string, string> = { Languages: "programming language", "Backend and data": "server side" };
 
 const aliases = (tool: string) => Object.keys(TOOL_WORDS).filter((k) => TOOL_WORDS[k] === tool).join(" ");
 const nicknames = (slug: string) => Object.keys(NICKNAMES).filter((k) => NICKNAMES[k] === slug).join(" ");
@@ -40,7 +40,7 @@ const ENTRIES: Entry[] = [
     to: `/work/${p.slug}`,
     also: `${nicknames(p.slug)} ${p.statusKind === "device" ? "" : `${p.platform} app`}`,
     text: [
-      p.noun, p.category, p.status.replace(/not deployed/, ""), p.role, p.platform, p.year, p.description, ...p.highlights,
+      p.noun, p.category, p.status, p.role, p.platform, p.year, p.description, ...p.highlights,
       p.statusKind === "live" ? "deployed online" : "",
       p.team ? `team ${p.team}` : "",
       ...p.stack.flatMap((t) => [t, aliases(t)]),

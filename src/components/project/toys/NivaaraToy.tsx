@@ -4,9 +4,12 @@ import { createPanel, MIDDLE, ORDER, panelArt, SIGNS, type Panel, type SignName 
 import "./nivaara/nivaara.css";
 
 export const hint = "Turn the dial";
+export const means = "You say what's wrong. Nivaara says how urgent it is and what to do first.";
 export const load = () => panelArt(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 const LEVELS = ["Low", "Moderate", "High", "Emergency"];
+/** Made-up examples, so the dial has something to answer. */
+const SYMPTOMS = ["A mild headache", "Three days of fever", "A deep cut", "Chest pain"];
 const words = (name: SignName, level: number) =>
   ({ call: "Call 112", care: level === 3 ? "Emergency care" : "Care nearby", notes: "Self-care notes", warning: "Warning signs" })[name];
 const ICONS: Record<SignName, string> = {
@@ -101,7 +104,7 @@ export default function NivaaraToy({ still, dark }: ToyProps) {
         aria-valuemin={0}
         aria-valuemax={3}
         aria-valuenow={level}
-        aria-valuetext={`${LEVELS[level]}. First comes ${words(ORDER[level][0], level).toLowerCase()}`}
+        aria-valuetext={`${SYMPTOMS[level]}: ${LEVELS[level].toLowerCase()}. First comes ${words(ORDER[level][0], level).toLowerCase()}`}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -121,6 +124,9 @@ export default function NivaaraToy({ still, dark }: ToyProps) {
           ))}
         </svg>
       </div>
+      <p className="care-says" aria-hidden="true">
+        <span key={level}>{SYMPTOMS[level]}</span>
+      </p>
       <ol className="care-signs" aria-label={`What comes first when it is ${LEVELS[level].toLowerCase()}`}>
         {order.map((name) => (
           <li

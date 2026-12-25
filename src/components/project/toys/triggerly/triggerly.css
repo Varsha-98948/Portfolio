@@ -2,15 +2,19 @@
 .chute { padding-inline: var(--edge); user-select: none; -webkit-user-select: none; --parts: url("/assets/images/web/toys/triggerly-parts-light.webp"); }
 [data-theme="dark"] .chute { --parts: url("/assets/images/web/toys/triggerly-parts-dark.webp"); }
 .chute canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* The brass push is painted on the canvas. The address under it is an enamel plate that hides where the ball comes out. */
+/* The brass push is painted on the canvas. What sets it off is on an enamel plate under it, that hides where the ball comes out. */
 .chute-call { position: absolute; padding: 0; background: none; cursor: pointer; border-radius: 12px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .chute-call span {
-  position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 76%; padding: 0.3em 0.7em 0.16em; border-radius: 0.28em; text-align: center; white-space: nowrap;
-  font-family: var(--display); font-size: clamp(18px, calc(var(--k) * 0.235), 30px); line-height: 1.05; color: #fff3e2;
+  position: absolute; left: 50%; bottom: 0; translate: -50% 0; min-width: 76%; padding: 0.34em 0.7em 0.16em; border-radius: 0.28em; text-align: center; white-space: nowrap;
+  font-family: var(--display); font-size: clamp(14.5px, calc(var(--k) * 0.2), 26px); line-height: 1.05; color: #fff3e2;
   background: linear-gradient(174deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 36%, transparent 37%, rgba(20, 0, 6, 0.2)), #4a1a2a;
   box-shadow: inset 0 0 0 2px #4a1a2a, inset 0 0 0 3px rgba(255, 233, 210, 0.75), inset 0 2px 1px rgba(255, 255, 255, 0.5), 0 1px 1px rgba(50, 14, 10, 0.5), 4px 8px 11px -2px rgba(70, 26, 14, 0.46);
 }
 [data-theme="dark"] .chute-call span { filter: brightness(0.9); box-shadow: inset 0 0 0 2px #4a1a2a, inset 0 0 0 3px rgba(255, 224, 190, 0.6), inset 0 2px 1px rgba(255, 230, 200, 0.4), 4px 9px 14px -2px rgba(8, 2, 4, 0.8); }
+.chute-call small { display: block; margin-bottom: 0.1em; font-family: var(--body); font-size: 0.68em; font-weight: 650; }
+/* What gets done, under each lane. */
+.chute-does { position: absolute; top: var(--say); translate: -50% 0; white-space: nowrap; pointer-events: none; font-family: var(--display); font-size: clamp(14.5px, calc(var(--k) * 0.2), 26px); line-height: 1.1; }
+.chute-paper .chute-title { font-family: var(--display); font-size: 1.12em; border-bottom-style: solid; }
 .chute-call:hover span { translate: -50% -1px; }
 .chute-call:focus-visible { outline: 3px solid var(--pi); outline-offset: 4px; }
 

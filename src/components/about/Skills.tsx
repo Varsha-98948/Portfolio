@@ -103,6 +103,38 @@ export function Skills() {
     };
   }, [still]);
 
+  // The pile is for playing with. Left alone for a moment it sorts itself, so that it can be read.
+  useEffect(() => {
+    if (state !== "live") return;
+    const el = stage.current!;
+    let timer = 0;
+    const stay = () => {
+      window.clearTimeout(timer);
+      seen.disconnect();
+    };
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (!entry.isIntersecting) return;
+        timer = window.setTimeout(() => {
+          stay();
+          toybox.current?.setTidy(true);
+          setTidy(true);
+        }, 3400);
+      },
+      { threshold: 0.45 }
+    );
+    seen.observe(el);
+    const room = el.parentElement!;
+    room.addEventListener("pointerdown", stay);
+    room.addEventListener("keydown", stay);
+    return () => {
+      stay();
+      room.removeEventListener("pointerdown", stay);
+      room.removeEventListener("keydown", stay);
+    };
+  }, [state]);
+
   useLayoutEffect(() => toybox.current?.setDark(theme === "dark"), [theme]);
   useEffect(() => toybox.current?.choose(skill ?? ""), [skill]);
 
@@ -192,7 +224,7 @@ export function Skills() {
               </span>
             </Link>
           ) : (
-            <p aria-hidden="true">{wanted ? "" : "Pick a project and it gets built here"}</p>
+            <p aria-hidden="true">{wanted ? "" : "It gets built here"}</p>
           )}
         </div>
       </div>
@@ -229,6 +261,7 @@ export function Skills() {
 
       <div className="skills-rail">
         <div className="skills-picks" role="group" aria-label="Build a project">
+          <p>Build one of my projects</p>
           {SELECTED_PROJECTS.map((p) => (
             <button
               key={p.slug}

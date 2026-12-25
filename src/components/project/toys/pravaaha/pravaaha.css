@@ -6,6 +6,8 @@
 .town-map button:focus-visible { outline: 3px solid var(--pi); outline-offset: -2px; box-shadow: 0 0 0 3px #fffaf0; }
 [data-theme="dark"] .town-map button:focus-visible { outline-color: #ffd894; box-shadow: none; }
 .town-map .town-van { width: 48px; height: 48px; border-radius: 12px; }
+/* A van is small, so a press near it counts too. */
+.town-map .town-van::after { content: ""; position: absolute; inset: -9px; border-radius: 18px; }
 
 /* The plan, on a sheet of paper beside the town. */
 .town-paper {

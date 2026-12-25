@@ -3,8 +3,18 @@
 .sockets canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sockets-screen, .sockets-plug { position: absolute; padding: 0; background: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
 .sockets-screen { left: var(--sx); top: var(--sy); width: var(--sw); height: var(--sh); color: #fff3ea; border-radius: 6px; }
-.sockets-screen span { position: absolute; left: 6%; right: 6%; top: 8%; height: 34%; display: flex; align-items: center; font-family: var(--display); font-size: max(17px, calc(var(--sw) * 0.055)); line-height: 1.1; text-align: left; }
+.sockets-screen span { position: absolute; left: 7%; right: 34%; top: 8%; height: 32%; display: flex; align-items: center; font-family: var(--display); font-size: max(19px, calc(var(--sw) * 0.068)); line-height: 1.05; text-align: left; }
+/* How quick the menu is: one bar at first, five at the end. */
+.sockets-speed { position: absolute; right: 7%; top: 11%; height: 25%; width: 22%; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: 7%; }
+.sockets-speed b { height: 28%; border-radius: 3px; background: rgba(255, 240, 230, 0.2); transition: background-color 200ms; }
+.sockets-speed b:nth-child(2) { height: 46%; }
+.sockets-speed b:nth-child(3) { height: 64%; }
+.sockets-speed b:nth-child(4) { height: 82%; }
+.sockets-speed b:nth-child(5) { height: 100%; }
+.sockets-speed b[data-on] { background: #ff6a55; }
+.sockets-speed:has(b:nth-child(4)[data-on]) b[data-on] { background: #ffc266; }
+.sockets-speed:has(b:last-child[data-on]) b[data-on] { background: #8fd98a; }
 .sockets-plug { border-radius: 14px; }
 .sockets-screen:focus-visible, .sockets-plug:focus-visible { outline: 3px solid var(--pi); outline-offset: 1px; }
 .sockets-tag { position: absolute; top: var(--row-b); translate: -50% -50%; font-family: var(--display); font-size: clamp(15px, calc(var(--face) * 0.34), 27px); line-height: 1; white-space: nowrap; color: #ffe3c8; text-shadow: 0 1px 2px rgba(30, 4, 4, 0.9); pointer-events: none; }
-.sockets-tag.is-spare { top: var(--row-a); left: var(--spare); }
+.sockets-tag.is-spare { top: var(--row-a); }
