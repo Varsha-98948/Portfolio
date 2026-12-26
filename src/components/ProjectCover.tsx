@@ -17,6 +17,8 @@ export const projectVars = (project: Project) =>
     "--pf": project.colors.field,
     "--pi": project.colors.ink,
     "--pa": project.colors.accent,
+    "--day": project.colors.wall[0],
+    "--dusk": project.colors.wall[1],
   }) as CSSProperties;
 
 /**

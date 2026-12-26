@@ -13,7 +13,7 @@
   height: var(--header);
   transition: height var(--mid) var(--ease);
 }
-.site-header.is-shrunk { background: var(--bg); color: var(--ink); box-shadow: 0 1.5px 0 var(--line); }
+.site-header.is-shrunk { background: var(--header-wall, var(--bg)); color: var(--ink); box-shadow: 0 1.5px 0 var(--line); }
 .is-shrunk .header-row { height: 62px; }
 .site-header.is-menu { color: var(--deep-ink); background: transparent; box-shadow: none; }
 .site-header.is-menu .icon-btn, .site-header.is-menu .squash-track { border-color: var(--deep-line); }

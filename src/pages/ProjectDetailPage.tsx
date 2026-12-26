@@ -17,15 +17,10 @@ import { useTitle } from "../hooks/useTitle";
 import { inSentence } from "../lib/text";
 import { NotFoundPage } from "./NotFoundPage";
 
-/** The project's paint, as it looks in the room. With the lights off a pale wall is dark and its lettering glows. */
+/** The project's paint, as it looks in the room. With the lights off a pale wall is deep and its lettering glows. */
 function wallPaint({ colors: { field, ink, accent, night } }: Project, dark: boolean) {
-  const n = parseInt(field.slice(1), 16);
-  const rgb = [n >> 16, (n >> 8) & 255, n & 255];
-  const light = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
-  if (!dark || light < 128) return { field, ink, accent };
-  // Little light, but more colour, or it would turn to mud.
-  const deep = rgb.map((c, i) => Math.round(Math.max(0, light + (c - light) * 2) * 0.24 + [6, 3, 4][i]));
-  return { field: night ?? `rgb(${deep})`, ink: `color-mix(in oklab, ${field} 72%, #fff8ec)`, accent: `color-mix(in oklab, ${accent} 52%, ${field})` };
+  if (!dark || !night) return { field, ink, accent };
+  return { field: night, ink: `color-mix(in oklab, ${field} 72%, #fff8ec)`, accent: `color-mix(in oklab, ${accent} 30%, ${field})` };
 }
 
 export function ProjectDetailPage() {
@@ -46,12 +41,14 @@ function CaseStudy({ project }: { project: Project }) {
     style.setProperty("--header-ink", paint.ink);
     style.setProperty("--header-bg", paint.field);
     style.setProperty("--header-mark", paint.accent);
+    style.setProperty("--header-wall", project.colors.wall[theme === "dark" ? 1 : 0]);
     return () => {
       // The next project may have put its own colours there already.
       if (style.getPropertyValue("--header-bg") !== paint.field) return;
       style.removeProperty("--header-ink");
       style.removeProperty("--header-bg");
       style.removeProperty("--header-mark");
+      style.removeProperty("--header-wall");
     };
   }, [project, theme]);
 
