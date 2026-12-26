@@ -1,0 +1,36 @@
+/* wall.ts lays out the box: its foot (--bx, --by) and its width (--bw). */
+.days { padding-inline: var(--edge); user-select: none; -webkit-user-select: none; }
+.days-wall { position: absolute; inset: 0; touch-action: pan-y; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.days-wall canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.days-tile { position: absolute; z-index: 2; left: 0; top: 0; width: var(--tile); height: var(--tile); border-radius: 8px; pointer-events: none; }
+.days-tile:focus-visible { outline: 3px solid #fff6dc; outline-offset: 0; }
+/* A plank for the box to stand on. */
+.days::before {
+  content: ""; position: absolute; left: calc(var(--bx) - var(--bw) * 0.56); top: calc(var(--by) - 16px); width: calc(var(--bw) * 1.12); height: 34px; border-radius: 3px;
+  background: linear-gradient(rgba(255, 236, 206, 0.5), rgba(255, 236, 206, 0.12) 17px, rgba(40, 12, 8, 0.34) 18px, rgba(40, 12, 8, 0.14) 23px, rgba(40, 12, 8, 0.42)), url("/assets/images/web/profile/desk.webp") 0 0 / 700px, #9a6236;
+  background-blend-mode: normal, soft-light, normal; box-shadow: 0 18px 24px -6px rgba(2, 10, 6, 0.8);
+}
+[data-theme="dark"] .days::before { background-color: #5d3524; }
+.days-label { position: absolute; z-index: 2; left: calc(var(--bx) - var(--bw) * 0.33); top: calc(var(--by) - var(--bw) * 0.247); width: calc(var(--bw) * 0.66); height: calc(var(--bw) * 0.176); display: grid; align-content: center; justify-items: center; color: #1d3322; text-align: center; pointer-events: none; }
+.days-label b { font-family: var(--display); font-weight: 400; font-size: calc(var(--bw) * 0.092); line-height: 0.95; }
+.days-label span { white-space: nowrap; font-size: max(11px, calc(var(--bw) * 0.045)); font-weight: 600; line-height: 1.1; }
+
+/* What the squares are, written beside the last week. */
+.days-names { position: absolute; left: calc(var(--ex) + 9px); top: var(--ey); margin: 0; padding: 0; list-style: none; pointer-events: none; font-size: 0.86rem; font-weight: 560; line-height: 1; white-space: nowrap; }
+.days-names li { display: flex; align-items: center; height: var(--tile); opacity: 0.78; }
+.days-names li:last-child { opacity: 1; font-weight: 700; }
+.days-run { position: absolute; z-index: 3; pointer-events: none; padding: 7px 18px 5px; border-radius: 6px; white-space: nowrap; font-family: var(--display); font-size: 1.5rem; line-height: 1.1; color: #2b1c05; background: linear-gradient(172deg, #fffdf3, #dcebc8); box-shadow: inset 0 0 0 1.5px rgba(110, 66, 8, 0.45), inset 0 2px 1px rgba(255, 255, 255, 0.7), 0 10px 16px -4px rgba(2, 10, 6, 0.75); translate: -50% -100%; animation: days-run 2.6s both; text-align: center; }
+/* In the top row it hangs below the square, so it never covers what stands above the wall. */
+.days-run.is-under { translate: -50% calc(var(--tile) + 4px); }
+.days-run span { display: block; font: 600 0.9rem/1.2 var(--body); }
+.days-run.is-gold { background: linear-gradient(172deg, #fff3c4, #f0c661 42%, #cf9434); }
+@keyframes days-run { 0%, 12% { opacity: 0; transform: translateY(18px) scale(0.8); } 20% { opacity: 1; transform: translateY(-5px) scale(1.04); } 26%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .days-run { animation-duration: 6s; } @keyframes days-run { 0%, 96% { opacity: 1; } 100% { opacity: 0; } } }
+.days-again { position: absolute; z-index: 3; left: var(--bx); top: 12px; translate: -50% 0; }
+@media (max-width: 699px) {
+  /* Here the week ends at the edge, so only today is named, on its own square. */
+  .days-names { z-index: 2; left: calc(var(--ex) - var(--tile)); width: var(--tile); font-size: 0.72rem; }
+  .days-names li { justify-content: center; }
+  .days-names li:not(:last-child) { visibility: hidden; }
+  .days-names li:last-child { color: #12240f; }
+  .days-run { font-size: 1.2rem; padding: 6px 13px 4px; } .days-again { top: calc(var(--tile) * 3); } }

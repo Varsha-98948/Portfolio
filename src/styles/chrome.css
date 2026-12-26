@@ -34,12 +34,16 @@
   line-height: 1;
   white-space: nowrap;
 }
-.brand svg { transition: transform 600ms var(--ease); transform-origin: 50% 70%; }
+.site-header:not(.is-shrunk):not(.is-menu) { --mark: var(--header-mark); }
+.site-header.is-menu { --mark: var(--deep-hot); }
+.brand svg { flex: none; transition: transform 600ms var(--ease); transform-origin: 50% 70%; }
 .brand:hover svg { transform: rotate(-16deg) translateY(-2px); }
 .header-nav { display: flex; gap: 30px; }
 .header-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 620; }
 .header-tools { display: flex; align-items: center; gap: 12px; }
 .header-tools .icon-btn { border-color: transparent; }
+.header-saved { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 6px; font-weight: 640; }
+.header-saved svg { fill: currentColor; }
 .menu-btn { display: none; }
 
 .menu-sheet {
@@ -60,14 +64,27 @@
   transition: color var(--fast), padding-left var(--mid) var(--ease);
 }
 .menu-sheet nav > a.active { color: var(--deep-hot); padding-left: 14px; }
-.menu-sheet p { margin-top: 32px; color: var(--deep-ink-2); }
+.menu-sheet nav > a.menu-saved { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 22px; font-family: var(--body); font-weight: 640; font-size: 1.2rem; color: var(--deep-hot); }
+.menu-saved svg { fill: currentColor; }
+.menu-sheet p { margin-top: 22px; color: var(--deep-ink-2); }
 .menu-sheet p a { display: inline-flex; min-height: 44px; align-items: center; }
 
 @media (max-width: 860px) {
   :root { --header: 66px; }
-  .header-nav { display: none; }
+  .header-nav, .header-saved { display: none; }
   .menu-btn { display: inline-grid; }
   .header-tools { gap: 6px; }
+  .brand { font-size: min(1.32rem, 5.6vw); }
+}
+@media (max-width: 380px) {
+  .header-row { gap: 10px; }
+  .brand { gap: 8px; }
+  .header-tools { gap: 2px; }
+}
+@media (max-height: 500px) {
+  .menu-sheet nav { padding-block: 64px 14px; }
+  .menu-sheet nav > a { font-size: clamp(1.8rem, 11.5svh, 3rem); }
+  .menu-sheet nav > a.menu-saved, .menu-sheet p { margin-top: 6px; }
 }
 
 /* ---------- search ---------- */
@@ -107,15 +124,34 @@
 .search-hits em { font-style: normal; font-size: 0.88rem; color: var(--ink-3); }
 .search-none { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; }
 
-/* ---------- footer ---------- */
-.site-footer { background: var(--sink); padding: clamp(48px, 6vw, 88px) 0 110px; overflow: hidden; }
-.footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; }
-.footer-aion { display: flex; align-items: center; gap: 18px; text-align: left; }
-.footer-aion .aion-face { transition: transform 700ms var(--ease); }
-.footer-aion:hover .aion-face { transform: translateY(-6px) rotate(8deg); }
-.footer-aion strong { display: block; font-family: var(--display); font-weight: 750; font-size: 1.7rem; line-height: 1.1; }
-.site-footer nav { display: flex; gap: clamp(36px, 6vw, 96px); }
-.footer-work { display: flex; flex-wrap: wrap; gap: 0 0.42em; margin: clamp(40px, 5vw, 76px) 0 clamp(26px, 3vw, 44px); font-family: var(--display); font-weight: 780; font-size: clamp(2.1rem, 5.6vw, 5.1rem); line-height: 1.04; }
-.footer-work a { display: inline-block; padding: 0.02em 0.1em 0.08em; margin-inline: -0.1em; transition: background-color var(--fast), color var(--fast); }
-.footer-work a:hover, .footer-work a:focus-visible { background: var(--pf); color: var(--pi); }
-.footer-fine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; color: var(--ink-3); font-size: 0.97rem; }
+/* ---------- footer: the wall by the door, a skirting board and a strip of floor ---------- */
+:root { --foot: 104px; }
+.site-footer { overflow: clip; color: var(--ink); }
+.footer-wall { box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; height: var(--foot); background-position: 0 0; box-shadow: inset 0 14px 16px -12px rgba(42, 15, 26, 0.4); }
+/* The skirting board. */
+.footer-wall::after { content: ""; flex: none; height: 38px; background: linear-gradient(#d3c3a9, #fffaf0 5% 20%, #cdbda3 27%, #fbf3e4 36%, #ddceb5 96%, #a08c74); box-shadow: 0 -3px 5px rgba(42, 15, 26, 0.2); }
+.footer-floor { display: block; position: relative; left: 50%; width: 2400px; max-width: none; height: 60px; translate: -50% 0; background: linear-gradient(rgba(30, 8, 12, 0.42), transparent 26%), linear-gradient(#b97f3f, #d9a45c); }
+.footer-floor path { fill: none; stroke: rgba(84, 40, 20, 0.42); stroke-width: 1.4; }
+/* The edge of the step holds what is left to say. */
+.footer-step { --focus: #f6c777; background: linear-gradient(#7d1b35, #5f1127); box-shadow: inset 0 3px 0 rgba(255, 220, 190, 0.22); color: #ffeadb; }
+/* Aion sits at the right end. */
+.footer-step .wrap { padding-right: calc(var(--edge, var(--gutter)) + 84px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 40px; padding-block: 16px; }
+.footer-step li a { min-width: 44px; }
+.footer-step ul { display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 2.400vw, 36px); }
+.footer-fine { font-size: 0.95rem; color: #f0cfc4; }
+[data-theme="dark"] .footer-wall::after { background: linear-gradient(var(--sink), var(--trim-hi) 5% 20%, var(--trim-lo) 27%, var(--trim) 36%, var(--trim-lo) 96%, var(--sink)); box-shadow: 0 -3px 6px rgba(6, 0, 4, 0.5); }
+[data-theme="dark"] .footer-floor { background: linear-gradient(rgba(14, 3, 10, 0.6), transparent 26%), linear-gradient(#3f2415, #6b4227); }
+[data-theme="dark"] .footer-floor path { stroke: rgba(12, 2, 8, 0.6); }
+[data-theme="dark"] .footer-step { background: linear-gradient(#4a2a19, #2c180f); }
+/* With the front door on it the wall runs on from above. */
+:root { --door: clamp(460px, min(76svh, 60vw), 720px); --beside: calc(var(--door) * 0.516 + clamp(36px, 6.500vw, 110px)); }
+main:has(.band) + .site-footer .footer-wall { box-shadow: none; }
+@media (max-width: 1000px) {
+}
+@media (max-width: 700px) {
+  :root { --foot: 96px; --door: clamp(272px, 90vw, 600px); --beside: calc(var(--door) * 0.516 + 18px); }
+  .footer-step ul { justify-content: space-between; width: 100%; gap: 0 8px; }
+  .footer-step nav { width: 100%; }
+  .footer-step .link { gap: 3px; font-size: min(0.98rem, 4.300vw); }
+  .footer-fine { font-size: 0.88rem; line-height: 1.5; }
+}

@@ -3,7 +3,7 @@
 export * from "./projects";
 export * from "./certificates";
 
-export interface EducationItem {
+interface EducationItem {
   period: string;
   degree: string;
   institution: string;
@@ -20,11 +20,15 @@ export interface ExperienceItem {
 
 export const SITE = {
   name: "Varsha Jairam",
-  roles: ["Computer engineering student", "Software developer", "Product and UI/UX enthusiast"],
   location: "Pune, Maharashtra, India",
+  timeZone: "IST, UTC+5:30",
+  working: "Remote or hybrid",
+  replies: "Within a day",
   email: "Varsha.98948@gmail.com",
   github: "https://github.com/Varsha-98948",
   linkedin: "https://www.linkedin.com/in/varsha-jairam-6b0738358",
+  /** Paste the profile address here and the link appears in the footer, on the contact page and in Aion's answers. */
+  leetcode: "https://leetcode.com/u/Varsha98948/",
   resumePdf: "/assets/pdf/Varsha-Jairam-Resume.pdf",
 };
 
@@ -72,15 +76,14 @@ export const EXPERIENCE: ExperienceItem[] = [
   },
 ];
 
-export const LEADERSHIP: ExperienceItem[] = [
+/** Only the ones with a known date carry one. */
+export const LEADERSHIP: (Omit<ExperienceItem, "period"> & { period?: string })[] = [
   {
-    period: "Leadership",
     role: "Secretary",
     organization: "Computer Club",
     detail: "Organised technical events and student initiatives.",
   },
   {
-    period: "Team",
     role: "Problem Statement Team Member",
     organization: "RoboHawk",
   },
@@ -107,15 +110,15 @@ export const SKILL_GROUPS = [
     items: ["Java", "JavaScript", "TypeScript", "Python", "SQL", "C", "C++", "PHP"],
   },
   {
-    title: "Interface",
+    title: "Frontend",
     items: ["React", "Next.js", "HTML", "CSS", "Bootstrap", "Tailwind CSS", "Three.js", "Android (Java and XML)"],
   },
   {
-    title: "Behind it",
+    title: "Backend and data",
     items: ["Spring Boot", "REST APIs", "PostgreSQL", "MySQL", "Firebase", "Supabase", "SQLite", "OSMDroid"],
   },
   {
-    title: "Shipping",
+    title: "Tools",
     items: ["Git", "GitHub", "Docker", "Flyway", "Vercel", "Render", "GitHub Pages", "Android Studio", "VS Code"],
   },
   {
@@ -154,60 +157,15 @@ export const SKILL_NOTES: Record<string, string> = {
   Claude: "AI-assisted development",
   Gemini: "AI-assisted development",
   Cursor: "An editor with AI built in",
+  TypeScript: "JavaScript that catches mistakes early",
+  C: "Where it started, in my diploma",
+  PostgreSQL: "The database behind my backends",
+  "Three.js": "3D in the browser",
+  OSMDroid: "Maps inside Android apps",
+  Docker: "Running a backend the same way everywhere",
+  Flyway: "Keeping database changes in order",
+  "Android Studio": "Where the Android apps get built",
+  "VS Code": "My everyday editor",
   AWS: "On my list to learn properly",
   Kubernetes: "On my list to learn properly",
 };
-
-/**
- * One GreenGrid feature, taken apart for the exploded view on the homepage.
- * Routes and tables are the real ones from the GreenGrid repository.
- */
-export const EXPLODED = {
-  project: "greengrid",
-  layers: [
-    {
-      id: "interface",
-      title: "What you touch",
-      body: "A form that takes a solution, its notes and its complexity. This is the only layer most people ever see, so it gets the most redesigns.",
-      tools: "HTML, CSS, Bootstrap, JavaScript",
-    },
-    {
-      id: "api",
-      title: "What it asks for",
-      body: "A Spring Boot API checks who you are, refuses duplicates and decides what should happen next.",
-      tools: "Java, Spring Boot, JWT",
-      lines: [
-        ["POST", "/api/auth/login"],
-        ["GET", "/api/problems/search"],
-        ["GET", "/api/dashboard"],
-        ["POST", "/api/problems/{id}/revisions"],
-        ["POST", "/api/problems/{id}/retry-commit"],
-      ],
-    },
-    {
-      id: "data",
-      title: "What it remembers",
-      body: "Postgres tables with constraints that hold even when two saves arrive together.",
-      tools: "PostgreSQL, Flyway, Supabase",
-      lines: [
-        ["table", "users"],
-        ["table", "problems"],
-        ["table", "problem_revisions"],
-        ["table", "tags"],
-        ["table", "friendships"],
-      ],
-    },
-    {
-      id: "commit",
-      title: "What you keep",
-      body: "One commit in a repository you own, with the code, a README and the metadata inside.",
-      tools: "GitHub OAuth, GitHub Git Data API",
-      lines: [
-        ["blob", "solution"],
-        ["blob", "README.md"],
-        ["blob", "metadata.json"],
-        ["ref", "one commit"],
-      ],
-    },
-  ],
-} as const;

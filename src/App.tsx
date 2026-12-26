@@ -1,9 +1,12 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AionLite } from "./components/aion/AionLite";
+import { Asleep } from "./components/Asleep";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { ScrollReset } from "./components/ScrollReset";
+import { SongGate } from "./components/song/SongGate";
 import { FavoritesProvider } from "./context/FavoritesContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { HomePage } from "./pages/HomePage";
@@ -28,6 +31,18 @@ const ContactPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage }))
 );
+
+function PageFailed() {
+  return (
+    <section className="wrap page-failed">
+      <h1 className="h-lg">This page didn't arrive</h1>
+      <p className="lead">The connection may have dropped, or the site was just updated.</p>
+      <button type="button" className="btn btn-solid" onClick={() => window.location.reload()}>
+        Load it again
+      </button>
+    </section>
+  );
+}
 
 function LegacyProjectRoute() {
   const { slug = "" } = useParams();
@@ -54,6 +69,7 @@ export default function App() {
         <ScrollReset />
         <Navbar />
         <main id="main" ref={main} tabIndex={-1}>
+          <ErrorBoundary again={location.pathname} fallback={<PageFailed />}>
           <Suspense fallback={<div className="page-wait" aria-busy="true" />}>
             <div key={location.pathname} className="page-in">
               <Routes location={location}>
@@ -78,9 +94,12 @@ export default function App() {
               </Routes>
             </div>
           </Suspense>
+          </ErrorBoundary>
         </main>
         <Footer />
         <AionLite />
+        <Asleep />
+        <SongGate />
       </FavoritesProvider>
     </ThemeProvider>
   );

@@ -1,23 +1,22 @@
 import { useTitle } from "../hooks/useTitle";
 import { ContactBand } from "../components/ContactBand";
-import { Bench } from "../components/home/Bench";
-import { Exploded } from "../components/home/Exploded";
 import { Hero } from "../components/home/Hero";
-import { Intro } from "../components/home/Intro";
-import { SelectedWork } from "../components/home/SelectedWork";
-import { Timeline } from "../components/home/Timeline";
+import { InMyWords } from "../components/home/InMyWords";
+import { WorkIndex } from "../components/home/WorkIndex";
+import { WallLight } from "../components/WallLight";
 
 export function HomePage() {
   useTitle();
   return (
     <>
       <Hero />
-      <Intro />
-      <SelectedWork />
-      <Exploded />
-      <Bench />
-      <Timeline />
-      <ContactBand />
+      <InMyWords />
+      {/* One wall, from the picture rail to the front door. */}
+      <div className="home-wall">
+        <WallLight />
+        <WorkIndex />
+        <ContactBand lit />
+      </div>
     </>
   );
 }

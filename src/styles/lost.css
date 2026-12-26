@@ -1,0 +1,71 @@
+/* ---------- not found: an old television on the desk ----------
+   --u is one unit of the pictures of the set, about 95 pixels on a laptop. Everything in .telly is placed from
+   the middle of the set and from the line where the desk meets the wall. */
+.lost {
+  --wall: #bdb1a3;
+  --u: min(100vw / 15, (100svh - var(--header)) / 8, 112px);
+  --x: calc(100% - max(var(--gutter), (100% - var(--wrap)) / 2) - var(--u) * 3.35);
+  position: relative; isolation: isolate; overflow: clip; min-height: 100svh; display: grid; align-items: center; padding: calc(var(--header) + 10px) 0 calc(var(--u) * 1.4);
+  background: var(--wall);
+  --wood: url("/assets/images/web/printer/desk-light-1x.webp"); --set: url("/assets/images/web/tv/light-1x.webp"); --knobs: url("/assets/images/web/tv/light-knobs-1x.webp"); --ears: url("/assets/images/web/tv/light-ears-1x.webp");
+}
+[data-theme="dark"] .lost { --wall: var(--night); --wood: url("/assets/images/web/printer/desk-dark-1x.webp"); --set: url("/assets/images/web/tv/dark-1x.webp"); --knobs: url("/assets/images/web/tv/dark-knobs-1x.webp"); --ears: url("/assets/images/web/tv/dark-ears-1x.webp"); }
+.lost::before {
+  content: ""; position: absolute; z-index: -1; left: calc(var(--x) - 950px); bottom: calc(var(--u) * 4 - 950px); width: 1700px; height: 1700px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 249, 236, 0.86), rgba(255, 246, 228, 0.5) 34%, rgba(255, 244, 224, 0.14) 70%, transparent);
+}
+[data-theme="dark"] .lost::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.55), rgb(var(--glow) / 0.28) 40%, transparent 80%); }
+.lost::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(var(--u) * 1.04); background: var(--wood) 50% 0 / max(100%, var(--u) * 28) 100%; }
+.lost-say { position: relative; z-index: 1; pointer-events: none; }
+.lost-say a { pointer-events: auto; }
+.lost h1 { width: fit-content; font-size: clamp(3.6rem, 9.4vw, 8.6rem); font-weight: 800; line-height: 0.92; margin-left: -0.03em; }
+.lost .lead { margin: 26px 0 30px; max-width: 25em; color: var(--ink); text-wrap: balance; }
+.lost-go { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* The box is the case, because that is what Aion bounces off. */
+.telly { position: absolute; left: calc(var(--x) - var(--u) * 2.95); bottom: var(--u); width: calc(var(--u) * 5.9); height: calc(var(--u) * 4.13); transform-origin: 50% 100%; }
+.telly > * { position: absolute; }
+.telly-body { left: calc(50% - var(--u) * 3.6); bottom: calc(var(--u) * -0.64); width: calc(var(--u) * 7.9); height: calc(var(--u) * 5.16); background: var(--set) 0 0 / 100% 100%; pointer-events: none; -webkit-mask: var(--fade); -webkit-mask-composite: source-in; mask: var(--fade); mask-composite: intersect; --fade: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 8%); }
+.telly-tube { left: calc(50% - var(--u) * 2.44); bottom: calc(var(--u) * 0.58); width: calc(var(--u) * 3.66); height: calc(var(--u) * 2.98); overflow: hidden; border-radius: 22%; background: #140a0e; }
+.telly-tube canvas { display: block; width: 100%; height: 100%; opacity: 0; }
+.telly-tube canvas[data-on] { opacity: 1; }
+.telly-case { inset: 0; border-radius: calc(var(--u) * 0.7); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* A link to a page, over the picture that is on. */
+.telly-link { left: calc(50% - var(--u) * 2.39); bottom: calc(var(--u) * 0.63); width: calc(var(--u) * 3.56); height: calc(var(--u) * 2.88); display: grid; align-items: end; border-radius: 22%; color: #fffaf0; --focus: #f6c777; }
+.telly-link:focus-visible { outline-offset: -8px; border-radius: 22%; }
+.telly-link span { display: flex; align-items: center; gap: 0.2em; padding: 0 0 calc(var(--u) * 0.24) calc(var(--u) * 0.36); font-family: var(--display); font-size: calc(var(--u) * 0.62); line-height: 1; text-shadow: 0.02em 0 0 rgba(255, 90, 90, 0.75), -0.02em 0 0 rgba(90, 210, 255, 0.75), 0 0.03em 0.05em #14060c, 0 0 0.4em rgba(20, 6, 12, 0.9), 0 0 0.9em rgba(20, 6, 12, 0.7); }
+.telly-link svg { width: 0.62em; height: 0.62em; stroke-width: 3; filter: drop-shadow(0 0 0.1em #14060c); transition: transform var(--mid) var(--ease); }
+.telly-link:hover svg { transform: translateX(0.14em); }
+
+.telly-ear { left: calc(50% + var(--u) * -1.737); bottom: calc(var(--u) * 3.983); width: calc(var(--u) * 1.9); height: calc(var(--u) * 2.6); background: var(--ears) 0 0 / 200% 100%; transform-origin: 84.2% 88.46%; -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent); pointer-events: none; will-change: rotate; }
+.telly-ear.is-right { left: calc(50% + var(--u) * -0.163); background-position: 100% 0; transform-origin: 15.8% 88.46%; }
+.telly-aerial { left: calc(50% - var(--u) * 1.35); bottom: 101%; width: calc(var(--u) * 2.7); height: calc(var(--u) * 2.35); cursor: grab; touch-action: pan-y; clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); -webkit-tap-highlight-color: transparent; }
+.telly-aerial:active { cursor: grabbing; }
+.telly-aerial:focus-visible { clip-path: none; }
+.telly-knob { width: max(44px, var(--u) * 0.84); height: max(44px, var(--u) * 0.84); padding: 0; border-radius: 50%; translate: -50% 50%; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.telly-knob i { position: absolute; left: calc(50% - var(--u) * 0.56); top: calc(50% - var(--u) * 0.56); width: calc(var(--u) * 1.12); height: calc(var(--u) * 1.12); background: var(--knobs) 0 0 / 200% 100%; transition: rotate 240ms cubic-bezier(0.3, 1.5, 0.5, 1); pointer-events: none; }
+.telly-knob.is-channel { left: calc(50% + var(--u) * 2.006); bottom: calc(var(--u) * 2.831); cursor: grab; }
+.telly-knob.is-channel:active { cursor: grabbing; }
+.telly-knob.is-colour { left: calc(50% + var(--u) * 2.006); bottom: calc(var(--u) * 1.75); width: max(44px, var(--u) * 0.62); height: max(44px, var(--u) * 0.62); }
+.telly-knob.is-colour i { background-position: 100% 0; }
+
+/* What the tube throws into the room when the lights are off. */
+.telly-glow { display: none; left: calc(50% - var(--u) * 6.4); bottom: calc(var(--u) * -3.6); width: calc(var(--u) * 11.6); height: calc(var(--u) * 11.6); pointer-events: none; opacity: 0; --lit: 190, 200, 225; background: radial-gradient(closest-side, rgba(var(--lit), 0.4), rgba(var(--lit), 0.16) 45%, transparent); }
+[data-theme="dark"] .telly-glow { display: block; }
+.telly[data-channel="2"] .telly-glow { --lit: 226, 170, 130; }
+.telly[data-channel="3"] .telly-glow, .telly[data-channel="5"] .telly-glow { --lit: 240, 214, 178; }
+.telly[data-channel="4"] .telly-glow { --lit: 150, 200, 170; }
+.telly[data-channel="6"] .telly-glow { --lit: 245, 190, 120; }
+
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+  .lost { --u: min(100vw / 6.4, 7.6svh, 112px); --x: calc(50% - var(--u) * 0.1); display: block; padding: calc(var(--header) + 10px) 0 calc(var(--u) * 8.1); min-height: 0; }
+  .lost h1 { font-size: min(17.4vw, 8rem); }
+  .lost .lead { margin: 14px 0 18px; }
+}
+@media (max-width: 400px) { .lost-go .btn { padding-inline: 20px; } }
+@media (max-width: 340px) { .lost-go { gap: 8px; } .lost-go .btn { padding-inline: 14px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) { .lost { --u: min(100vw / 15, 58px); min-height: calc(var(--header) + var(--u) * 7.7); } .lost .lead { margin: 12px 0 16px; } }
+@media (-webkit-min-device-pixel-ratio: 1.3), (min-resolution: 1.3dppx) {
+  .lost { --wood: url("/assets/images/web/printer/desk-light.webp"); --set: url("/assets/images/web/tv/light.webp"); --knobs: url("/assets/images/web/tv/light-knobs.webp"); --ears: url("/assets/images/web/tv/light-ears.webp"); }
+  [data-theme="dark"] .lost { --wood: url("/assets/images/web/printer/desk-dark.webp"); --set: url("/assets/images/web/tv/dark.webp"); --knobs: url("/assets/images/web/tv/dark-knobs.webp"); --ears: url("/assets/images/web/tv/dark-ears.webp"); }
+}

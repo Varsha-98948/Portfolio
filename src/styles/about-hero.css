@@ -1,0 +1,73 @@
+/* ---------- about: the wall from the home page with one long shelf on it ----------
+   --u is one unit of the 3D scene. AboutHero.tsx and shelf/scene.ts read the size of .me-stage, so the
+   still picture and the live scene always lie exactly on top of each other. --x --y is the light.   */
+.me {
+  --wall: #bdb1a3;
+  --edge: max(var(--gutter), (100% - var(--wrap)) / 2);
+  --u: min(100vw / 14.4, max(100svh / 9, 56px), 108px);
+  --floor: calc(var(--u) * 2.12);
+  position: relative; isolation: isolate; overflow: clip; touch-action: pan-y;
+  height: max(min(100svh, 66vw, var(--u) * 10.6), var(--u) * 8.9);
+  padding: calc(var(--header) + var(--u) * 0.1) var(--edge) 0;
+  background: var(--wall);
+}
+[data-theme="dark"] .me { --wall: var(--night); }
+.me-pool {
+  --half: 900px;
+  position: absolute; z-index: 0; width: calc(var(--half) * 2); height: calc(var(--half) * 2); pointer-events: none;
+  /* Where the light rests, the same place as in spots.ts. */
+  left: calc(50% + var(--u) * 1.5 - var(--half)); top: calc(100% - var(--floor) - var(--u) * 4.3 - var(--half));
+  background: radial-gradient(closest-side, rgba(255, 249, 236, 0.86), rgba(255, 246, 228, 0.5) 34%, rgba(255, 244, 224, 0.14) 70%, transparent);
+}
+[data-theme="dark"] .me-pool {
+  --half: 430px;
+  left: calc(50% - var(--u) * 4.3 - var(--half)); top: calc(100% - var(--floor) - var(--u) * 1.9 - var(--half));
+  background: radial-gradient(closest-side, rgb(var(--glow) / 0.6), rgb(var(--glow) / 0.34) 40%, rgb(var(--glow) / 0.1) 70%, transparent);
+}
+.me[style*="--x"] .me-pool { left: calc(var(--half) * -1); top: calc(var(--half) * -1); transform: translate(var(--x), var(--y)); }
+
+.me-say { position: relative; z-index: 1; }
+.me-say h1 { font-size: calc(var(--u) * 0.955); line-height: 0.95; text-wrap: nowrap; }
+.me-say h1 > * { display: block; width: fit-content; font-style: normal; }
+.me-say h1 em { color: var(--hot); }
+/* In the space that the second line leaves. */
+.me-say p { position: absolute; left: calc(var(--u) * 9.15); right: 0; top: calc(var(--u) * 1.22); max-width: 25em; font-size: clamp(0.96rem, var(--u) * 0.185, 1.6rem); line-height: 1.42; color: var(--ink); }
+
+/* The picture, and the buttons that lie over it. */
+.me-room { position: absolute; inset: 0; z-index: 3; overflow: clip; pointer-events: none; }
+.me-stage { position: absolute; left: calc(50% - var(--u) * 11); bottom: calc(var(--floor) - var(--u) * 2.1); width: calc(var(--u) * 22); height: calc(var(--u) * 5.7); }
+.me-stage img { display: block; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
+.me-stage button { position: absolute; pointer-events: auto; cursor: grab; border-radius: 10px; touch-action: pan-y; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+/* It drives in front of everything else. */
+.me-stage button[data-thing="rover"] { z-index: 1; }
+.me-stage button:active { cursor: grabbing; }
+.me-stage button[data-thing="lamp"] { cursor: pointer; }
+.me-stage button:focus-visible { outline-offset: 2px; }
+/* Where Aion sits, and the wood it lands on. */
+.me-stage > i { position: absolute; }
+.me-stage > [data-solid] { left: 0; right: 0; top: 68%; height: 6.4%; }
+.me-live { position: absolute; inset: 0; z-index: 2; pointer-events: none; visibility: hidden; }
+.me.is-live .me-live { visibility: visible; }
+.me-live canvas { position: absolute; inset: 0; max-width: none; }
+.me.is-live .me-stage img { opacity: 0; }
+
+/* What a thing has to say, on the wall under it. */
+.me-words { position: absolute; z-index: 4; left: 50%; top: calc(100% - var(--floor) + var(--u) * 0.98); width: max-content; max-width: min(17em, 100vw - var(--gutter) * 2); translate: -50%; text-align: center; font-family: var(--display); font-size: clamp(1.4rem, var(--u) * 0.31, 2.7rem); line-height: 1.02; color: var(--ink); }
+.me-words p { text-wrap: balance; }
+.me-words a { display: inline-block; white-space: nowrap; font: 640 clamp(1rem, var(--u) * 0.175, 1.4rem) / 1.3 var(--body); }
+@media (prefers-reduced-motion: no-preference) { .me-words p { animation: say 380ms var(--ease); } }
+
+@media (max-width: 860px) and (max-aspect-ratio: 1/1) {
+  .me { --u: min(19.2vw, 9.6svh, 128px); --floor: calc(var(--u) * 1.95); height: auto; min-height: 0; padding-top: calc(var(--header) + 4px); padding-inline: var(--gutter); padding-bottom: calc(var(--floor) + var(--u) * 3.1); }
+  .me-say h1 { font-size: min(12.4vw, 6.4svh, 92px); text-wrap: balance; }
+  .me-say h1 > * { display: inline; }
+  .me-say p { position: static; margin: 14px 0 0; font-size: clamp(1.02rem, 2.3vw, 1.3rem); }
+  .me-stage { left: 0; width: calc(var(--u) * 9); }
+  .me-pool { left: calc(var(--u) * 4.45 - var(--half)); top: calc(100% - var(--floor) - var(--u) * 4.2 - var(--half)); }
+  [data-theme="dark"] .me-pool { --half: 300px; left: calc(var(--u) * 2.25 - var(--half)); top: calc(100% - var(--floor) - var(--u) * 1.8 - var(--half)); }
+  .me-words { left: var(--gutter); right: var(--gutter); width: auto; max-width: 19em; translate: none; text-align: left; top: calc(100% - var(--floor) + var(--u) * 0.9); font-size: clamp(1.3rem, 3.6vw, 1.9rem); }
+  /* Without the scene the whole shelf is one picture that can be pushed along. */
+  .me.is-flat .me-stage { left: calc(var(--u) * -4.15); width: calc(var(--u) * 22); translate: var(--pan, 0); }
+}
+/* A phone on its side: the words need more room than the shelf does. */
+@media (max-height: 500px) and (min-aspect-ratio: 1/1) { .me { height: calc(var(--u) * 9.7); } }

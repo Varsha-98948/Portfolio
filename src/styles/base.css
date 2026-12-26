@@ -16,7 +16,7 @@ body {
 }
 ::selection {
   background: var(--lamp);
-  color: #16203d;
+  color: #2a0f1a;
 }
 h1, h2, h3, h4 {
   font-family: var(--display);
@@ -45,6 +45,7 @@ main:focus { outline: none; }
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+.keep { display: inline-block; }
 .sr-only {
   position: absolute;
   width: 1px;
@@ -68,7 +69,6 @@ main:focus { outline: none; }
 
 .h-xl { font-size: clamp(2.7rem, 7.4vw, 7rem); }
 .h-lg { font-size: clamp(2.3rem, 5vw, 4.6rem); }
-.h-md { font-size: clamp(1.7rem, 2.8vw, 2.6rem); }
 .lead { font-size: clamp(1.1rem, 1.35vw, 1.3rem); line-height: 1.55; color: var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -80,12 +80,18 @@ main:focus { outline: none; }
   }
 }
 
-/* Dark Mode Wipe: the new theme opens from the switch. */
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-old(root) { z-index: 1; }
-::view-transition-new(root) { z-index: 2; }
+/* Dark Mode Wipe: light, or the dark, spreads from the switch and the room comes back inside it. */
+.theme-pool { position: fixed; z-index: 400; border-radius: 50%; pointer-events: none; will-change: transform, opacity; background: radial-gradient(closest-side, #34080f 84%, transparent); }
+.theme-pool.is-light { background: radial-gradient(closest-side, #fff6e2 60%, #f6ecd9 84%, transparent); }
+
+/* Windows contrast themes drop backgrounds and shadows, so what is made of them needs an edge. */
+@media (forced-colors: active) {
+  html :is(.path-plate, .path-plate button span, .hero-switch button, .skills-rail button, .badge) { border: 1px solid ButtonText; }
+  html .path-side h4 { line-height: 1.3; }
+}
 
 .page-in { animation: page-in 420ms var(--ease); }
 @keyframes page-in { from { opacity: 0; } }
 .page-wait { min-height: 100vh; }
+
+.page-failed { display: grid; align-content: center; justify-items: start; gap: 24px; min-height: 80svh; padding-top: var(--header); }

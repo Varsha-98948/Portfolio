@@ -1,0 +1,180 @@
+/* ---------- path: a string of bulbs down the wall, one for every date ----------
+   Path.tsx hangs everything. A [data-hook] says where on the wall, and --cord how long.
+   Bulbs, badges and pools of light are moved from there with transforms.              */
+.path {
+  --wall: #bdb1a3;
+  --cord: 30;
+  --cable: #94203f;
+  --gap: clamp(190px, 21vw, 310px);
+  position: relative; overflow: clip;
+  padding-block: clamp(64px, 8vw, 124px) clamp(56px, 7vw, 100px);
+  background: var(--wall);
+}
+[data-theme="dark"] .path { --wall: var(--night); --cable: #8a5330; }
+#path-title { position: relative; z-index: 1; }
+.path-room { position: relative; margin-top: clamp(28px, 3.4vw, 52px); }
+.path-scene, .path-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.path-scene path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- the light ---------- */
+.path-pool { --wide: 720px; --high: 440px; position: absolute; left: 0; top: 0; }
+.path-pool::before {
+  content: ""; position: absolute; width: var(--wide); height: var(--high); left: calc(var(--wide) * -0.5 + var(--way) * var(--wide) * 0.2); top: calc(var(--high) * -0.52);
+  background: radial-gradient(closest-side, rgba(255, 249, 232, 0.88), rgba(255, 244, 220, 0.5) 40%, rgba(255, 242, 214, 0.14) 74%, transparent);
+  opacity: 0; transition: opacity 240ms;
+}
+[data-theme="dark"] .path-pool::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.62), rgb(var(--glow) / 0.34) 42%, rgb(var(--glow) / 0.12) 74%, transparent); }
+.path-pool.is-on::before { opacity: 0.86; }
+/* The one that is happening now is the brightest. */
+.path-pool:first-child { --wide: 940px; --high: 600px; }
+.path-pool.is-on:first-child::before { opacity: 1; }
+
+/* ---------- the cable ---------- */
+.path-scene .cable { stroke: var(--cable); stroke-width: 7; }
+.path-scene .cable-braid { stroke: #f2c98a; stroke-width: 5; stroke-dasharray: 1.5 6.5; stroke-linecap: butt; opacity: 0.75; }
+.path-scene .cable-shade, .path-scene .cord-shade { stroke: #2a0f1a; stroke-width: 8; opacity: 0.2; transform: translate(5px, 11px); }
+.path-scene .cord { stroke: #3b1222; stroke-width: 4; }
+.path-scene .cord-shade { stroke-width: 5; }
+[data-theme="dark"] .path-scene :is(.cable-shade, .cord-shade, .band-shade) { stroke: #0c0308; opacity: 0.5; }
+[data-theme="dark"] .path-scene .cord { stroke: #05030a; }
+/* A brass knob in the wall. */
+.path [data-hook] {
+  position: absolute; z-index: 1; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff2cc, #e8b758 34%, #a8742a 68%, #5f3a10); box-shadow: 2px 5px 6px rgba(42, 15, 26, 0.42);
+}
+
+/* ---------- socket and switch ---------- */
+.path-plate {
+  position: absolute; z-index: 2; left: 50%; top: 0; translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 9px; background: #f7f2ea;
+  box-shadow: inset 0 0 0 1px rgba(70, 45, 35, 0.16), inset 0 2px 0 #fff, 0 2px 2px rgba(60, 35, 25, 0.25), 0 14px 22px -10px rgba(60, 35, 25, 0.5);
+}
+.path-socket { position: relative; display: block; width: 62px; height: 62px; border-radius: 50%; background: #e4dbce; box-shadow: inset 0 2px 4px rgba(70, 45, 35, 0.35); }
+/* The plug that is in it. */
+.path-socket::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: radial-gradient(circle at 36% 28%, #7a3650, #3b1222 62%); box-shadow: 1px 4px 6px rgba(42, 15, 26, 0.55); }
+.path-socket::after { content: ""; position: absolute; left: 50%; top: 40px; width: 14px; height: 24px; margin-left: -7px; border-radius: 4px 4px 6px 6px; background: linear-gradient(90deg, #5c2540, #2a0c18); }
+.path-socket i { position: absolute; left: 50%; top: 60px; }
+[data-theme="dark"] .path-plate { background: var(--trim); box-shadow: inset 0 0 0 1px rgba(255, 220, 180, 0.2), 0 10px 20px -8px #000; }
+[data-theme="dark"] .path-socket { background: var(--trim-lo); }
+
+/* ---------- the dates ---------- */
+.path-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--gap); --step: clamp(236px, 18vw, 262px); }
+.path-side h3 { font-size: 1.6rem; height: 74px; }
+.path-work { text-align: right; }
+.path-study { padding-top: calc(var(--step) / 2); }
+.path-side li { position: relative; min-height: var(--step); }
+.path-side li > span { font-weight: 640; color: var(--ink); }
+.path-side h4 { margin-top: 4px; font-size: clamp(1.7rem, 2.7vw, 2.5rem); }
+.path-side li p { margin-top: 8px; max-width: 40ch; color: var(--ink); }
+.path-work li p { margin-left: auto; }
+/* The glow of a bulb stays behind the words. */
+.path-side li > :is(span, h4, p) { position: relative; z-index: 3; }
+/* Unlit, by night, it can still be read. */
+[data-theme="dark"] .path-side li:not(.is-on) :is(span, h4, p, strong) { color: var(--ink-3); }
+.path-side li :is(span, h4, p, strong) { transition: color 300ms; }
+.path-side [data-hook] { top: 4px; }
+.path-work [data-hook] { left: calc(100% + 44px); }
+.path-study [data-hook] { right: calc(100% + 44px); }
+
+.bulb { position: absolute; z-index: 2; left: 0; top: 0; width: 58px; height: 93px; padding: 0; transform-origin: 50% 0; will-change: transform; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.path-work li:first-child > .bulb { width: 72px; height: 115px; }
+.bulb:active { cursor: grabbing; }
+.bulb svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+/* The glow in the air around it. */
+.bulb::before {
+  content: ""; position: absolute; left: 50%; top: 68%; width: 340%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; opacity: 0; transition: opacity 200ms;
+  background: radial-gradient(closest-side, rgba(255, 222, 150, 0.75), rgba(255, 196, 104, 0.3) 38%, rgba(255, 180, 90, 0.08) 70%, transparent);
+}
+.bulb[aria-checked="true"]::before { opacity: 0.75; }
+[data-theme="dark"] .bulb[aria-checked="true"]::before { opacity: 1; }
+.bulb-glass { fill: rgba(255, 255, 255, 0.34); stroke: rgba(70, 40, 40, 0.5); stroke-width: 1.3; }
+[data-theme="dark"] .bulb-glass { fill: rgba(255, 225, 200, 0.09); stroke: rgba(255, 226, 200, 0.42); }
+.bulb-lit { fill: url(#path-lit); opacity: 0; transition: opacity 200ms; }
+.bulb[aria-checked="true"] .bulb-lit { opacity: 0.96; }
+.bulb-stem { fill: none; stroke: rgba(70, 40, 40, 0.45); stroke-width: 1.2; }
+.bulb-wire { fill: none; stroke: #7b4a26; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; transition: stroke 200ms; }
+[data-theme="dark"] .bulb-stem { stroke: rgba(255, 226, 200, 0.35); }
+[data-theme="dark"] .bulb-wire { stroke: #b0713a; }
+.bulb[aria-checked="true"] .bulb-wire { stroke: #fff; stroke-width: 2.4; }
+.bulb[aria-checked="true"] .bulb-stem { stroke: #b06a22; }
+.bulb-shine { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; opacity: 0.85; }
+[data-theme="dark"] .bulb-shine { opacity: 0.4; }
+@media (prefers-reduced-motion: no-preference) {
+  .bulb[aria-checked="true"] .bulb-lit, .path-pool.is-on { animation: strike 620ms linear; }
+}
+
+/* ---------- outside the classroom: the badges, on the same cable ---------- */
+.path-lead { position: relative; margin-top: clamp(20px, 3vw, 44px); --cord: 92; }
+.path-lead h3 { font-size: clamp(1.7rem, 2.8vw, 2.6rem); }
+.path-lead ul { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 62px; }
+.path-lead li { position: relative; width: 204px; height: 420px; }
+.path-lead li [data-hook] { left: 50%; top: 0; margin-left: -10px; }
+.path-lead [data-via] { left: calc(50% - var(--gap) / 2 + 44px); top: 8px; }
+.path-scene .band { stroke-width: 13; stroke-linecap: butt; }
+.path-scene .band-far { filter: brightness(0.72); }
+.path-scene .band-shade { stroke: #2a0f1a; stroke-width: 13; opacity: 0.16; transform: translate(7px, 14px); }
+.badge-0 { --tone: #94203f; --on: #fdeee9; }
+.badge-1 { --tone: #e2a32f; --on: #2a0f1a; }
+.badge-2 { --tone: #a9cde2; --on: #2a0f1a; }
+.badge-3 { --tone: #51182e; --on: #f6c777; }
+.badge-4 { --tone: #f3dcae; --on: #94203f; }
+.path-scene .band { stroke: var(--tone); }
+
+.badge { position: absolute; left: 0; top: 0; width: 204px; height: 286px; padding: 0; color: #2a0f1a; text-align: left; transform-origin: 50% 0; will-change: transform; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; perspective: 900px; }
+.badge:active { cursor: grabbing; }
+/* The clip. */
+.badge::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -8px; width: 22px; height: 34px; margin-left: -11px; border-radius: 6px 6px 9px 9px; background: linear-gradient(90deg, #7d5218, #f6d58c 34%, #b87f2c 64%, #6b4312); box-shadow: 1px 3px 4px rgba(42, 15, 26, 0.4); }
+.badge:focus-visible { outline-offset: 2px; }
+.badge-yaw, .badge-card { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+.badge-yaw { inset: 14px 0 0; transform: rotateY(var(--yaw, 0deg)); }
+.badge-card { transition: transform 620ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+.badge[aria-pressed="true"] .badge-card { transform: rotateY(180deg); }
+.badge-front, .badge-back {
+  position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; border-radius: 12px; background: #fdf8ef; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: inset 0 0 0 1px rgba(42, 15, 26, 0.12), 0 2px 2px rgba(42, 15, 26, 0.2), 8px 22px 26px -12px rgba(42, 15, 26, 0.55);
+}
+.badge-back { transform: rotateY(180deg); }
+/* Light on the plastic. */
+.badge-front::after { content: ""; position: absolute; inset: 0; padding: 0; background: linear-gradient(112deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 26%, transparent 26.4% 58%, rgba(255, 255, 255, 0.09) 58.4% 72%, transparent 72.4%); }
+.badge-where { display: flex; align-items: flex-end; flex: 1; padding: 34px 15px 15px; background: var(--tone); color: var(--on); font-family: var(--display); font-size: 2.45rem; line-height: 0.9; }
+.badge-front strong { padding: 13px 16px 0; font-weight: 680; font-size: 1.02rem; line-height: 1.22; }
+.badge-more { padding: 4px 16px 0; font-size: 0.86rem; line-height: 1.3; }
+.badge-front > :last-child { padding-bottom: 15px; }
+.badge-year { padding: 2px 16px 0; font-size: 1rem; }
+.badge-back { justify-content: center; padding: 34px 12px 16px; background: var(--tone); color: var(--on); font-size: 0.9rem; line-height: 1.35; }
+.badge-back img { display: block; width: 100%; height: auto; margin-bottom: 12px; background: #fff; }
+[data-theme="dark"] .badge-front { filter: brightness(0.9) sepia(0.12); }
+
+@media (max-width: 1240px) { .path-lead ul { justify-content: center; gap: 10px 5vw; } }
+@media (max-width: 860px) {
+  .path { --cord: 20; }
+  .path-grid { grid-template-columns: minmax(0, 1fr); padding: 112px 0 0 86px; }
+  .path-plate { left: 0; translate: none; }
+  .path-work { text-align: left; }
+  .path-work li p { margin-left: 0; }
+  .path-side h3 { height: 56px; }
+  .path-side li { min-height: 178px; padding-bottom: 28px; }
+  .path-study { padding-top: 14px; }
+  .path-work [data-hook] { left: -74px; }
+  .path-study [data-hook] { right: auto; left: -50px; }
+  .path-side li:nth-child(even) [data-hook] { left: -46px; }
+  .path-study li:nth-child(even) [data-hook] { left: -74px; }
+  .bulb { width: 44px; height: 70px; }
+  .path-work li:first-child > .bulb { width: 50px; height: 80px; }
+  .path-pool { --wide: 560px; --high: 300px; --way: 1 !important; }
+  .path-pool:first-child { --wide: 640px; --high: 360px; }
+  .path-lead { --cord: 64; margin-top: 30px; }
+  .path-lead h3 { padding-left: 86px; }
+  .path-lead [data-via] { left: 12px; top: 2px; }
+}
+@media (max-width: 599px) {
+  .path-lead ul { justify-content: space-between; gap: 0; }
+  .path-lead li { width: 47%; height: 316px; }
+  .path-lead li:last-child { margin-inline: auto; }
+  .badge { width: 100%; height: 222px; }
+  .badge-where { padding: 28px 12px 10px; font-size: min(1.95rem, 7.4vw); }
+  .badge-front strong { padding: 10px 12px 0; font-size: 0.94rem; }
+  .badge-more { padding-inline: 12px; font-size: 0.78rem; line-height: 1.25; }
+  .badge-year { padding-inline: 12px; }
+  .badge-back { padding: 28px 8px 10px; font-size: 0.78rem; line-height: 1.3; }
+  .badge-back img { margin-bottom: 8px; }
+}

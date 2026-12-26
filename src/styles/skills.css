@@ -1,0 +1,100 @@
+/* ---------- skills: a floor full of blocks ----------
+   The room and the blocks are painted by about/toybox, which also puts the plate, its sign and the picture
+   behind the tower in their places. */
+.skills {
+  --edge: max(clamp(28px, 4.4vw, 64px), (100% - var(--wrap)) / 2);
+  --riser: #7d1b35; --riser-low: #5f1127; --riser-ink: #ffeadb; --riser-hot: #f6c777;
+  position: relative; isolation: isolate; overflow: clip;
+  background: var(--field);
+}
+[data-theme="dark"] .skills { background: var(--night); --riser: #4a2a19; --riser-low: #2c180f; }
+.skills-stage { scroll-margin-top: 62px; position: relative; height: clamp(500px, 100svh - 62px - 92px, 860px); overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.skills-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.skills-front { z-index: 2; }
+.skills-pool { position: absolute; left: -620px; top: -620px; width: 1240px; height: 1240px; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 252, 240, 0.62), rgba(255, 250, 232, 0.24) 45%, transparent); }
+[data-theme="dark"] .skills-pool { background: radial-gradient(closest-side, rgb(var(--glow) / 0.55), rgb(var(--glow) / 0.22) 45%, transparent); }
+
+.skills-head { position: absolute; z-index: 4; left: var(--edge); top: clamp(26px, 5svh, 48px); pointer-events: none; }
+.skills-head h2 { font-size: clamp(2.5rem, min(4.7vw, 8.4svh), 4.5rem); white-space: nowrap; }
+
+.skills-pile { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.skills-pile button { position: absolute; left: 0; top: 0; padding: 0; border-radius: 6px; pointer-events: auto; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.skills-pile button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skills-pile button:focus-visible { outline-offset: 2px; border-radius: 8px; }
+[data-holding] .skills-pile button { cursor: grabbing; }
+.skills-pile h3 { position: absolute; left: 0; top: 0; }
+.skills-pile h3 > span { position: absolute; left: 0; bottom: 20px; font-size: 1.55rem; line-height: 1; white-space: nowrap; color: var(--ink); opacity: 0; }
+[data-tidy] .skills-pile h3 > span { opacity: 1; transition: opacity 320ms 420ms; }
+
+.skills-rise { position: absolute; z-index: 1; top: 0; box-sizing: border-box; display: flex; align-items: flex-end; overflow: clip; }
+.skills-cover { position: relative; width: 100%; }
+.skills-cover .cover { border: 7px solid #fff8ea; border-bottom: 0; border-radius: 5px 5px 0 0; }
+
+.skills-cover::before, .skills-cover::after { content: ""; position: absolute; top: 100%; left: 5%; width: 13px; height: 500px; background: linear-gradient(90deg, #fff8ea 0 60%, #cdbb9d 60%); }
+.skills-cover::after { left: auto; right: 5%; }
+
+.skills-plate { scroll-margin-bottom: 18px; position: absolute; z-index: 4; left: 0; top: 0; display: flex; align-items: center; color: #ffeadb; pointer-events: none; transition: opacity 200ms; --focus: #f6c777; }
+[data-tidy] .skills-plate { opacity: 0; }
+.skills-plate p { width: 100%; text-align: center; font-size: 0.98rem; font-weight: 600; opacity: 0.72; }
+.skills-open { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 100%; padding: 0 18px; font-family: var(--display); font-size: 1.7rem; pointer-events: auto; }
+.skills-open > span:last-child { display: inline-flex; align-items: center; gap: 6px; font-family: var(--body); font-size: 1rem; font-weight: 650; }
+
+.skills-say { position: absolute; z-index: 4; right: var(--edge); top: clamp(26px, 5svh, 48px); width: min(35vw, 520px); min-height: 118px; pointer-events: none; }
+.skills-say a { pointer-events: auto; }
+.skills-name { margin-bottom: 4px; font-family: var(--display); font-size: 2.5rem; line-height: 1; color: var(--hot); }
+.skills-note, .skills-ask { font-size: 1.2rem; line-height: 1.4; font-weight: 560; }
+@media (min-width: 1100px) { .skills-note.is-short { display: none; } }
+.skills-where { color: var(--ink-2); line-height: 1.5; }
+.skills-where a { display: inline-block; font-weight: 650; color: var(--ink); text-decoration: underline 1.5px var(--line-2); text-underline-offset: 4px; padding-block: 2px; }
+.skills-where a:hover { text-decoration-color: currentColor; }
+
+.skills-rail { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 92px; padding: 0 max(var(--edge), 104px) 0 var(--edge); background: linear-gradient(var(--riser), var(--riser-low)); box-shadow: inset 0 3px 0 rgba(255, 220, 190, 0.22); color: var(--riser-ink); --focus: #f6c777; }
+.skills-picks p { font-family: var(--display); font-size: clamp(1.15rem, 1.5vw, 1.4rem); line-height: 1.1; }
+.skills-picks { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 18px); }
+/* Solid keys. They stay down while their project stands on the plate. */
+.skills-rail button {
+  --key: var(--pf); --low: color-mix(in srgb, var(--pf) 62%, #12030a);
+  min-height: 48px; padding: 0 20px; border-radius: 6px; background: linear-gradient(color-mix(in srgb, var(--key) 90%, #fff), var(--key)); color: var(--pi);
+  font-family: var(--display); font-size: clamp(1.4rem, 1.75vw, 1.7rem); line-height: 1; white-space: nowrap; transform: translateY(-3px);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 6px 0 var(--low), 0 11px 14px rgba(20, 4, 10, 0.45); transition: transform 90ms, box-shadow 90ms;
+}
+.skills-rail button:hover { transform: translateY(-5px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 8px 0 var(--low), 0 14px 16px rgba(20, 4, 10, 0.45); }
+.skills-rail button:active, .skills-rail button[aria-pressed="true"] { transform: translateY(2px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.3), 0 1px 0 var(--low), 0 2px 4px rgba(20, 4, 10, 0.4); }
+.skills-rail .skills-tidy { --pf: #e5a02c; --pi: #3b1222; }
+
+/* The toys could not be fetched, so the tools are at least a list. */
+.is-plain .skills-stage { height: auto; min-height: 420px; padding: 170px var(--edge) 48px; }
+.is-plain .skills-pile { position: static; display: grid; gap: 20px; }
+.is-plain .skills-pile h3, .is-plain .skills-pile h3 > span, .is-plain .skills-pile button, .is-plain .skills-pile button > span { position: static; width: auto; height: auto; translate: none; clip-path: none; opacity: 1; color: var(--ink); cursor: pointer; }
+.is-plain .skills-pile button { min-width: 44px; min-height: 44px; margin-right: 22px; font-weight: 600; }
+.is-plain .skills-pile button[aria-pressed="true"] > span { color: var(--hot); }
+.is-plain .skills-pool, .is-plain .skills-plate, .is-plain .skills-rail { display: none; }
+
+@media (max-width: 1099px) {
+  .skills { display: flex; flex-direction: column; }
+  .skills-stage { height: clamp(580px, 100svh - 254px, 860px); }
+  .skills-head { left: var(--gutter); top: 28px; }
+  .skills-head h2 { font-size: clamp(1.8rem, 9.4vw, 4rem); }
+  .skills-pile h3 > span { bottom: auto; top: 0; translate: 0 -50%; font-size: 1.12rem; color: var(--riser-ink); }
+  .skills-plate p { font-size: 0.92rem; }
+  .skills-open { padding: 0 var(--gutter); font-size: 1.4rem; }
+  .skills-say { position: relative; right: auto; top: auto; width: auto; z-index: auto; min-height: 92px; padding: 12px var(--gutter) 6px; background: var(--riser); box-shadow: inset 0 3px 0 rgba(255, 220, 190, 0.22); color: var(--riser-ink); }
+  .skills-name { font-size: 1.5rem; color: var(--riser-hot); margin: 0; }
+  .skills-note, .skills-ask { font-size: 1.02rem; line-height: 1.35; }
+  .skills-note.is-long { display: none; }
+  .skills-where { color: inherit; font-size: 0.95rem; }
+  .skills-where a { color: inherit; text-decoration-color: rgba(255, 234, 219, 0.5); }
+  .skills-rail { display: grid; grid-template-columns: repeat(6, auto); gap: 14px 12px; min-height: 0; padding: 10px var(--gutter) 22px; background: linear-gradient(var(--riser), var(--riser-low)); box-shadow: none; }
+  .skills-picks { display: contents; }
+  .skills-picks p { grid-column: 1 / -1; }
+  .skills-rail button { padding: 0 8px; font-size: clamp(1rem, 2.5vw, 1.5rem); }
+}
+@media (min-width: 720px) and (max-width: 1099px) { .skills-stage { height: clamp(680px, 100svh - 240px, 900px); } }
+/* Aion sits in the corner. */
+@media (min-width: 861px) and (max-width: 1099px) { .skills-rail { padding-right: 104px; } }
+@media (max-width: 719px) {
+  .skills-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }
+  .skills-rail button { min-height: 46px; padding: 0 4px; font-size: clamp(1rem, 4.7vw, 1.4rem); }
+}
+/* Narrow phones scroll to the keys anyway, so the shelves get the room they need. */
+@media (max-width: 379px) { .skills-stage { height: clamp(640px, 100svh - 254px, 860px); } }

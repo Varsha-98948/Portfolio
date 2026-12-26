@@ -52,7 +52,7 @@ function CoverArt({ project, loading }: { project: Project; loading: "eager" | "
         </div>
       );
     case "phones": {
-      const [a, b, c] = project.slug === "gallimart" ? [0, 6, 3] : [0, 1, 4];
+      const [a, b, c] = project.slug === "gallimart" ? [6, 0, 3] : [0, 1, 3];
       return (
         <div className="frame-phones">
           {[a, b, c].map((at) => (
@@ -96,7 +96,7 @@ function TypeCover({ project }: { project: Project }) {
 }
 
 /** A delivery run, one road closed, and the way around it. */
-export function RoutesArt() {
+function RoutesArt() {
   return (
     <svg viewBox="0 0 480 300" className="art" aria-hidden="true">
       <g stroke="var(--pi)" strokeOpacity=".16" strokeWidth="2">
@@ -120,7 +120,7 @@ export function RoutesArt() {
 }
 
 /** A bank statement with the private parts struck out. */
-export function LedgerArt() {
+function LedgerArt() {
   const rows = [
     [92, 46, 38],
     [70, 74, 28],
@@ -152,7 +152,7 @@ export function LedgerArt() {
 }
 
 /** Nothing survives of WanderWave but the name, so it gets a ticket stub. */
-export function TicketArt({ project }: { project: Project }) {
+function TicketArt({ project }: { project: Project }) {
   return (
     <svg viewBox="0 0 480 300" className="art" aria-hidden="true">
       <g transform="rotate(-7 240 150)">

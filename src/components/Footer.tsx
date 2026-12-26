@@ -1,43 +1,42 @@
 import { ArrowUpRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import { PROJECTS, SITE } from "../data/portfolio";
-import { openAion } from "../lib/aion/events";
-import { AionFace } from "./aion/AionFace";
-import { projectVars } from "./ProjectCover";
-import { Wordmark } from "./Wordmark";
+import { useLocation } from "react-router-dom";
+import { SITE } from "../data/portfolio";
+import { toggleSong, useSong } from "../lib/song";
 
+const ELSEWHERE = [
+  [SITE.github, "GitHub"],
+  [SITE.linkedin, "LinkedIn"],
+  [SITE.leetcode, "LeetCode"],
+].filter(([href]) => href);
+
+/** The gaps between the floorboards, which run towards the wall. */
+const BOARDS = Array.from({ length: 41 }, (_, i) => {
+  const x = (i - 20) * 104;
+  return `M${1200 + x} 0L${1200 + x * 1.32} 60`;
+}).join("");
+
+/** Home and About end at the foot of their wall. Everywhere else a floor or a desk is already there. */
 export function Footer() {
+  /** The contact page already shows all of these. */
+  const at = useLocation().pathname;
+  const shown = at !== "/contact";
+  const wall = at === "/" || at === "/about";
+  const playing = useSong();
   return (
     <footer className="site-footer">
-      <div className="wrap">
-        <div className="footer-top">
-          <button type="button" className="footer-aion" onClick={() => openAion()}>
-            <AionFace size={76} />
-            <span>
-              <strong>Curious first?</strong>
-              <span className="sweep">Ask Aion anything about my work</span>
-            </span>
-          </button>
-          <nav aria-label="Footer">
+      {wall && (
+        <>
+          <div className="footer-wall" />
+          <svg className="footer-floor" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d={BOARDS} />
+          </svg>
+        </>
+      )}
+      <div className="footer-step">
+        <div className="wrap">
+          {shown && <nav aria-label="Elsewhere">
             <ul>
-              {[
-                ["/work", "Work"],
-                ["/about", "About"],
-                ["/resume", "Resume"],
-                ["/contact", "Contact"],
-              ].map(([to, label]) => (
-                <li key={to}>
-                  <Link to={to} className="link">
-                    <span className="sweep">{label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <ul>
-              {[
-                [SITE.github, "GitHub"],
-                [SITE.linkedin, "LinkedIn"],
-              ].map(([href, label]) => (
+              {ELSEWHERE.map(([href, label]) => (
                 <li key={href}>
                   <a href={href} target="_blank" rel="noreferrer" className="link">
                     <span className="sweep">{label}</span>
@@ -50,25 +49,17 @@ export function Footer() {
                   <span className="sweep">Email</span>
                 </a>
               </li>
+              <li>
+                <button type="button" className="link" onClick={toggleSong}>
+                  <span className="sweep">{playing ? "Stop playing" : "Play this page"}</span>
+                </button>
+              </li>
             </ul>
-          </nav>
+          </nav>}
+          <p className="footer-fine">
+            © {new Date().getFullYear()} {SITE.name}, {SITE.location}. <span className="keep">Designed and built by me.</span>
+          </p>
         </div>
-        {/* The work signs the page off, each project in its own lettering. */}
-        <ul className="footer-work" aria-label="All projects">
-          {PROJECTS.map((p) => (
-            <li key={p.slug}>
-              <Link to={`/work/${p.slug}`} style={projectVars(p)}>
-                <Wordmark project={p} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="footer-fine">
-          <span>
-            © {new Date().getFullYear()} {SITE.name}, {SITE.location}
-          </span>
-          <span>Designed and built by me. Still building, still learning.</span>
-        </p>
       </div>
     </footer>
   );

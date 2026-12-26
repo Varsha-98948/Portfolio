@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="A screen and a phone">
-  <rect width="32" height="32" rx="8" fill="#16203d"/>
-  <path d="M16 22.500H7.600A2 2 0 0 1 5.600 20.500v-10a2 2 0 0 1 2-2h15.300a2 2 0 0 1 2 2" stroke="#f5ecdb" stroke-width="2.600" stroke-linecap="round" fill="none"/>
-  <rect x="18" y="13" width="9" height="14" rx="2.200" fill="#eda523"/>
+  <rect width="32" height="32" rx="8" fill="#94203f"/>
+  <path d="M16 22.500H7.600A2 2 0 0 1 5.600 20.500v-10a2 2 0 0 1 2-2h15.300a2 2 0 0 1 2 2" stroke="#e8f0f5" stroke-width="2.600" stroke-linecap="round" fill="none"/>
+  <rect x="18" y="13" width="9" height="14" rx="2.200" fill="#f2b95c"/>
 </svg>

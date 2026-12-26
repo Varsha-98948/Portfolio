@@ -1,14 +1,17 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence } from "motion/react";
 import { AION_EVENT } from "../../lib/aion/events";
-import { AionFace } from "./AionFace";
+import { ErrorBoundary } from "../ErrorBoundary";
+import { AionBody } from "./AionBody";
 
 const load = () => import("./AionPanel");
-const AionPanel = lazy(() => load().then((m) => ({ default: m.AionPanel })));
+const makePanel = () => lazy(() => load().then((m) => ({ default: m.AionPanel })));
 
-/** Only this button ships with the page. The conversation loads when someone wants one. */
+/** Only Aion itself ships with the page. The conversation loads when someone wants one. */
 export function AionLite() {
   const [open, setOpen] = useState(false);
+  /** A lazy part that failed to load stays failed, so the next press gets a new one. */
+  const [{ AionPanel }, setPanel] = useState(() => ({ AionPanel: makePanel() }));
   const [question, setQuestion] = useState<{ text: string; at: number } | null>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -34,28 +37,27 @@ export function AionLite() {
 
   return (
     <>
-      <button
-        ref={launcher}
-        type="button"
-        className={`aion-launch ${open ? "is-open" : ""}`}
-        aria-expanded={open}
-        aria-label={open ? "Close Aion Lite" : "Ask Aion Lite about Varsha"}
-        onPointerEnter={() => void load()}
-        onFocus={() => void load()}
-        onClick={() => {
+      <AionBody
+        open={open}
+        launcher={launcher}
+        onNear={() => void load().catch(() => {})}
+        onPress={() => {
           opener.current = launcher.current;
           if (open) close();
           else setOpen(true);
         }}
+      />
+      <ErrorBoundary
+        again={AionPanel}
+        onFail={() => {
+          close();
+          setPanel({ AionPanel: makePanel() });
+        }}
       >
-        <span className="aion-launch-text" aria-hidden="true">
-          Ask Aion Lite
-        </span>
-        <AionFace size={46} />
-      </button>
-      <Suspense fallback={null}>
-        <AnimatePresence>{open && <AionPanel key="aion" onClose={close} question={question} />}</AnimatePresence>
-      </Suspense>
+        <Suspense fallback={null}>
+          <AnimatePresence>{open && <AionPanel key="aion" onClose={close} question={question} />}</AnimatePresence>
+        </Suspense>
+      </ErrorBoundary>
     </>
   );
 }
