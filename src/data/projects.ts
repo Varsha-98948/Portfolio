@@ -58,8 +58,8 @@ export interface Project {
   challenges: string[];
   lessons: string[];
   stack: string[];
-  /** The night field is for paint that turns to mud when the lights go off. */
-  colors: { field: string; ink: string; accent: string; night?: string };
+  /** Field, ink and accent are its own paint. A pale field has a deeper one for the night. The wall is the room around it, by day and by night. */
+  colors: { field: string; ink: string; accent: string; night?: string; wall: [day: string, night: string] };
   /** How big this project's own lettering is set, next to the headline font. */
   letter: number;
   cover: CoverKind;
@@ -147,7 +147,7 @@ export const ALL_PROJECTS: Project[] = [
       "GitHub Pages",
     ],
     letter: 0.9,
-    colors: { field: "#0f2a1d", ink: "#e4f5e6", accent: "#3fd68e" },
+    colors: { field: "#0f2a1d", ink: "#e4f5e6", accent: "#3fd68e", wall: ["#b4d39b", "#1c5230"] },
     cover: "browser",
     image: `${web}/greengrid/01_Index.webp`,
     gallery: [
@@ -221,7 +221,7 @@ export const ALL_PROJECTS: Project[] = [
     lessons: [],
     stack: ["Next.js", "React", "TypeScript", "Tailwind CSS", "OpenRouter API", "Web Speech API", "Vercel"],
     letter: 0.95,
-    colors: { field: "#f3d3c1", ink: "#2b160d", accent: "#b8481f" },
+    colors: { field: "#f3d3c1", ink: "#2b160d", accent: "#b8481f", night: "#8c3a1c", wall: ["#eeb08a", "#5f2210"] },
     cover: "browser",
     image: `${web}/nivaara/landing-light.webp`,
     gallery: [
@@ -286,7 +286,7 @@ export const ALL_PROJECTS: Project[] = [
     ],
     stack: ["JavaScript", "Three.js", "WebGL", "HTML", "CSS", "Vercel"],
     letter: 0.68,
-    colors: { field: "#18202f", ink: "#e6ecf8", accent: "#6de2ff" },
+    colors: { field: "#18202f", ink: "#e6ecf8", accent: "#6de2ff", wall: ["#a9bedd", "#253c6b"] },
     cover: "browser",
     image: `${web}/lunaops/lunaops_1.webp`,
     gallery: [
@@ -354,7 +354,7 @@ export const ALL_PROJECTS: Project[] = [
     lessons: [],
     stack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Supabase", "PostgreSQL", "OpenRouter API", "Vitest", "Vercel"],
     letter: 0.8,
-    colors: { field: "#c9cfa9", ink: "#1f2d07", accent: "#7d4f58" },
+    colors: { field: "#c9cfa9", ink: "#1f2d07", accent: "#7d4f58", night: "#48591a", wall: ["#a9ba74", "#303f0f"] },
     cover: "routes",
     image: `${web}/pravaaha/routes-3d.webp`,
     gallery: [
@@ -428,7 +428,7 @@ export const ALL_PROJECTS: Project[] = [
     ],
     stack: ["Android", "Java", "XML", "Firebase", "Supabase", "OSMDroid", "Android Studio"],
     letter: 0.88,
-    colors: { field: "#f6b32c", ink: "#2a1a00", accent: "#5b21c9", night: "#1b2130" },
+    colors: { field: "#f6b32c", ink: "#2a1a00", accent: "#5b21c9", night: "#8f4a00", wall: ["#ffd070", "#3c1b6e"] },
     cover: "phones",
     portrait: true,
     image: `${web}/gallimart/09_Driver_Locations.webp`,
@@ -527,7 +527,7 @@ export const ALL_PROJECTS: Project[] = [
     lessons: [],
     stack: ["React", "TypeScript", "Vite", "Node.js", "Neon Postgres", "Neon Auth", "CSS", "Web Speech API"],
     letter: 0.76,
-    colors: { field: "#2a2257", ink: "#ece9ff", accent: "#2fe3a6" },
+    colors: { field: "#2a2257", ink: "#ece9ff", accent: "#2fe3a6", wall: ["#9fdcc4", "#12524a"] },
     cover: "browser",
     image: `${web}/orbyt/dashboard.webp`,
     gallery: [
@@ -566,7 +566,7 @@ export const ALL_PROJECTS: Project[] = [
     slug: "medicore",
     noun: "Hospital records",
     letter: 0.92,
-    colors: { field: "#123B3A", ink: "#E4F5E6", accent: "#9FD7C7" },
+    colors: { field: "#123B3A", ink: "#E4F5E6", accent: "#9FD7C7", wall: ["#9dd2c6", "#185a55"] },
     cover: "browser",
     name: "MediCore",
     category: "Healthcare",
@@ -664,7 +664,7 @@ export const ALL_PROJECTS: Project[] = [
     ],
     stack: ["Android", "Java", "XML", "Firebase", "Supabase", "PurgoMalum API", "Android Studio"],
     letter: 0.84,
-    colors: { field: "#b5e3ec", ink: "#0a2c50", accent: "#c85a00" },
+    colors: { field: "#b5e3ec", ink: "#0a2c50", accent: "#c85a00", night: "#0c5a78", wall: ["#84c6de", "#0a3c5a"] },
     cover: "phones",
     portrait: true,
     image: `${web}/synczone/05_Stud_Chat.webp`,
@@ -760,7 +760,7 @@ export const ALL_PROJECTS: Project[] = [
     lessons: [],
     stack: ["Python", "SQLite", "pytest", "Flutter", "Dart", "Supabase"],
     letter: 0.84,
-    colors: { field: "#0c4a4b", ink: "#dcf5ee", accent: "#ffcf5c" },
+    colors: { field: "#0c4a4b", ink: "#dcf5ee", accent: "#ffcf5c", wall: ["#f2cd78", "#123c63"] },
     cover: "ledger",
     portrait: true,
     image: `${web}/tally/import-review.webp`,
@@ -794,7 +794,7 @@ export const ALL_PROJECTS: Project[] = [
     slug: "aion",
     noun: "Second brain",
     letter: 0.95,
-    colors: { field: "#BFCDE6", ink: "#141F38", accent: "#2F4F8C" },
+    colors: { field: "#BFCDE6", ink: "#141F38", accent: "#2F4F8C", night: "#254692", wall: ["#93aedf", "#1a326e"] },
     cover: "mascot",
     name: "Aion",
     category: "Personal AI",
@@ -837,7 +837,7 @@ export const ALL_PROJECTS: Project[] = [
     slug: "triggerly",
     noun: "Automation",
     letter: 0.63,
-    colors: { field: "#f0c9b0", ink: "#3b1420", accent: "#b3311c" },
+    colors: { field: "#f0c9b0", ink: "#3b1420", accent: "#b3311c", night: "#a02f16", wall: ["#f2a283", "#6c1c0e"] },
     cover: "flow",
     name: "Triggerly",
     category: "Automation",
@@ -907,7 +907,7 @@ export const ALL_PROJECTS: Project[] = [
     lessons: [],
     stack: ["Python", "ADB", "PowerShell", "Android TV"],
     letter: 0.62,
-    colors: { field: "#2b0b0f", ink: "#fbe9e4", accent: "#ff6a55" },
+    colors: { field: "#2b0b0f", ink: "#fbe9e4", accent: "#ff6a55", wall: ["#efab9b", "#6a141a"] },
     cover: "television",
     image: `${web}/braviaboost/03-four-app-dock.webp`,
     gallery: [],
@@ -957,7 +957,7 @@ export const ALL_PROJECTS: Project[] = [
     ],
     stack: ["Java", "JSP", "HTML", "Bootstrap", "JavaScript", "CSS"],
     letter: 0.86,
-    colors: { field: "#f3b6c4", ink: "#47102d", accent: "#b01f42" },
+    colors: { field: "#f3b6c4", ink: "#47102d", accent: "#b01f42", night: "#8d2048", wall: ["#eba3b6", "#5f1231"] },
     cover: "ticket",
     gallery: [],
   },
