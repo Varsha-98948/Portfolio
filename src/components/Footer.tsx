@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { SITE } from "../data/portfolio";
+import { toggleSong, useSong } from "../lib/song";
 
 const ELSEWHERE = [
   [SITE.github, "GitHub"],
@@ -20,6 +21,7 @@ export function Footer() {
   const at = useLocation().pathname;
   const shown = at !== "/contact";
   const wall = at === "/" || at === "/about";
+  const playing = useSong();
   return (
     <footer className="site-footer">
       {wall && (
@@ -46,6 +48,11 @@ export function Footer() {
                 <a href={`mailto:${SITE.email}`} className="link">
                   <span className="sweep">Email</span>
                 </a>
+              </li>
+              <li>
+                <button type="button" className="link" onClick={toggleSong}>
+                  <span className="sweep">{playing ? "Stop playing" : "Play this page"}</span>
+                </button>
               </li>
             </ul>
           </nav>}

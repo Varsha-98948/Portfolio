@@ -14,7 +14,7 @@
   content: ""; position: absolute; z-index: -1; left: calc(var(--x) - 950px); bottom: calc(var(--u) * 4 - 950px); width: 1700px; height: 1700px; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 249, 236, 0.86), rgba(255, 246, 228, 0.5) 34%, rgba(255, 244, 224, 0.14) 70%, transparent);
 }
-[data-theme="dark"] .lost::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.2), rgb(var(--glow) / 0.1) 40%, transparent 80%); }
+[data-theme="dark"] .lost::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.55), rgb(var(--glow) / 0.28) 40%, transparent 80%); }
 .lost::after { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(var(--u) * 1.04); background: var(--wood) 50% 0 / max(100%, var(--u) * 28) 100%; }
 .lost-say { position: relative; z-index: 1; pointer-events: none; }
 .lost-say a { pointer-events: auto; }

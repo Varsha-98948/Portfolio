@@ -1,57 +1,50 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { ArrowRight, Brain, Quote, Tv, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ArrowRight, Cloud, Mic, Music, Square, Tv, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { EXPERIENCE, SITE } from "../../data/portfolio";
-import { useCoarsePointer, useReducedMotionPref } from "../../hooks/useCapabilities";
+import { useReducedMotionPref } from "../../hooks/useCapabilities";
+import { LETTER_EVENT, SLEEP_EVENT, toggleSong, useSong } from "../../lib/song";
 import { Magnetic } from "../motion/Magnetic";
 import { VenomButton } from "../motion/VenomButton";
 import { FeelRight } from "./FeelRight";
+import type { Letters } from "./letters/scene";
 
 const photo = "/assets/images/web/profile";
 
-/** What is hidden on the wall once the lights are off, and told nowhere else on this page. Their places are in hero.css. */
-const SIGNS: { id: string; icon: LucideIcon; short: string; says: string }[] = [
-  { id: "brain", icon: Brain, short: "Brainathon", says: "I was still at school when I placed in the top 10 percentile of Brainathon." },
-  { id: "learner", icon: Quote, short: "Keen learner", says: "My AI internship certificate calls me “an energetic and a keen learner”." },
-  { id: "tv", icon: Tv, short: "My slow TV", says: "My own TV was painfully slow, so I connected to it and sped it up." },
+/** On the wall at night. The torch switches them on. Their places are in hero.css. */
+const SIGNS: { id: string; icon: LucideIcon; says: string }[] = [
+  { id: "next", icon: Cloud, says: "I'm learning AWS and Kubernetes next." },
+  { id: "mic", icon: Mic, says: "I volunteered at TEDx Lonavala." },
+  { id: "tv", icon: Tv, says: "My own TV was slow, so I sped it up." },
 ];
 
 /**
- * Varsha in front of their own wall, with the headline written on it.
- * By day the pointer carries the lamp. With the lights off it carries a torch, and the wall has things to find.
+ * Varsha in front of their own wall. The headline is written on it, and once the page is quiet the words become solid letters.
+ * By day the pointer carries the lamp. With the lights off it carries a torch.
  */
 export function Hero() {
   const { theme, toggleTheme } = useTheme();
   const dark = theme === "dark";
   const still = useReducedMotionPref();
-  const touch = useCoarsePointer();
   const root = useRef<HTMLElement>(null);
   const person = useRef<HTMLDivElement>(null);
   const plate = useRef<HTMLButtonElement>(null);
   const aim = useRef<(x: number, y: number) => void>(() => {});
-  const [found, setFound] = useState<string[]>([]);
-  const [last, setLast] = useState("");
-  const [told, setTold] = useState(false);
-  const all = found.length === SIGNS.length;
-
-  const find = useCallback((id: string) => {
-    setFound((was) => (was.includes(id) ? was : [...was, id]));
-    setLast(id);
-  }, []);
-
-  // The last thing gets read before the ending takes its place.
-  useEffect(() => {
-    if (!all) return;
-    const timer = window.setTimeout(() => setTold(true), 2800);
-    return () => window.clearTimeout(timer);
-  }, [all]);
-
+  const words = useRef<HTMLSpanElement>(null);
+  const wall = useRef<HTMLDivElement>(null);
+  const letters = useRef<Letters | null>(null);
+  const lamp = useRef({ x: 0, y: 0, lean: 0 });
+  const night = useRef(dark);
+  const [solid, setSolid] = useState(false);
+  /** The signs the torch has been on. */
+  const [lit, setLit] = useState<string[]>([]);
+  const playing = useSong();
   useEffect(() => {
     const el = root.current!;
     const box = person.current!;
     let W = 0, H = 0, px = 0, py = 0, pw = 0, ph = 0;
-    let spots: { id: string; li: HTMLElement; x: number; y: number }[] = [];
+    let signs: { id: string; el: HTMLElement; x: number; y: number }[] = [];
     let frame = 0;
     let steered = false;
     const at = { x: 0, y: 0 };
@@ -61,9 +54,9 @@ export function Hero() {
       const r = el.getBoundingClientRect();
       const b = box.getBoundingClientRect();
       W = r.width; H = r.height; px = b.left - r.left; py = b.top - r.top; pw = b.width; ph = b.height;
-      spots = [...el.querySelectorAll<HTMLElement>("[data-sign]")].map((s) => {
-        const q = s.getBoundingClientRect();
-        return { id: s.dataset.sign!, li: s.parentElement!, x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 };
+      signs = [...el.querySelectorAll<HTMLElement>(".hero-signs li")].map((li) => {
+        const q = li.firstElementChild!.getBoundingClientRect();
+        return { id: li.dataset.at!, el: li, x: q.left - r.left + q.width / 2, y: q.top - r.top + q.height / 2 };
       });
     };
 
@@ -77,8 +70,11 @@ export function Hero() {
       set("--py", at.y - py);
       // The shadow falls away from the light, and further when the light is further to the side.
       set("--sx", Math.max(-1, Math.min(1, (cx - at.x) / (W * 0.6))) * pw * 0.3);
-      set("--sy", Math.max(-0.5, Math.min(1, (cy - at.y) / H)) * pw * 0.16);
-      set("--lean", ((at.x - W / 2) / W) * -16);
+      set("--sy", Math.max(0, Math.min(1, (cy - at.y) / H)) * pw * 0.16);
+      const lean = ((at.x - W / 2) / W) * -16;
+      set("--lean", lean);
+      lamp.current = { x: at.x, y: at.y, lean };
+      letters.current?.aim(at.x, at.y, lean);
     };
 
     const tick = () => {
@@ -87,13 +83,12 @@ export function Hero() {
       at.x += (to.x - at.x) * (still ? 1 : ease);
       at.y += (to.y - at.y) * (still ? 1 : ease);
       draw();
-      if (dark && steered) {
-        const reach = Math.min(74, W * 0.09);
-        for (const s of spots) if (Math.hypot(s.x - at.x, s.y - at.y) < reach) find(s.id);
+      const beam = Math.min(330, W * 0.5);
+      for (const s of signs) {
+        const far = Math.hypot(s.x - at.x, s.y - at.y);
+        s.el.style.setProperty("--beam", Math.max(0, 1 - far / beam).toFixed(2));
+        if (steered && far < Math.min(90, W * 0.12)) setLit((was) => (was.includes(s.id) ? was : [...was, s.id]));
       }
-      // The edge of the beam already gives a sign away before the middle lights it.
-      const beam = Math.min(330, W * 0.42);
-      for (const s of spots) s.li.style.setProperty("--beam", Math.max(0, 1 - Math.hypot(s.x - at.x, s.y - at.y) / beam).toFixed(2));
       if (Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.3) wake();
     };
     const wake = () => {
@@ -139,11 +134,100 @@ export function Hero() {
       resized.disconnect();
       aim.current = () => {};
     };
-  }, [dark, still, find]);
+  }, [dark, still]);
+
+  useEffect(() => {
+    night.current = dark;
+    letters.current?.dim(dark);
+  }, [dark]);
+
+  // The words are on the page from the start. The solid ones come once nothing else is waiting.
+  useEffect(() => {
+    let gone = false;
+    const hang = async () => {
+      await document.fonts?.ready;
+      const { hangLetters } = await import("./letters/scene");
+      if (gone) return;
+      const all = await hangLetters({
+        holder: wall.current!, words: words.current!, floor: person.current!, dark: night.current, calm: still,
+        onLost: () => setSolid(false),
+        onBack: () => setSolid(true),
+      });
+      if (gone) return all.close();
+      letters.current = all;
+      all.dim(night.current);
+      all.aim(lamp.current.x, lamp.current.y, lamp.current.lean);
+      setSolid(true);
+      let told = true;
+      try {
+        told = sessionStorage.getItem("dot-fell") !== null;
+        sessionStorage.setItem("dot-fell", "1");
+      } catch {
+        // Then it stays on its nail.
+      }
+      all.rise(!told);
+    };
+    const start = () => void hang().catch(() => {}); // Without 3D the words stay as they are.
+    const idle = window.requestIdleCallback?.(start, { timeout: 1500 });
+    const timer = idle === undefined ? window.setTimeout(start, 600) : 0;
+    return () => {
+      gone = true;
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
+      letters.current?.close();
+      letters.current = null;
+      setSolid(false);
+    };
+  }, [still]);
+
+  useEffect(() => {
+    const ring = (e: Event) => letters.current?.ring((e as CustomEvent<number>).detail);
+    const sleep = (e: Event) => letters.current?.sleep((e as CustomEvent<boolean>).detail);
+    window.addEventListener(LETTER_EVENT, ring);
+    window.addEventListener(SLEEP_EVENT, sleep);
+    return () => {
+      window.removeEventListener(LETTER_EVENT, ring);
+      window.removeEventListener(SLEEP_EVENT, sleep);
+    };
+  }, []);
 
   const follow = (e: PointerEvent) => {
     const r = root.current!.getBoundingClientRect();
-    aim.current(e.clientX - r.left, e.clientY - r.top);
+    const x = e.clientX - r.left, y = e.clientY - r.top;
+    aim.current(x, y);
+    if (e.type !== "pointermove" || e.pointerType !== "mouse" || e.buttons) return;
+    const free = e.target instanceof Element && !e.target.closest("a, button, .hero-two, .hero-under");
+    root.current!.classList.toggle("is-over", free && !!letters.current?.over(x, y));
+  };
+
+  const take = (e: PointerEvent) => {
+    follow(e);
+    const el = root.current!;
+    const r = el.getBoundingClientRect();
+    if (e.button || !e.isPrimary || (e.target instanceof Element && e.target.closest("a, button, .hero-two, .hero-under"))) return;
+    if (!letters.current?.grab(e.clientX - r.left, e.clientY - r.top)) return;
+    e.preventDefault();
+    const { pointerId, clientX, clientY } = e;
+    let far = 0;
+    el.classList.add("is-holding");
+    const carry = (m: globalThis.PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      const q = el.getBoundingClientRect();
+      far = Math.max(far, Math.hypot(m.clientX - clientX, m.clientY - clientY));
+      letters.current?.carry(m.clientX - q.left, m.clientY - q.top);
+    };
+    const drop = (m: globalThis.PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      window.removeEventListener("pointermove", carry);
+      window.removeEventListener("pointerup", drop);
+      window.removeEventListener("pointercancel", drop);
+      el.classList.remove("is-holding");
+      // A finger that starts to scroll puts the letter down gently.
+      letters.current?.drop(far < 6 && m.type === "pointerup");
+    };
+    window.addEventListener("pointermove", carry);
+    window.addEventListener("pointerup", drop);
+    window.addEventListener("pointercancel", drop);
   };
 
   const flip = () => {
@@ -151,14 +235,12 @@ export function Hero() {
     toggleTheme({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
   };
 
-  const sign = SIGNS.find((s) => s.id === last);
-
   return (
-    <section ref={root} className={`hero ${dark && all ? "is-all" : ""}`} aria-labelledby="hero-title" onPointerMove={follow} onPointerDown={follow}>
+    <section ref={root} className={`hero ${solid ? "is-solid" : ""}`} aria-labelledby="hero-title" onPointerMove={follow} onPointerDown={take}>
       <div className="hero-pool" aria-hidden="true" />
 
       <h1 id="hero-title">
-        <span className="hero-one">
+        <span ref={words} className="hero-one">
           <span>Building is</span> <span>exciting.</span>{" "}
         </span>
         <span className="hero-two">
@@ -168,6 +250,8 @@ export function Hero() {
           <span>is my favorite part.</span>
         </span>
       </h1>
+
+      <div ref={wall} className="hero-letters" aria-hidden="true" />
 
       <div ref={person} className="hero-person">
         <img className="hero-shadow" src={`${photo}/varsha-shadow.webp`} alt="" draggable={false} />
@@ -196,24 +280,11 @@ export function Hero() {
       </div>
 
       {dark && (
-        <ul className="hero-signs" aria-label="Things hidden on the wall">
-          {SIGNS.map(({ id, icon: Icon, short, says }, i) => (
-            <li key={id} data-at={id} className={found.includes(id) ? "is-found" : ""}>
-              <button
-                type="button"
-                data-sign={id}
-                aria-label={found.includes(id) ? short : `Hidden thing ${i + 1} of ${SIGNS.length}`}
-                onClick={() => find(id)}
-                onFocus={(e) => {
-                  if (!e.currentTarget.matches(":focus-visible")) return;
-                  const r = root.current!.getBoundingClientRect();
-                  const s = e.currentTarget.getBoundingClientRect();
-                  aim.current(s.left - r.left + s.width / 2, s.top - r.top + s.height / 2);
-                }}
-              >
-                <Icon strokeWidth={1.6} aria-hidden="true" />
-              </button>
-              <span aria-hidden="true">{says}</span>
+        <ul className="hero-signs">
+          {SIGNS.map(({ id, icon: Icon, says }) => (
+            <li key={id} data-at={id} className={lit.includes(id) ? "is-lit" : ""}>
+              <Icon strokeWidth={1.6} aria-hidden="true" />
+              <span>{says}</span>
             </li>
           ))}
         </ul>
@@ -241,47 +312,13 @@ export function Hero() {
           <Link to="/resume" className="link">
             <span className="sweep is-on">My resume</span>
           </Link>
+          <button type="button" className="link" onClick={toggleSong}>
+            {playing ? <Square size={16} fill="currentColor" aria-hidden="true" /> : <Music size={18} aria-hidden="true" />}
+            <span className="sweep is-on">{playing ? "Stop playing" : "Play this page"}</span>
+          </button>
         </div>
       </div>
 
-      {/* Always here, so a screen reader hears it when the words appear. */}
-      <div className={`hero-found ${dark ? "is-dark" : ""}`} role="status">
-        {dark && (
-          <>
-            <span className="hero-dots" aria-hidden="true">
-              {SIGNS.map((s) => (
-                <i key={s.id} className={found.includes(s.id) ? "is-on" : ""} />
-              ))}
-            </span>
-            {told ? (
-              <p key="told">
-                That's all three. Now you know more about me than my resume says.{" "}
-                <Link to="/contact" state={{ subject: "I found all three" }} className="sweep is-on">
-                  Tell me you found them
-                </Link>
-              </p>
-            ) : (
-              <p key={last}>
-                {sign ? (
-                  <>
-                    <span className="hero-says">{sign.says}</span>
-                    <span className="hero-left" aria-hidden="true">
-                      {["That's all of them.", "One more to find.", "Two more to find."][SIGNS.length - found.length]}
-                    </span>
-                  </>
-                ) : touch ? (
-                  "The lights are off. Slide or tap across the wall to find three things about me."
-                ) : (
-                  "The lights are off and you have the torch. Three things about me are hidden on this wall."
-                )}
-              </p>
-            )}
-            <span className="sr-only">
-              Found {found.length} of {SIGNS.length}
-            </span>
-          </>
-        )}
-      </div>
     </section>
   );
 }

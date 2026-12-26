@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 import { useLocation } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
 import { useReducedMotionPref } from "../../hooks/useCapabilities";
+import { SLEEP_EVENT } from "../../lib/song";
 import { FLIGHT_EVENT, SEAT_EVENT, knock, solids, type Flight, type Solid } from "../../lib/aion/flight";
 import { AionFace } from "./AionFace";
 
@@ -297,6 +298,12 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
       }, NAP);
     };
 
+    /** The whole site sleeps, so Aion does too. */
+    const doze = (e: Event) => {
+      if (!(e as CustomEvent<boolean>).detail) return awake();
+      if (mode === "seat" || mode === "corner") mood("asleep");
+    };
+
     /** A tap in the air knocks it back up, away from the finger. */
     const bat = (from: number) => {
       if (mode !== "fly" && mode !== "hop") return false;
@@ -458,6 +465,7 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
     window.addEventListener("resize", lay);
     window.addEventListener(SEAT_EVENT, carried);
     window.addEventListener("keydown", awake);
+    window.addEventListener(SLEEP_EVENT, doze);
     return () => {
       cancelAnimationFrame(frame);
       frame = -1;
@@ -476,6 +484,7 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
       window.removeEventListener("resize", lay);
       window.removeEventListener(SEAT_EVENT, carried);
       window.removeEventListener("keydown", awake);
+      window.removeEventListener(SLEEP_EVENT, doze);
     };
   }, [pathname, still, launcher, say]);
 

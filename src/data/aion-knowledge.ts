@@ -111,8 +111,13 @@ export const AION_TOPICS: AionTopic[] = [
   },
   {
     id: "lights",
-    match: [/\b(lights?|torch|lamp|switch)\b.*\b(on|off|wall|find|hidden|work|do|for)\b/, /\bturn (on|off)\b.*\blights?\b/, /\bhidden\b/, /\beaster ?eggs?\b/, /\b(three|five|six) (things|signs|facts)\b/, /\bdark (mode|theme)\b/],
-    answer: () => ({ text: "Press the light switch on the homepage wall. The whole site goes dark and your pointer, or your finger, becomes a torch. Three things about Varsha are hidden on that wall, and I'm not telling you where.", links: [{ label: "To the wall", to: "/" }] }),
+    match: [/\b(lights?|torch|lamp|switch)\b.*\b(on|off|wall|find|hidden|work|do|for)\b/, /\bturn (on|off)\b.*\blights?\b/, /\bhidden\b/, /\beaster ?eggs?\b/, /\bdark (mode|theme)\b/],
+    answer: () => ({ text: "Press the light switch on the homepage wall. The whole site goes dark and your pointer, or your finger, becomes a torch. Try it on the gold letters and the three signs.", links: [{ label: "To the wall", to: "/" }] }),
+  },
+  {
+    id: "song",
+    match: [/^(?!.*\bfavou?rite\b).*\b(play|make|record|the|this|your) (a |some )?(song|music|tune|sounds?|melody)\b/, /\bplay (this|the) (page|site|website)\b/, /\basleep\b/],
+    answer: () => ({ text: "Press “Play this page” on the homepage or at the bottom of most pages. Then the headlines, frames, bulbs and blocks each play a note, and you can record a tune. Leave the site alone for 45 seconds and it falls asleep, humming your tune." }),
   },
   {
     id: "throw",
@@ -465,7 +470,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "site",
     match: [/\b(this|the|your) (web ?site|site|portfolio)\b/, /\bhave an? (portfolio|web ?site)\b/, /\bportfolio\b.*\b(built|made|work)/, /\bhow was this (built|made)\b/, /^who (made|built|created|designed|coded) this\b/],
-    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the shelf on About and the brass stand on Work, and Matter.js makes the blocks on About fall. The switch on the homepage wall really turns the lights off, and the torch finds three things hidden there.", links: [{ label: "Homepage", to: "/" }] }),
+    answer: () => ({ text: "This portfolio is built with React, TypeScript and Vite. Motion moves things, Three.js draws the letters on the homepage wall, the shelf on About and the brass stand on Work, and Matter.js makes the blocks on About fall. The switch on the homepage wall really turns the lights off.", links: [{ label: "Homepage", to: "/" }] }),
   },
   {
     id: "hard",
@@ -544,7 +549,7 @@ export const AION_TOPICS: AionTopic[] = [
   {
     id: "games",
     match: [/\bgam(e|es|ing)\b/],
-    answer: () => ({ text: "There's no big game here, but there are things to play with: the shelf and the blocks on About, the toy at the top of every project page, and the old television on the page for wrong addresses. You can throw me too. The closest project is LunaOps, a lunar rover you drive across 3D terrain in the browser, built with Three.js.", links: [{ label: "Open LunaOps", to: "/work/lunaops" }] }),
+    answer: () => ({ text: "There's no big game here, but there are things to play with: the whole site as an instrument, the letters on the homepage wall, which can be pulled off and thrown, the shelf and the blocks on About, the toy at the top of every project page, and the old television on the page for wrong addresses. You can throw me too. The closest project is LunaOps, a lunar rover you drive across 3D terrain in the browser, built with Three.js.", links: [{ label: "Open LunaOps", to: "/work/lunaops" }] }),
   },
   {
     id: "projects",

@@ -12,7 +12,7 @@
 .skills-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .skills-front { z-index: 2; }
 .skills-pool { position: absolute; left: -620px; top: -620px; width: 1240px; height: 1240px; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 252, 240, 0.62), rgba(255, 250, 232, 0.24) 45%, transparent); }
-[data-theme="dark"] .skills-pool { background: radial-gradient(closest-side, rgb(var(--glow) / 0.24), rgb(var(--glow) / 0.09) 45%, transparent); }
+[data-theme="dark"] .skills-pool { background: radial-gradient(closest-side, rgb(var(--glow) / 0.55), rgb(var(--glow) / 0.22) 45%, transparent); }
 
 .skills-head { position: absolute; z-index: 4; left: var(--edge); top: clamp(26px, 5svh, 48px); pointer-events: none; }
 .skills-head h2 { font-size: clamp(2.5rem, min(4.7vw, 8.4svh), 4.5rem); white-space: nowrap; }

@@ -23,7 +23,7 @@
   background: radial-gradient(closest-side, rgba(255, 249, 232, 0.88), rgba(255, 244, 220, 0.5) 40%, rgba(255, 242, 214, 0.14) 74%, transparent);
   opacity: 0; transition: opacity 240ms;
 }
-[data-theme="dark"] .path-pool::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.34), rgb(var(--glow) / 0.16) 42%, rgb(var(--glow) / 0.06) 74%, transparent); }
+[data-theme="dark"] .path-pool::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.62), rgb(var(--glow) / 0.34) 42%, rgb(var(--glow) / 0.12) 74%, transparent); }
 .path-pool.is-on::before { opacity: 0.86; }
 /* The one that is happening now is the brightest. */
 .path-pool:first-child { --wide: 940px; --high: 600px; }

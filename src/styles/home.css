@@ -26,7 +26,7 @@
 }
 [data-theme="dark"] .wall-light i {
   left: -380px; top: -380px; width: 760px; height: 760px;
-  background: radial-gradient(closest-side, rgb(var(--glow) / 0.26), rgb(var(--glow) / 0.15) 45%, rgb(var(--glow) / 0.04) 74%, transparent);
+  background: radial-gradient(closest-side, rgb(var(--glow) / 0.5), rgb(var(--glow) / 0.28) 45%, rgb(var(--glow) / 0.08) 74%, transparent);
 }
 /* A brass picture rail, where one paint ends and the other begins. */
 .wall-rail {
@@ -91,7 +91,7 @@
 .hung-glint { position: absolute; inset: -20% 0; background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.34) 38%, rgba(255, 255, 255, 0.1) 52%, transparent 53%, transparent 57%, rgba(255, 255, 255, 0.2) 58%, transparent 66%); opacity: 0.8; }
 [data-theme="dark"] .hung-glint { opacity: calc(var(--near, 0) * 0.5); }
 .hung-dim { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(30, 8, 14, 0.3), inset 3px 7px 12px rgba(30, 8, 14, 0.4); }
-[data-theme="dark"] .hung-dim { background: linear-gradient(rgba(8, 10, 14, 0), rgba(8, 10, 14, 0.5)); transition: opacity 260ms; }
+[data-theme="dark"] .hung-dim { background: linear-gradient(rgba(20, 2, 6, 0), rgba(20, 2, 6, 0.3)); transition: opacity 260ms; }
 [data-theme="dark"] .hung > a:is(:hover, :focus-visible) .hung-dim { opacity: 0.25; }
 
 /* The lamp over a picture. By night they are all on, by day the one you look at. */
@@ -107,7 +107,7 @@
 .hung > a:is(:hover, :focus-visible) :is(.hung-glow, .hung-lamp::before) { opacity: 1; }
 .hung > a:is(:hover, :focus-visible) .hung-lamp::before, .hung > a:is(:hover, :focus-visible) .hung-close::after { opacity: 1; }
 [data-theme="dark"] .hung-lamp::before { opacity: 1; }
-[data-theme="dark"] .hung-glow { opacity: 0.5; background: radial-gradient(50% 50% at 50% 34%, rgb(var(--glow) / 0.5), rgb(var(--glow) / 0.2) 46%, transparent 78%); }
+[data-theme="dark"] .hung-glow { opacity: 0.5; background: radial-gradient(50% 50% at 50% 34%, rgba(255, 206, 140, 0.42), rgba(255, 206, 140, 0.16) 46%, transparent 78%); }
 .hung > a:is(:hover, :focus-visible) .hung-close { scale: 1.045; }
 .hung > a:active .hung-close { scale: 1.02; }
 .hung-solid { position: absolute; inset: 0; pointer-events: none; }

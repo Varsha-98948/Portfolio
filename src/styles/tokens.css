@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Claret, gold and pale blue on warm paper. By day claret does the talking. By night the walls are ink blue, words are ivory, the wood is walnut and brass is the only bright thing.
+   Claret, gold and pale blue on warm paper. By day claret does the talking. By night the same rooms are deep wine red like an old theatre, with gold lettering and petrol blue between them.
    ========================================================================== */
 :root,
 [data-theme="light"] {
@@ -35,37 +35,39 @@
 }
 
 [data-theme="dark"] {
-  --bg: #0e1116;
-  --surface: #1c212a;
-  --sink: #090b0f;
-  --field: #232a35;
-  --ink: #f2ebe0;
-  --ink-2: #c5c1ba;
-  --ink-3: #9a9a9b;
-  --line: rgba(242, 235, 224, 0.13);
-  --line-2: rgba(242, 235, 224, 0.36);
+  --bg: #34080f;
+  --surface: #4f1420;
+  --sink: #24050b;
+  --field: #54151f;
+  --ink: #fff0de;
+  --ink-2: #ecd2c5;
+  --ink-3: #cfa79d;
+  --line: rgba(255, 240, 222, 0.15);
+  --line-2: rgba(255, 240, 222, 0.4);
 
-  --hot: #d9b071;
-  --pop: #cf6a78;
-  --lamp: #d9b071;
-  --action: #f2ebe0;
-  --action-ink: #15181e;
-  --action-hover: #d9b071;
-  --action-hover-ink: #15181e;
+  --hot: #ffbe5c;
+  --pop: #ffbe5c;
+  --lamp: #ffbe5c;
+  --action: #ffbe5c;
+  --action-ink: #2b070d;
+  --action-hover: #fff0de;
+  --action-hover-ink: #2b070d;
 
-  --deep: #32131d;
-  --deep-ink: #f2ebe0;
-  --deep-ink-2: #cfc0bd;
-  --deep-line: rgba(242, 235, 224, 0.22);
-  --deep-hot: #d9b071;
+  --deep: #0c3138;
+  --deep-ink: #fff0de;
+  --deep-ink-2: #c3d3cf;
+  --deep-line: rgba(255, 240, 222, 0.26);
+  --deep-hot: #ffbe5c;
 
-  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 50px -20px rgba(0, 0, 0, 0.8);
-  --focus: #d9b071;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 50px -20px rgba(16, 0, 4, 0.85);
+  --focus: #ffbe5c;
 
-  --trim-hi: #3b4452;
-  --trim: #2a313c;
-  --trim-lo: #171b22;
-  --glow: 255 214 164;
+  --night: #3a0913;
+  --trim-hi: #73303a;
+  --trim: #511a24;
+  --trim-lo: #22050a;
+  /* What a lamp makes of the wall. */
+  --glow: 206 44 52;
 }
 
 :root {

@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AionLite } from "./components/aion/AionLite";
+import { Asleep } from "./components/Asleep";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
 import { ScrollReset } from "./components/ScrollReset";
+import { SongGate } from "./components/song/SongGate";
 import { FavoritesProvider } from "./context/FavoritesContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { HomePage } from "./pages/HomePage";
@@ -96,6 +98,8 @@ export default function App() {
         </main>
         <Footer />
         <AionLite />
+        <Asleep />
+        <SongGate />
       </FavoritesProvider>
     </ThemeProvider>
   );

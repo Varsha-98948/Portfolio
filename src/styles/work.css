@@ -38,7 +38,7 @@
 }
 .spiral-pool::after, .spiral-floor i { content: ""; position: absolute; background: var(--pa); transition: background-color 700ms var(--ease); }
 .spiral-pool::after { inset: 14%; opacity: 0.18; -webkit-mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.5) 45%, transparent); mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.5) 45%, transparent); }
-[data-theme="dark"] .spiral-pool { background: radial-gradient(closest-side, rgb(var(--glow) / 0.3), rgb(var(--glow) / 0.16) 38%, rgb(var(--glow) / 0.06) 68%, transparent); }
+[data-theme="dark"] .spiral-pool { background: radial-gradient(closest-side, rgb(var(--glow) / 0.6), rgb(var(--glow) / 0.34) 38%, rgb(var(--glow) / 0.12) 68%, transparent); }
 [data-theme="dark"] .spiral-pool::after { opacity: 0.05; }
 [data-theme="dark"] .spiral-floor i { opacity: 0.09; }
 
@@ -69,7 +69,7 @@
 [data-theme="dark"] .spiral-floor {
   background:
     linear-gradient(rgba(12, 3, 8, 0.75), transparent 9%),
-    radial-gradient(ellipse calc(2.1 * var(--u)) calc(1.6 * var(--u)) at 50% calc(2.4 * var(--u)), rgba(255, 186, 110, 0.42), rgb(var(--glow) / 0.14) 55%, transparent),
+    radial-gradient(ellipse calc(2.1 * var(--u)) calc(1.6 * var(--u)) at 50% calc(2.4 * var(--u)), rgba(255, 186, 110, 0.42), rgb(255 214 164 / 0.14) 55%, transparent),
     linear-gradient(rgba(14, 8, 16, 0.35), rgba(14, 8, 16, 0.35)),
     url("/assets/images/web/profile/desk.webp") 50% 0 / 1200px,
     #55321d;

@@ -47,6 +47,8 @@ function CaseStudy({ project }: { project: Project }) {
     style.setProperty("--header-bg", paint.field);
     style.setProperty("--header-mark", paint.accent);
     return () => {
+      // The next project may have put its own colours there already.
+      if (style.getPropertyValue("--header-bg") !== paint.field) return;
       style.removeProperty("--header-ink");
       style.removeProperty("--header-bg");
       style.removeProperty("--header-mark");

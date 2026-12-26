@@ -599,7 +599,7 @@ export function createToybox(o: Options) {
     ctx.scale(k * (1 + b.squash * 0.5), k * (1 - b.squash));
     ctx.drawImage(b.face, -b.w / 2, -b.h / 2, b.w, b.h);
     if (b.dim > 0.01) {
-      ctx.fillStyle = o.dark ? `rgba(13, 16, 22, ${b.dim * 0.66})` : `rgba(226, 196, 140, ${b.dim * 0.66})`;
+      ctx.fillStyle = o.dark ? `rgba(58, 9, 19, ${b.dim * 0.66})` : `rgba(226, 196, 140, ${b.dim * 0.66})`;
       ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
     }
     if (b.press > 0.01) {

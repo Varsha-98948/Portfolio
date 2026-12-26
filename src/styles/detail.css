@@ -18,7 +18,7 @@
   background: radial-gradient(90% 120% at 22% 0%, rgba(255, 250, 236, 0.15), rgba(255, 250, 236, 0.04) 52%, transparent 74%), linear-gradient(transparent 60%, rgba(30, 8, 12, 0.14));
 }
 [data-theme="dark"] .case-hero::before {
-  background: radial-gradient(56% 62% at 50% 64%, rgb(var(--glow) / 0.2), rgb(var(--glow) / 0.06) 56%, transparent 78%), radial-gradient(70% 80% at 50% 62%, transparent 30%, rgba(10, 8, 10, 0.34) 100%);
+  background: radial-gradient(56% 62% at 50% 64%, rgb(255 214 164 / 0.2), rgb(255 214 164 / 0.06) 56%, transparent 78%), radial-gradient(70% 80% at 50% 62%, transparent 30%, rgba(10, 8, 10, 0.34) 100%);
 }
 .case-hero .icon-btn.heart:hover { color: var(--pi); }
 
@@ -51,7 +51,7 @@
   content: ""; position: absolute; z-index: -1; left: calc(50% - 1100px); top: -200px; width: 1700px; height: 1200px; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 249, 236, 0.8), rgba(255, 246, 228, 0.42) 40%, rgba(255, 244, 224, 0.1) 74%, transparent);
 }
-[data-theme="dark"] .case-wall::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.12), transparent); }
+[data-theme="dark"] .case-wall::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.5), transparent); }
 
 .case-story { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr); gap: clamp(28px, 4vw, 60px) clamp(36px, 7vw, 120px); }
 .case-lead { max-width: 26em; font-weight: 520; font-size: clamp(1.3rem, 2.05vw, 1.95rem); line-height: 1.38; letter-spacing: -0.01em; }
@@ -136,7 +136,7 @@
 }
 [data-theme="dark"] .case-desk { --desk: #4c2d1b; }
 .case-desk::before { content: ""; position: absolute; z-index: -1; right: calc(50% - min(50vw, 700px) - 260px); top: -160px; width: 1240px; height: 1180px; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 250, 236, 0.6), rgba(255, 246, 226, 0.26) 48%, transparent); }
-[data-theme="dark"] .case-desk::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.36), rgb(var(--glow) / 0.12) 52%, transparent); }
+[data-theme="dark"] .case-desk::before { background: radial-gradient(closest-side, rgb(255 214 164 / 0.36), rgb(255 214 164 / 0.12) 52%, transparent); }
 .case-desk-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px clamp(36px, 6vw, 100px); align-items: start; }
 
 /* Blocks lying flat, seen from above. */

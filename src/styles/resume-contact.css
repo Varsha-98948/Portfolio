@@ -15,7 +15,7 @@
   content: ""; display: block; position: sticky; z-index: -1; top: -520px; width: 1700px; height: 1700px; margin: -650px 0 -1050px calc(50% + min(50vw, 700px) - 1280px); pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 249, 236, 0.86), rgba(255, 246, 228, 0.5) 34%, rgba(255, 244, 224, 0.14) 70%, transparent);
 }
-[data-theme="dark"] .resume::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.22), rgb(var(--glow) / 0.1) 40%, rgb(var(--glow) / 0.05) 70%, transparent); }
+[data-theme="dark"] .resume::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.6), rgb(var(--glow) / 0.32) 40%, rgb(var(--glow) / 0.1) 70%, transparent); }
 
 .resume-room { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 9); column-gap: 24px; }
 .resume-head { position: sticky; top: calc(var(--header) + clamp(16px, 3.4vh, 34px)); align-self: start; padding-top: clamp(0px, 5svh, 56px); }
@@ -186,12 +186,12 @@
   position: relative; isolation: isolate; overflow: clip; min-height: 100svh; padding: calc(var(--header) + clamp(24px, 5vh, 60px)) 0 clamp(64px, 8vw, 120px);
   background: url("/assets/images/web/profile/desk.webp") 50% 0 / 1200px, var(--desk); background-blend-mode: soft-light;
 }
-[data-theme="dark"] .contact { --desk: #4c2d1b; }
+[data-theme="dark"] .contact { --desk: #5c2a1b; }
 .contact::before {
   content: ""; position: absolute; z-index: -1; right: calc(50% - min(50vw, 700px) - 260px); top: -160px; width: 1240px; height: 1180px; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 250, 236, 0.66), rgba(255, 246, 226, 0.3) 48%, transparent);
 }
-[data-theme="dark"] .contact::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.4), rgb(var(--glow) / 0.14) 52%, transparent); }
+[data-theme="dark"] .contact::before { background: radial-gradient(closest-side, rgb(255 214 164 / 0.4), rgb(255 214 164 / 0.14) 52%, transparent); }
 [data-theme="dark"] .contact::after { content: ""; position: absolute; z-index: -2; inset: 0; background: linear-gradient(90deg, rgba(9, 11, 15, 0.6), rgba(9, 11, 15, 0.3) 45%, rgba(9, 11, 15, 0.5)); }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(36px, 5.4vw, 92px); align-items: start; }
 .contact header { padding-top: clamp(0px, 3vh, 34px); }
