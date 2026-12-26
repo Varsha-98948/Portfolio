@@ -46,15 +46,15 @@ export const LOOKS: Record<"light" | "dark", Look> = {
     ring: "#fffaf0",
   },
   dark: {
-    paint: [{ face: "#a82a4b", ink: "#ffeadb" }, blue, { face: "#6d2a4a", ink: "#ffd08a" }, gold, cream, paper],
-    floor: ["#6d3036", "#4a1c28"],
+    paint: [{ face: "#86243d", ink: "#f7e6da" }, { face: "#8fb0c4", ink: "#141a24" }, { face: "#2f3d52", ink: "#ecd2a2" }, { face: "#c9964a", ink: "#23160c" }, { face: "#eadfca", ink: "#7a1f36" }, paper],
+    floor: ["#74482b", "#4a2b19"],
     gap: "rgba(12, 2, 8, 0.55)",
-    skirt: ["#6b3044", "#3a1424"],
-    plate: { face: "#8a2743", ink: "#ffeadb" },
+    skirt: ["#3b4452", "#171b22"],
+    plate: { face: "#6b4227", ink: "#fff1d8" },
     shadow: 0.62,
-    dusk: "14, 3, 10",
+    dusk: "8, 10, 14",
     far: 0.56,
-    ring: "#ffe2a8",
+    ring: "#f0dcb4",
   },
 };
 

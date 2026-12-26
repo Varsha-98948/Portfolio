@@ -17,7 +17,8 @@
 [data-theme="dark"] .town-paper { background-color: #f3e3c8; }
 /* A brass pin holds it. */
 .town-paper::before { content: ""; position: absolute; left: 50%; top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff0c0, #d6a044 45%, #7d4f18); box-shadow: 3px 6px 5px -1px rgba(40, 20, 8, 0.5); }
-.town-paper li { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px; min-height: clamp(30px, 4.1svh, 40px); border-bottom: 1.5px solid rgba(42, 20, 8, 0.13); font-size: 0.98rem; font-weight: 560; line-height: 1.2; }
+.town-paper h2 { margin: 0 0 4px; font-size: 1.42rem; line-height: 1.15; }
+.town-paper li { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 12px; min-height: clamp(34px, 5svh, 46px); border-bottom: 1.5px solid rgba(42, 20, 8, 0.13); font-size: 0.98rem; font-weight: 560; line-height: 1.2; }
 .town-paper li:last-child { border: 0; }
 .town-paper b { display: grid; place-items: center; flex: none; width: 25px; height: 25px; border-radius: 50%; font-family: var(--display); font-weight: 400; font-size: 1rem; line-height: 1; padding-top: 1px; background: var(--van); color: var(--on, #2a1408); transition: background-color 240ms; }
 .town-paper [data-van="red"] { --van: #a8233f; --on: #fff3df; }
@@ -37,5 +38,6 @@
 .is-phone .town-map { inset: 0 0 auto; height: calc(100% - 262px); }
 .is-phone .town-map canvas { scroll-margin-right: 0; scroll-margin-bottom: 6px; }
 .is-phone .town-paper { left: var(--gutter); right: var(--gutter); top: auto; bottom: 52px; width: auto; padding: 10px 18px 0; rotate: -0.6deg; }
+.is-phone .town-paper h2 { font-size: 1.25rem; }
 .is-phone .town-paper li { min-height: 25px; font-size: 0.95rem; }
 .is-phone .town-paper b { width: 21px; height: 21px; font-size: 0.86rem; }

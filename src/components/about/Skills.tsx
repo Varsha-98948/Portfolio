@@ -57,6 +57,12 @@ export function Skills() {
     const note = say.current!;
     let gone = false;
     let box: Toybox | null = null;
+    /** Moves the page only as far as it takes to see what was built, so the buttons stay where they are if they can. */
+    const show = () => {
+      const up = rise.current!.getBoundingClientRect().top - 74;
+      const down = sign.current!.getBoundingClientRect().bottom - window.innerHeight;
+      if (up < 0 || down > 0) window.scrollBy({ top: up < 0 ? up : down, behavior: still ? "instant" : "smooth" });
+    };
     // The blocks, their logos and the physics are only fetched when someone gets near them.
     const near = new IntersectionObserver(
       ([entry]) => {
@@ -78,8 +84,7 @@ export function Skills() {
               onBuilt: (slug) => {
                 setBuilt(slug);
                 if (!slug) return setWanted(null);
-                const r = sign.current!.getBoundingClientRect();
-                if (r.top < 62 || r.bottom > window.innerHeight) sign.current!.scrollIntoView({ block: "end", behavior: still ? "instant" : "smooth" });
+                show();
               },
             });
             box.choose(now.current.skill ?? "");
@@ -149,8 +154,6 @@ export function Skills() {
     setBuilt(null);
     setWanted(next);
     toybox.current?.build(next);
-    // On a low screen the plate may be above what is in view.
-    if (next && sign.current!.getBoundingClientRect().top < 200) stage.current!.scrollIntoView({ block: "start", behavior: still ? "instant" : "smooth" });
   };
   const toss = () => {
     if (!toybox.current) return;
@@ -230,10 +233,16 @@ export function Skills() {
       </div>
 
       <div ref={say} className="skills-say" aria-live="polite">
-        {skill ? (
+        {done ? (
+          <>
+            <p className="skills-name">{done.name}</p>
+            <p className="skills-note is-long">{done.description}</p>
+            <p className="skills-note is-short">{done.noun}.</p>
+          </>
+        ) : skill ? (
           <>
             <p className="skills-name">{skill}</p>
-            <p className="skills-note">{SKILL_NOTES[skill] ?? "Part of my toolkit"}</p>
+            <p className="skills-note">{SKILL_NOTES[skill]}</p>
             {used.length > 0 && (
               <p className="skills-where">
                 {skill === "GitHub" ? "Keeps the source of " : "Used in "}

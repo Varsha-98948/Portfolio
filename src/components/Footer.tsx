@@ -14,16 +14,22 @@ const BOARDS = Array.from({ length: 41 }, (_, i) => {
   return `M${1200 + x} 0L${1200 + x * 1.32} 60`;
 }).join("");
 
-/** Every page ends at the foot of the wall: the skirting board, a strip of floor and what is left to say. */
+/** Home and About end at the foot of their wall. Everywhere else a floor or a desk is already there. */
 export function Footer() {
   /** The contact page already shows all of these. */
-  const shown = useLocation().pathname !== "/contact";
+  const at = useLocation().pathname;
+  const shown = at !== "/contact";
+  const wall = at === "/" || at === "/about";
   return (
     <footer className="site-footer">
-      <div className="footer-wall" />
-      <svg className="footer-floor" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
-        <path d={BOARDS} />
-      </svg>
+      {wall && (
+        <>
+          <div className="footer-wall" />
+          <svg className="footer-floor" viewBox="0 0 2400 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d={BOARDS} />
+          </svg>
+        </>
+      )}
       <div className="footer-step">
         <div className="wrap">
           {shown && <nav aria-label="Elsewhere">

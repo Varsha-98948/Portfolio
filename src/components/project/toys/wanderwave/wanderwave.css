@@ -32,6 +32,7 @@
   transform: translate(calc(var(--u) * var(--deep) * 5), calc(var(--u) * var(--deep) * 4)) rotate(calc(var(--tilt) * 0.55));
 }
 .trip-card[data-held] { z-index: 40 !important; cursor: grabbing; }
+.trip-card[data-held] > span { scale: 1.03; }
 .trip-card[aria-hidden="true"] { pointer-events: none; }
 .trip-card[data-at="map"] { --lift: trip-away; transform: translate(calc(var(--u) * (var(--mx) + var(--px) * 0.73)), calc(var(--u) * (var(--my) + 170 + var(--py) * 0.73 - 4))) rotate(var(--tilt)) scale(var(--small)); }
 /* A small card is still easy to hit. */
@@ -48,7 +49,7 @@
 .trip-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255, 255, 255, 0.26), transparent 34%), linear-gradient(136deg, transparent 93.2%, rgba(90, 40, 30, 0.34) 93.6%, rgba(255, 248, 232, 0.5) 94.4%, transparent 97%); }
 .trip-front b { position: absolute; left: calc(var(--u) * 36); top: calc(var(--u) * 26); font-family: var(--display); font-weight: 400; font-size: max(17px, var(--u) * 46); line-height: 1; color: #fff8e8; text-shadow: 0 1px 1px rgba(80, 16, 36, 0.75), 0 2px 10px rgba(70, 16, 36, 0.6); }
 .trip-card[data-at="map"] .trip-front b { opacity: 0; transition: opacity 200ms 300ms; }
-.trip-back b { position: absolute; left: 7%; top: 0; bottom: 0; width: 47%; display: flex; align-items: center; text-align: left; font-family: var(--display); font-weight: 400; font-size: max(16px, var(--u) * 37); line-height: 1.12; }
+.trip-back b { position: absolute; left: 7%; top: 0; bottom: 0; width: 47%; display: flex; align-items: center; text-align: left; font-family: var(--display); font-weight: 400; font-size: max(16px, var(--u) * 35); line-height: 1.14; }
 .trip-back::before { content: ""; position: absolute; left: 58%; top: 9%; bottom: 9%; border-left: 1.5px solid rgba(71, 16, 45, 0.45); }
 /* Where an address would go. */
 .trip-back::after { content: ""; position: absolute; left: 63%; right: 7%; bottom: 13%; height: 34%; background: repeating-linear-gradient(transparent 0 calc(33.3% - 1.5px), rgba(71, 16, 45, 0.42) calc(33.3% - 1.5px) 33.3%); }

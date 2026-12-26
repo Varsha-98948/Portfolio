@@ -4,8 +4,8 @@ import { art, piece } from "./sprite";
 import { createMachine, CUTS, JOBS, SHEET, type Machine } from "./triggerly/machine";
 import "./triggerly/triggerly.css";
 
-export const hint = "Press one of these to say it just happened";
-export const means = "Triggerly notices, does the job by itself and writes down how it went.";
+export const hint = "Press a button";
+export const means = "When one thing happens, Triggerly does the next one and notes how it went.";
 export const load = () => art(["triggerly-parts"]);
 
 interface Run {

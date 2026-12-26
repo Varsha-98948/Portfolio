@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Radiation, Thermometer } from "lucide-react";
 import type { ToyProps } from "./index";
 import { createDrive, luna, type Drive } from "./lunaops/drive";
 import "./lunaops/lunaops.css";
 
 export const hint = "Press the ground to send the rover there";
-export const means = "It finds its own way, and steep ground costs it power.";
+export const means = "It drives there by itself, and climbing costs it power.";
 export const load = luna;
 
 const PLACES = [
-  { id: "maintenance", name: "Maintenance" },
-  { id: "research", name: "Research" },
-  { id: "inspection", name: "Inspection" },
+  { id: "maintenance", name: "Maintenance", done: "Battery charged" },
+  { id: "research", name: "Research", done: "Rock sample taken" },
+  { id: "inspection", name: "Inspection", done: "Module inspected" },
 ];
 
 /** A rover on a strip of moon. Slopes tilt it, slow it down and cost it battery. */
@@ -22,7 +22,10 @@ export default function LunaOpsToy({ still, dark }: ToyProps) {
   const drive = useRef<Drive | null>(null);
   const night = useRef(dark);
   const [battery, setBattery] = useState(100);
+  const [weather, setWeather] = useState([0, 0]);
   const [been, setBeen] = useState<string[]>([]);
+  /** The station it is parked at. */
+  const [at, setAt] = useState<string | null>(null);
 
   useEffect(() => {
     drive.current = createDrive({
@@ -30,7 +33,11 @@ export default function LunaOpsToy({ still, dark }: ToyProps) {
       rover: rover.current!,
       signs: signs.current,
       onBattery: setBattery,
-      onArrive: (id) => setBeen((b) => (b.includes(id) ? b : [...b, id])),
+      onArrive: (id) => {
+        setAt(id);
+        if (id) setBeen((b) => (b.includes(id) ? b : [...b, id]));
+      },
+      onWeather: (heat, rays) => setWeather([heat, rays]),
       still,
       dark: night.current,
     });
@@ -67,14 +74,29 @@ export default function LunaOpsToy({ still, dark }: ToyProps) {
         >
           <ArrowLeft size={16} aria-hidden="true" />
           {been.includes(p.id) && <Check size={16} aria-hidden="true" />}
-          <span className="luna-to">Drive to</span> {p.name}
+          {p.id === at ? p.done : <><span className="luna-to">Drive to</span> {p.name}</>}
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       ))}
-      <p className="luna-battery" style={{ ["--at" as string]: battery / 100 }} data-low={battery < 25 || undefined}>
-        <i aria-hidden="true" />
-        <span className="sr-only">Battery </span>
-        {battery}%
+      <ul className="luna-gauges">
+        <li className="luna-battery" style={{ ["--at" as string]: battery / 100 }} data-low={battery < 25 || undefined}>
+          <i aria-hidden="true" />
+          <span className="sr-only">Battery </span>
+          {battery}%
+        </li>
+        <li>
+          <Thermometer size={18} aria-hidden="true" />
+          <span className="sr-only">Temperature </span>
+          {weather[0]} °C
+        </li>
+        <li>
+          <Radiation size={18} aria-hidden="true" />
+          <span className="sr-only">Radiation </span>
+          {weather[1]} µSv/h
+        </li>
+      </ul>
+      <p className="sr-only" role="status">
+        {PLACES.find((p) => p.id === at)?.done}
       </p>
     </div>
   );

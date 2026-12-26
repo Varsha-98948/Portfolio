@@ -4,12 +4,12 @@ import { makeStage, picture, pull as ease, spring, type Stage } from "../stage";
 
 const SPRITES = "/assets/images/web/toys/braviaboost";
 /** The kinds of thing the toolkit switches off, and the three that BraviaBoost refuses to touch. */
-export const PLUGS: { name: string; stays?: boolean }[] = [{ name: "Ads" }, { name: "Tracking" }, { name: "Promos" }, { name: "Extras" }, { name: "HDMI", stays: true }, { name: "Tuner", stays: true }, { name: "Casting", stays: true }];
+export const PLUGS: { name: string; stays?: boolean }[] = [{ name: "Ads" }, { name: "Tracking" }, { name: "Old apps" }, { name: "Old menu" }, { name: "HDMI", stays: true }, { name: "Tuner", stays: true }, { name: "Casting", stays: true }];
 /** What the four tiles on the home screen open: films, music, photos, games. Drawn in a box of 24. */
 const APPS = ["M8 5l11 7-11 7z", "M9 18a3 3 0 1 1-2-2.8V5l12-2v12a3 3 0 1 1-2-2.8V7.500L9 9z", "M3 19l6-9 4 6 3-4 5 7zM17 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z", "M7 8h10a5 5 0 0 1 0 10l-3-3h-4l-3 3A5 5 0 0 1 7 8z"].map((d) => new Path2D(d));
 
 /** Pixels to a unit on each sheet. Everything is seen from 20 degrees above. */
-const TV_UNIT = 130, PLUG_UNIT = 150;
+const TV_UNIT = 130;
 const [TALL, OUT] = [Math.cos(0.349), Math.sin(0.349)];
 const TV: Cut = [1, 1, 600, 349, 280, 141];
 const BOARD: Cut = [1, 352, 867, 167, 391, -2];
@@ -126,7 +126,7 @@ export function createSet({ canvas, spots, out, still, dark }: Parts): Televisio
     const tw = w * 0.185, th = tw * 0.56, gap = w * 0.035, x0 = (w - tw * 4 - gap * 3) / 2, y0 = h * 0.5;
     css(ctx, x0 - gap * 0.7, y0 - gap * 0.7, tw * 4 + gap * 4.4, th + gap * 1.4, gap, "#1a1113");
     for (let r = 0; r < 2; r++)
-      TILES.forEach((c, i) => {
+      TILES.forEach((_, i) => {
         ctx.globalAlpha = r ? 0.5 : 1;
         css(ctx, x0 + i * (tw + gap), y0 + r * (th + gap * 2.1), tw, th, gap * 0.4, TILES[r ? 3 - i : i]);
         if (r || (mark.at === i && moving && inUse() > 1)) return;

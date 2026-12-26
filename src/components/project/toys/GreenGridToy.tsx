@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { ToyProps } from "./index";
-import { createWall, wallArt, type Run, type Wall } from "./greengrid/wall";
+import { createWall, RUN, wallArt, type Run, type Wall } from "./greengrid/wall";
 import "./greengrid/greengrid.css";
 
 export const hint = "Press a dark square to solve a coding problem";
-export const means = "Each one is saved to your own GitHub, so your practice adds up.";
+export const means = "Each solution is saved to your GitHub, and longer streaks turn brighter.";
 export const load = () => wallArt(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 const STEPS: Record<string, number> = { ArrowLeft: 7, ArrowRight: -7, ArrowUp: 1, ArrowDown: -1 };
@@ -104,13 +104,19 @@ export default function GreenGridToy({ still, dark }: ToyProps) {
         />
       </div>
       {run && (
-        <p key={run.id} className="days-run" style={{ left: `clamp(100px, ${run.x}px, 100% - 100px)`, top: Math.max(8, run.y) }}>
-          {run.days} days in a row
+        <p key={run.id} className={`days-run ${run.days >= RUN ? "is-gold" : ""} ${run.y < 70 ? "is-under" : ""}`} style={{ left: `clamp(128px, ${run.x}px, min(100%, var(--ex)) - 128px)`, top: run.y }}>
+          {run.what} solved
+          {run.days >= RUN && <span>{run.days} days in a row</span>}
         </p>
       )}
+      <ol className="days-names" aria-hidden="true">
+        {[6, 5, 4, 3, 2, 1, 0].map((d) => (
+          <li key={d}>{when(d)}</li>
+        ))}
+      </ol>
       <p className="days-label">
         <b>{commits} solved</b>
-        <span>saved to your own GitHub</span>
+        <span>GitHub</span>
       </p>
       {full && (
         <button type="button" className="btn btn-solid days-again" onClick={() => wall.current?.again()}>
@@ -118,7 +124,7 @@ export default function GreenGridToy({ still, dark }: ToyProps) {
         </button>
       )}
       <p className="sr-only" aria-live="polite">
-        {run && `${run.days} days in a row`}
+        {run && `${run.what} solved, ${run.days} ${run.days === 1 ? "day" : "days"} in a row`}
       </p>
     </div>
   );

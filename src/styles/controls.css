@@ -151,8 +151,8 @@ a:hover > .sweep, button:hover > .sweep, a.sweep:hover, .sweep.is-on, a.active >
 .heart svg { overflow: visible; }
 .heart .fill { transform: translateY(100%); transition: transform 620ms var(--ease); }
 .heart.is-on .fill { transform: translateY(0); }
-.heart.is-on { color: var(--heart, var(--hot)); }
-.icon-btn.heart:hover { background: transparent; color: var(--heart, var(--hot)); border-color: currentColor; }
+.heart.is-on { color: var(--heart, var(--pop)); }
+.icon-btn.heart:hover { background: transparent; color: var(--heart, var(--pop)); border-color: currentColor; }
 
 /* ---------- Skeleton Handoff ---------- */
 .skel { position: relative; overflow: hidden; }
@@ -212,24 +212,6 @@ a:hover > .sweep, button:hover > .sweep, a.sweep:hover, .sweep.is-on, a.active >
 }
 .field.is-focus::after { transform: none; }
 
-/* ---------- Accordion Glide ---------- */
-.fold { border-top: 1.5px solid var(--line-2); }
-.fold:last-child { border-bottom: 1.5px solid var(--line-2); }
-.fold-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  width: 100%;
-  padding: 20px 0;
-  text-align: left;
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(1.35rem, 2vw, 1.75rem);
-  line-height: 1.1;
-}
-.fold-body { padding: 0 0 26px; color: var(--ink-2); max-width: 62ch; }
-
 /* ---------- small pieces ---------- */
 .chip {
   padding: 4px 12px;
@@ -249,14 +231,7 @@ a:hover > .sweep, button:hover > .sweep, a.sweep:hover, .sweep.is-on, a.active >
 }
 .status[data-kind="live"] i { background: currentColor; }
 .status[data-kind="working"] i { background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
-.dots li { position: relative; padding-left: 24px; margin-bottom: 10px; }
-.dots li::before {
-  content: "";
-  position: absolute;
-  left: 2px;
-  top: 0.55em;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--hot);
-}
+
+.copy-word { display: inline-grid; justify-items: start; }
+.copy-word > * { grid-area: 1 / 1; }
+.copy-word > [aria-hidden] { visibility: hidden; }

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Claret, gold and pale blue on warm paper. By day claret does the talking. By night the page is claret and gold does.
+   Claret, gold and pale blue on warm paper. By day claret does the talking. By night the walls are ink blue, words are ivory, the wood is walnut and brass is the only bright thing.
    ========================================================================== */
 :root,
 [data-theme="light"] {
@@ -14,6 +14,7 @@
   --line-2: rgba(42, 15, 26, 0.42);
 
   --hot: #94203f;
+  --pop: #94203f;
   --lamp: #e2a32f;
   --action: #94203f;
   --action-ink: #fff4f0;
@@ -26,46 +27,45 @@
   --deep-line: rgba(238, 244, 248, 0.22);
   --deep-hot: #f2b95c;
 
-  --cta: #94203f;
-  --cta-ink: #fdeee9;
-  --cta-line: rgba(253, 238, 233, 0.5);
-  --cta-hot: #f6c777;
-
   --shadow: 0 1px 0 rgba(42, 15, 26, 0.06), 0 20px 40px -18px rgba(42, 15, 26, 0.38);
   --focus: #94203f;
+
+  /* The wall once the lights are off, also while they are going off. */
+  --night: #191d25;
 }
 
 [data-theme="dark"] {
-  --bg: #1d0b13;
-  --surface: #2c1520;
-  --sink: #15070d;
-  --field: #3a1828;
-  --ink: #f0f5f8;
-  --ink-2: #cfbac4;
-  --ink-3: #ad949f;
-  --line: rgba(240, 245, 248, 0.14);
-  --line-2: rgba(240, 245, 248, 0.38);
+  --bg: #0e1116;
+  --surface: #1c212a;
+  --sink: #090b0f;
+  --field: #232a35;
+  --ink: #f2ebe0;
+  --ink-2: #c5c1ba;
+  --ink-3: #9a9a9b;
+  --line: rgba(242, 235, 224, 0.13);
+  --line-2: rgba(242, 235, 224, 0.36);
 
-  --hot: #f2b95c;
-  --lamp: #f2b95c;
-  --action: #f2b95c;
-  --action-ink: #2a0f1a;
-  --action-hover: #f0f5f8;
-  --action-hover-ink: #2a0f1a;
+  --hot: #d9b071;
+  --pop: #cf6a78;
+  --lamp: #d9b071;
+  --action: #f2ebe0;
+  --action-ink: #15181e;
+  --action-hover: #d9b071;
+  --action-hover-ink: #15181e;
 
-  --deep: #51182e;
-  --deep-ink: #f0f5f8;
-  --deep-ink-2: #dcc5cf;
-  --deep-line: rgba(240, 245, 248, 0.24);
-  --deep-hot: #f2b95c;
+  --deep: #32131d;
+  --deep-ink: #f2ebe0;
+  --deep-ink-2: #cfc0bd;
+  --deep-line: rgba(242, 235, 224, 0.22);
+  --deep-hot: #d9b071;
 
-  --cta: #a9cde2;
-  --cta-ink: #2a0f1a;
-  --cta-line: rgba(42, 15, 26, 0.45);
-  --cta-hot: #94203f;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 50px -20px rgba(0, 0, 0, 0.8);
+  --focus: #d9b071;
 
-  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 24px 50px -20px rgba(0, 0, 0, 0.75);
-  --focus: #f2b95c;
+  --trim-hi: #3b4452;
+  --trim: #2a313c;
+  --trim-lo: #171b22;
+  --glow: 255 214 164;
 }
 
 :root {
@@ -73,7 +73,6 @@
   --body: "Familjen", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gutter: clamp(20px, 4.4vw, 64px);
   --wrap: 1400px;
-  --space: clamp(72px, 10vw, 156px);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --fast: 180ms;
   --mid: 420ms;

@@ -18,14 +18,14 @@ import { inSentence } from "../lib/text";
 import { NotFoundPage } from "./NotFoundPage";
 
 /** The project's paint, as it looks in the room. With the lights off a pale wall is dark and its lettering glows. */
-function wallPaint({ colors: { field, ink, accent } }: Project, dark: boolean) {
+function wallPaint({ colors: { field, ink, accent, night } }: Project, dark: boolean) {
   const n = parseInt(field.slice(1), 16);
   const rgb = [n >> 16, (n >> 8) & 255, n & 255];
   const light = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
   if (!dark || light < 128) return { field, ink, accent };
   // Little light, but more colour, or it would turn to mud.
   const deep = rgb.map((c, i) => Math.round(Math.max(0, light + (c - light) * 2) * 0.24 + [6, 3, 4][i]));
-  return { field: `rgb(${deep})`, ink: `color-mix(in oklab, ${field} 72%, #fff8ec)`, accent: `color-mix(in oklab, ${accent} 52%, ${field})` };
+  return { field: night ?? `rgb(${deep})`, ink: `color-mix(in oklab, ${field} 72%, #fff8ec)`, accent: `color-mix(in oklab, ${accent} 52%, ${field})` };
 }
 
 export function ProjectDetailPage() {
@@ -102,6 +102,7 @@ function CaseStudy({ project }: { project: Project }) {
               )}
               <LiquidHeart slug={project.slug} name={project.name} labelled={!project.liveUrl} />
             </div>
+            {project.gated && <p className="case-gate">{project.gated}</p>}
           </div>
         </div>
         <ToyStage project={project} />

@@ -9,7 +9,9 @@ export const wallArt = (t: Theme) => Promise.all([picture(`${SPRITES}/greengrid-
 const ROWS = 7;
 const DAYS = 52 * ROWS;
 /** From this many days on, a run is worth mentioning. */
-const RUN = 7;
+export const RUN = 7;
+/** Well-known practice problems. */
+const PROBLEMS = ["Two Sum", "Valid Parentheses", "Climbing Stairs", "Merge Intervals", "Number of Islands", "Binary Search", "Coin Change", "Reverse Linked List", "Word Ladder", "Maximum Subarray"];
 /** The box is looked at from a little above. */
 const [RISE, DEEP] = [Math.cos((24 * Math.PI) / 180), Math.sin((24 * Math.PI) / 180)];
 
@@ -35,6 +37,8 @@ interface Card {
   fly: { x: number; y: number; t: number; wait: number; spin: number } | null;
 }
 export interface Run {
+  /** The problem that was solved, and how many days in a row that makes. */
+  what: string;
   days: number;
   x: number;
   y: number;
@@ -96,7 +100,7 @@ export function createWall({ canvas, still, dark, onCount, onRun, onFull }: Part
     while (to < DAYS - 1 && tiles[to + 1].solved) to++;
     return { from, to, days: to - from + 1 };
   };
-  const toneOf = (days: number) => (days < 3 ? 0 : days < RUN ? 1 : days < 14 ? 2 : 3);
+  const toneOf = (days: number) => (days < 3 ? 1 : days < RUN ? 2 : 3);
   const middle = (day: number) => {
     const week = Math.floor(day / ROWS);
     return { x: edge - (week + 0.5) * size, y: top + (ROWS - 1 - (day % ROWS) + 0.5) * size };
@@ -144,7 +148,7 @@ export function createWall({ canvas, still, dark, onCount, onRun, onFull }: Part
       q.glow = still ? 0 : days >= RUN ? 1 : 0;
     }
     const m = middle(day);
-    if (days >= RUN) onRun({ days, x: m.x, y: m.y - size * 0.5, id: ++runs });
+    onRun({ what: PROBLEMS[runs % PROBLEMS.length], days, x: m.x, y: m.y - size * 0.5, id: ++runs });
     cards.push({ kind: commits % 3, z: spring(0.62), y: 0, v: 0, fly: still ? null : { x: m.x, y: m.y, t: 0, wait: 0.2, spin: Math.random() < 0.5 ? -1 : 1 } });
     if (cards.length > 34) cards.shift();
     line();
@@ -162,7 +166,7 @@ export function createWall({ canvas, still, dark, onCount, onRun, onFull }: Part
       bw = Math.min(390, Math.max(200, w * 0.225));
       size = Math.min(74, (foot - 4) / ROWS);
       top = Math.max(2, (foot - size * ROWS) / 2);
-      edge = w - pad - bw - Math.min(86, w * 0.05);
+      edge = w - pad - bw - Math.max(78, Math.min(92, w * 0.06));
       box = { x: w - pad - bw / 2, y: top + size * ROWS - 30, k: bw / 2.5 };
     } else {
       size = Math.max(44, Math.min(52, w / 8));
@@ -177,6 +181,8 @@ export function createWall({ canvas, still, dark, onCount, onRun, onFull }: Part
     set("--by", box.y);
     set("--bw", bw);
     set("--tile", size);
+    set("--ex", edge);
+    set("--ey", top);
   };
 
   const put = (ctx: CanvasRenderingContext2D, img: HTMLImageElement, [sx, sy, sw, sh, fx, fy]: Cut, x: number, y: number, k: number) => ctx.drawImage(img, sx, sy, sw, sh, x - fx * k, y - fy * k, sw * k, sh * k);

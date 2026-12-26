@@ -12,7 +12,7 @@ import { MODELS, projectsWith } from "../lib/aion/match";
 import { inSentence, quote } from "../lib/text";
 import { CERTIFICATES, EDUCATION, EXPERIENCE, LEADERSHIP, PROJECTS, SELECTED_PROJECTS, SITE, SKILL_GROUPS, type Project } from "./portfolio";
 
-export interface AionTopic {
+interface AionTopic {
   id: string;
   match: RegExp[];
   /** Gets the question too, for the few answers that depend on how it was put. */
@@ -317,7 +317,7 @@ export const AION_TOPICS: AionTopic[] = [
     id: "experience",
     match: [/\bintern(s|ed|ship|ships)?\b/, /\bexperience\b(?! (with|in|of|using))/, /\b(work|job) history\b/, /\bwork(s|ed|ing)? (at|for)\b/, /\bcareer\b(?! goals?)/, /\bjobs?\b/, /\b(fresher|junior|senior|entry.?level)\b/, /\bcompan(y|ies)\b/, /\bwhere (did|has|have) (varsha|they|you) (work|intern)(ed)?\b/],
     answer: () => ({
-      text: `${EXPERIENCE.length === 3 ? "Three" : EXPERIENCE.length} internships so far:`,
+      text: `${EXPERIENCE.length === 3 ? "Three" : EXPERIENCE.length} internships:`,
       list: EXPERIENCE.map((x) => `${x.role} | ${x.organization}, ${x.period}`),
       links: [{ label: "See the full path", to: "/about#path" }],
     }),
@@ -398,7 +398,7 @@ export const AION_TOPICS: AionTopic[] = [
   { id: "backend", match: [/\bback ?-?end\b/, /\bserver ?side\b/], answer: () => ({ text: `Behind the interface: ${group("Backend and data")}.`, links: [{ label: "Skills and projects", to: "/about#skills" }] }) },
   {
     id: "strongest",
-    match: [/\b(strongest|best|favou?rite|main|primary|preferred|go-?to|most used|most comfortable|top)\b.*\b(languages?|skills?|tools?|stack|framework|tech\w*)\b/, /\b(languages?|skills?|tools?|stack|framework)\b.*\b(best|strongest|the most|prefers?)\b/],
+    match: [/^(?!.*\b(strongest|best|favou?rite|main|top)\s+(\w+\s+)?projects?\b).*\b(strongest|best|favou?rite|main|primary|preferred|go-?to|most used|most comfortable|top)\b.*\b(languages?|skills?|tools?|stack|framework|tech\w*)\b/, /\b(languages?|skills?|tools?|stack|framework)\b.*\b(best|strongest|the most|prefers?)\b/],
     answer: (q) => ({
       text: "The site doesn't rank them. Going by how many projects here each one went into, these lead:",
       list: SKILL_GROUPS.slice(0, /\blanguages?\b/.test(q) ? 1 : 3)
@@ -423,7 +423,7 @@ export const AION_TOPICS: AionTopic[] = [
   },
   {
     id: "skills",
-    match: [/\bskills?\b/, /\btech(nolog(y|ies)|nical)? ?(stack|skills?)?\b/, /\btool(s|kit)?\b/, /\bstack\b/],
+    match: [/^(?!.*\b(strongest|best|favou?rite|main|top)\s+(\w+\s+)?projects?\b).*\b(skills?|tech(nolog(y|ies)|nical)?|tool(s|kit)?|stack)\b/],
     answer: () => ({ text: "The toolkit, grouped the way the site does it:", list: SKILL_GROUPS.map((g) => `${g.title}: ${g.items.join(", ")}`), links: [{ label: "See what each one built", to: "/about#skills" }] }),
   },
   {
@@ -517,7 +517,9 @@ export const AION_TOPICS: AionTopic[] = [
     id: "best",
     match: [/\b(best|favou?rite|top|strongest|proudest|important|selected|main|featured|biggest|impressive|coolest|interesting|recommend)\b.*\b(projects?|work)/, /\bproject\b.*\b(proud|recommend)/, /where (should|do) i (start|begin)/, /\bprojects?\b.*\b(look at|see|open|try|start with|check out|read)\b.*\bfirst\b/],
     answer: (q) => ({
-      text: /favou?rite|proud/.test(q) ? "The site doesn't name a single favourite. These are the ones Varsha suggests starting with:" : "These are the ones to start with:", list: SELECTED_PROJECTS.map((p) => `${p.name}: ${inSentence(p.noun)}`), links: [{ label: "All projects", to: "/work" }] }),
+      text: /favou?rite|proud/.test(q) ? "The site doesn't name a single favourite. These are the ones Varsha suggests starting with:" : "These are the ones to start with:", 
+      // Asked for what they are made of too, it answers both at once.
+      list: SELECTED_PROJECTS.map((p) => `${p.name}: ${/\b(tech\w*|stack|tools?|languages?|built with)\b/.test(q) ? p.stack.slice(0, 4).join(", ") : inSentence(p.noun)}`), links: [{ label: "All projects", to: "/work" }] }),
   },
   {
     id: "web",

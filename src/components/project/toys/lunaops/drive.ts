@@ -32,7 +32,10 @@ interface Parts {
   rover: HTMLButtonElement;
   signs: Map<string, HTMLButtonElement>;
   onBattery: (percent: number) => void;
-  onArrive: (id: string) => void;
+  /** Parked at a station, or on the way again. */
+  onArrive: (id: string | null) => void;
+  /** What the other two gauges say: degrees, and microsieverts an hour. Made up, but always the same for the same ground. */
+  onWeather: (heat: number, rays: number) => void;
   still: boolean;
   dark: boolean;
 }
@@ -44,7 +47,7 @@ export interface Drive {
   stop: () => void;
 }
 
-export function createDrive({ canvas, rover, signs, onBattery, onArrive, still, dark }: Parts): Drive {
+export function createDrive({ canvas, rover, signs, onBattery, onArrive, onWeather, still, dark }: Parts): Drive {
   let moon: Moon | null = null;
   let night: Record<"back" | "front" | "hills", HTMLCanvasElement> | null = null;
   let art: HTMLImageElement[] = [];
@@ -66,6 +69,8 @@ export function createDrive({ canvas, rover, signs, onBattery, onArrive, still, 
   let target: number | null = null;
   let flag = 0;
   let toPlace: string | null = null;
+  let parked: string | null = null;
+  let weather = "";
   const tilt = spring(0), sink = spring(0), cam = spring(0), lift = spring(0);
   const held = new Set<string>();
   const seen = new Set<string>();
@@ -136,7 +141,9 @@ export function createDrive({ canvas, rover, signs, onBattery, onArrive, still, 
     const near = PLACES.find((p) => Math.abs(placeAt(p.at) - x) < unit * 1.5);
     if (near) {
       seen.add(near.id);
+      parked = near.id;
       onArrive(near.id);
+      if (near.id === "maintenance") battery = 100;
     }
     target = toPlace = null;
   };
@@ -306,7 +313,7 @@ export function createDrive({ canvas, rover, signs, onBattery, onArrive, still, 
       ctx.fill();
     }
     const er = earth.width / s.sharp;
-    ctx.drawImage(earth, w * (w < 700 ? 0.76 : 0.7) - left * 0.02, Math.max(6, s.h * 0.07), er, er);
+    ctx.drawImage(earth, w * (w < 700 ? 0.76 : 0.7) - left * 0.02, w < 700 ? 44 : Math.max(6, s.h * 0.07), er, er);
     strip(s, skin.hills, moon.hillsHigh, left * FAR_PACE, base - 96 * k - moon.hillsLine, moon.hills.width / (s.w + (moon.wide - s.w) * FAR_PACE + 4));
     const top = base - moon.above;
     strip(s, skin.back, moon.high, left, top);
@@ -351,6 +358,14 @@ export function createDrive({ canvas, rover, signs, onBattery, onArrive, still, 
     rover.style.height = `${unit * 1.14}px`;
     putSigns(s, left, base);
     if (Math.round(battery) !== shown) onBattery((shown = Math.round(battery)));
+    if (parked && Math.abs(placeAt(PLACES.find((p) => p.id === parked)!.at) - x) > unit * 1.7) onArrive((parked = null));
+    const share = x / moon.wide;
+    const heat = Math.round((dark ? -118 : 86) + Math.sin(share * 17) * 14 - (y / k) * 0.12);
+    const rays = Math.round(58 + Math.sin(share * 23 + 1) * 9 + (y / k) * 0.06);
+    if (`${heat} ${rays}` !== weather) {
+      weather = `${heat} ${rays}`;
+      onWeather(heat, rays);
+    }
     return moves || !onGround || vx !== 0 || target !== null || held.size > 0 || dust.length > 0;
   };
 
@@ -370,7 +385,7 @@ export function createDrive({ canvas, rover, signs, onBattery, onArrive, still, 
       const half = el.offsetWidth / 2;
       el.style.visibility = "";
       const sx = Math.min(s.w - inset - half, Math.max(inset + half, px));
-      let sy = Math.max(4, way && (px < 0 || px > s.w) ? base - 178 * k : base - h(placeAt(p.at)) - (p.tall + 0.2) * unit - 34);
+      let sy = Math.max(4, way && (px < 0 || px > s.w) ? base - (s.w < 700 ? 238 : 178) * k : base - h(placeAt(p.at)) - (p.tall + 0.2) * unit - 34);
       if (way && taken.some(([l, r, t]) => sx + half > l && sx - half < r && Math.abs(t - sy) < 52)) sy = taken.find(([l, r]) => sx + half > l && sx - half < r)![2] + 54;
       el.style.transform = `translate(${(sx - half).toFixed(1)}px, ${sy.toFixed(1)}px)`;
       if (!way) {

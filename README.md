@@ -22,7 +22,7 @@ npm run dev
 - `src/data/certificates.ts`: certificates.
 - `src/data/aion-knowledge.ts`: Aion Lite's written answers. Everything else it says comes from the files above.
 - `src/lib/aion/provider.ts`: set `VITE_AION_ENDPOINT` to a server of your own to replace the local answers. Keep API keys on that server.
-- `src/styles/tokens.css`: colours for both themes: claret, gold and pale blue.
+- `src/styles/tokens.css`: colours for both themes. Light is claret, gold and pale blue on warm paper. Dark is ink blue walls, ivory lettering, walnut, wine red and brass. `--night`, `--trim` and `--glow` colour every wall, skirting board and pool of light.
 - `src/styles/lettering.css`: the fonts. Rakkas for headlines, Familjen Grotesk for reading, and one small font per project for its name.
 - `src/components/aion/AionBody.tsx`: how Aion sits, flies, bounces and hits light switches. `data-perch` on an element gives it a seat there; add the page to `SEATED` too.
 - `src/components/about/AboutHero.tsx`: the shelf on About and what each thing on it says (`THINGS`). The things are built in `about/shelf/things.ts` and move in `about/shelf/scene.ts`. The pictures in `assets/images/web/shelf` are photographs of that scene, shown until it is ready. Take them again when the shelf or the framed photo changes.
@@ -46,4 +46,4 @@ npm run build
 npm run preview
 ```
 
-The original HTML pages and assets are retained in the repository while the React experience is developed on `redesign/react-portfolio`.
+The site only uses the prepared pictures in `assets/images/web`. `assets/images/certificates` and `assets/images/profile` hold the original certificates and the photo in the gold frame, and are never published. The earlier HTML site is in the git history.

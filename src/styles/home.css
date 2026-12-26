@@ -2,8 +2,7 @@
 .words {
   --focus: var(--deep-hot);
   padding-block: clamp(76px, 10.5vw, 168px);
-  background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--deep);
-  background-blend-mode: soft-light;
+  background: var(--deep);
   color: var(--deep-ink);
 }
 .words p { max-width: 21.5em; font-family: var(--display); font-size: clamp(2rem, 4.35vw, 4.1rem); line-height: 1.1; text-wrap: pretty; }
@@ -14,10 +13,9 @@
 .is-loose [data-word] { display: inline-block; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .is-loose [data-held] { position: relative; z-index: 1; cursor: grabbing; opacity: 1; }
 
-/* ---------- the wall that ends at the front door ----------
-   The plaster is laid from the bottom up, so it runs on without a seam into the footer. */
-.home-wall, .band, .footer-wall { --wall: #bdb1a3; background: url("/assets/images/web/profile/plaster.webp") 0 100% / 256px, var(--wall); }
-[data-theme="dark"] :is(.home-wall, .band, .footer-wall) { --wall: #22101a; background-blend-mode: soft-light; }
+/* ---------- the wall that ends at the front door ---------- */
+.home-wall, .band, .footer-wall { --wall: #bdb1a3; background: var(--wall); }
+[data-theme="dark"] :is(.home-wall, .band, .footer-wall) { --wall: var(--night); }
 .home-wall > .band { background: none; }
 .home-wall, .band { position: relative; }
 /* The light falls on the footer's part of the wall too, down to the skirting board. */
@@ -28,7 +26,7 @@
 }
 [data-theme="dark"] .wall-light i {
   left: -380px; top: -380px; width: 760px; height: 760px;
-  background: radial-gradient(closest-side, rgba(255, 206, 140, 0.26), rgba(255, 196, 124, 0.15) 45%, rgba(255, 190, 116, 0.04) 74%, transparent);
+  background: radial-gradient(closest-side, rgb(var(--glow) / 0.26), rgb(var(--glow) / 0.15) 45%, rgb(var(--glow) / 0.04) 74%, transparent);
 }
 /* A brass picture rail, where one paint ends and the other begins. */
 .wall-rail {
@@ -61,7 +59,7 @@
 .hung-cord svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hung-cord path { fill: none; stroke: #7a1c38; stroke-width: 2.4; stroke-linejoin: round; }
 .hung-cord path:first-child { stroke: rgba(42, 15, 26, 0.2); stroke-width: 4; transform: translate(4px, 8px); }
-[data-theme="dark"] .hung-cord path:last-child { stroke: #a5506a; opacity: 0.7; }
+[data-theme="dark"] .hung-cord path:last-child { stroke: #c9824f; opacity: 0.7; }
 .hung-hook { position: absolute; left: 50%; top: calc(var(--cord) * -1); width: 13px; height: 13px; margin: -8px 0 0 -6.500px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff2cc, #e8b758 34%, #a8742a 68%, #5f3a10); box-shadow: 2px 4px 5px rgba(42, 15, 26, 0.45); }
 /* On the rail it is a hook that goes over the top. */
 :is(.hung-greengrid, .hung-gallimart) .hung-hook { width: 9px; height: 25px; margin: -4px 0 0 -4.500px; z-index: 1; border-radius: 4px 4px 5px 5px; background: linear-gradient(90deg, #8a5a1c, #ffe9b8 40%, #a8742a); }
@@ -70,7 +68,7 @@
 .hung-frame { position: absolute; inset: var(--cord) 0 0; }
 .hung-close { position: absolute; inset: 0; transition: scale var(--mid) var(--ease); }
 .hung-shade { position: absolute; inset: 5%; background: rgba(42, 15, 26, 0.5); box-shadow: 0 0 22px 14px rgba(42, 15, 26, 0.5); transform: translate(6px, 16px); }
-[data-theme="dark"] .hung-shade { background: rgba(8, 1, 5, 0.8); box-shadow: 0 0 24px 15px rgba(8, 1, 5, 0.8); }
+[data-theme="dark"] .hung-shade { background: rgba(5, 6, 9, 0.8); box-shadow: 0 0 24px 15px rgba(5, 6, 9, 0.8); }
 .hung-lunaops :is(.hung-shade, .hung-print, .hung-solid) { border-radius: 50%; }
 .hung-wood { position: absolute; inset: 0; background: var(--wood-day) 0 0 / 100% 100%; pointer-events: none; }
 .hung-print { position: absolute; inset: var(--in); overflow: hidden; background: var(--pf); }
@@ -93,7 +91,7 @@
 .hung-glint { position: absolute; inset: -20% 0; background: linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.34) 38%, rgba(255, 255, 255, 0.1) 52%, transparent 53%, transparent 57%, rgba(255, 255, 255, 0.2) 58%, transparent 66%); opacity: 0.8; }
 [data-theme="dark"] .hung-glint { opacity: calc(var(--near, 0) * 0.5); }
 .hung-dim { position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(30, 8, 14, 0.3), inset 3px 7px 12px rgba(30, 8, 14, 0.4); }
-[data-theme="dark"] .hung-dim { background: linear-gradient(rgba(24, 8, 14, 0), rgba(24, 8, 14, 0.5)); transition: opacity 260ms; }
+[data-theme="dark"] .hung-dim { background: linear-gradient(rgba(8, 10, 14, 0), rgba(8, 10, 14, 0.5)); transition: opacity 260ms; }
 [data-theme="dark"] .hung > a:is(:hover, :focus-visible) .hung-dim { opacity: 0.25; }
 
 /* The lamp over a picture. By night they are all on, by day the one you look at. */
@@ -109,7 +107,7 @@
 .hung > a:is(:hover, :focus-visible) :is(.hung-glow, .hung-lamp::before) { opacity: 1; }
 .hung > a:is(:hover, :focus-visible) .hung-lamp::before, .hung > a:is(:hover, :focus-visible) .hung-close::after { opacity: 1; }
 [data-theme="dark"] .hung-lamp::before { opacity: 1; }
-[data-theme="dark"] .hung-glow { opacity: 0.5; background: radial-gradient(50% 50% at 50% 34%, rgba(255, 190, 110, 0.5), rgba(255, 176, 96, 0.2) 46%, transparent 78%); }
+[data-theme="dark"] .hung-glow { opacity: 0.5; background: radial-gradient(50% 50% at 50% 34%, rgb(var(--glow) / 0.5), rgb(var(--glow) / 0.2) 46%, transparent 78%); }
 .hung > a:is(:hover, :focus-visible) .hung-close { scale: 1.045; }
 .hung > a:active .hung-close { scale: 1.02; }
 .hung-solid { position: absolute; inset: 0; pointer-events: none; }
@@ -162,12 +160,11 @@
 /* ---------- the end of the wall: the front door ----------
    The door stands on the floor of the footer, so its foot is lower than this section by --foot. */
 :root { --door-light: linear-gradient(#cfe6f2, #fff4dc 62%, #fffaf0); }
-[data-theme="dark"] { --door-light: linear-gradient(#2b2c52, #8a4a55 52%, #f0a95c); }
+[data-theme="dark"] { --door-light: linear-gradient(#1b2738, #4d5563 52%, #d9a968); }
 .band { z-index: 1; }
 .band-grid { position: relative; padding-block: clamp(84px, 9vw, 140px) clamp(30px, 3.200vw, 50px); padding-left: calc(var(--gutter) + var(--beside)); }
 .band h2 { position: relative; isolation: isolate; width: 5.500em; max-width: 100%; font-size: clamp(3.2rem, min(8.300vw, 13.800svh), 8.4rem); line-height: 0.88; text-wrap: initial; }
 .band h2 em { font-style: normal; color: var(--hot); }
-[data-theme="dark"] .band h2 em { text-shadow: 0 0 0.05em rgba(242, 185, 92, 0.5), 0 0 0.3em rgba(242, 150, 60, 0.36); }
 .band p { position: relative; margin-top: clamp(22px, 2.600vw, 38px); max-width: 42em; font-size: clamp(1.08rem, 1.300vw, 1.25rem); line-height: 1.5; }
 .band-actions { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: clamp(20px, 2.200vw, 30px); }
 .band-copy > span { text-decoration: underline 2px; text-underline-offset: 6px; }
@@ -194,7 +191,7 @@
 [data-theme="dark"] .door-case { background-image: url("/assets/images/web/home/doorcase-dark.webp"); filter: brightness(0.84) saturate(0.86); }
 [data-theme="dark"] .door-edge { background: linear-gradient(90deg, #22040d, #4a1024 50%, #6e2438); }
 [data-theme="dark"] .door-face { background-image: url("/assets/images/web/home/door-dark.webp"); }
-[data-theme="dark"] .door-out { background: radial-gradient(80% 22% at 50% 78%, rgba(255, 196, 110, 0.95), transparent), linear-gradient(#26305e, #55467a 30%, #b56a6a 58%, #ffb866 77%, #5a3040 78.500%, #3a1c2c); }
+[data-theme="dark"] .door-out { background: radial-gradient(80% 22% at 50% 78%, rgba(255, 196, 110, 0.95), transparent), linear-gradient(#16202f, #2f3e55 30%, #8b7467 58%, #e8b878 77%, #2c2a2e 78.500%, #17181c); }
 [data-theme="dark"] .door-gap { background: #ffc676; box-shadow: 0 0 10px 1px rgba(255, 186, 100, 0.95), 0 0 44px 8px rgba(255, 160, 80, 0.5); }
 [data-theme="dark"] .door-beam { background: linear-gradient(rgba(255, 206, 134, 0.95), rgba(255, 184, 104, 0.6) 8%, rgba(255, 170, 90, calc(0.12 + var(--open, 0) * 0.6)) 20%, rgba(255, 160, 80, calc(var(--open, 0) * 0.3))); }
 

@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 
-export interface PillOption<T extends string> {
+interface PillOption<T extends string> {
   id: T;
   label: string;
   count?: number;

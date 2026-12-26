@@ -23,10 +23,14 @@ export interface Line {
   colour: Colour | null;
   first: Colour | null;
   done: boolean;
+  /** Same van, but it has to drive another way there now. */
+  detour: boolean;
   why?: Stop["why"];
 }
 export interface News {
   lines: Line[];
+  /** What the last change came to. */
+  change: { moved: number; detours: number; lost: number } | null;
   /** Something has gone wrong since the morning. */
   upset: boolean;
   over: boolean;
@@ -60,6 +64,13 @@ interface Wheels {
   wait: number;
   hop: Spring;
   smoke: number;
+  /** In front of the depot they stand side by side. This is its place in the row, and how far from the middle it is now. */
+  slot: number;
+  apart: number;
+  /** On its first road, where it leaves its place in the row. */
+  leaving: boolean;
+  /** 1 on the road, 0 inside the depot. */
+  seen: number;
 }
 interface Puff { x: number; y: number; vx: number; vy: number; r: number; age: number }
 
@@ -80,25 +91,40 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
   let vans: Van[] = [];
   let stops: Stop[] = [];
   let wheels: Wheels[] = [];
-  let routes: { x: number; y: number }[][] = [];
+  /** The crossings each van will pass after the ones it is driving to now. */
+  let later: number[][] = [];
   let grow = 1;
   let upset = false;
+  let last: News["change"] = null;
+  let detours = new Set<number>();
+  /** A ring round one van says that it can be pressed. It stops as soon as something has been. */
+  let ring = 0;
+  /** How long everyone has been back. */
+  let rest = 0;
   const pins = STOPS[kind].map(() => ({ pop: spring(1), say: 0, word: "" }));
   const bars = town.roads.map(() => spring(0));
   const puffs: Puff[] = [];
   let started = false;
 
-  const morning = () => {
+  /** Three lines side by side fit on a road. */
+  const laneOf = (i: number) => (i - 1) * (phone ? 5 : 7);
+
+  const morning = (again = false) => {
     town.roads.forEach((r, i) => {
       r.shut = false;
       bars[i].to = 0;
     });
     stops = STOPS[kind].map((node) => ({ node, van: null, first: null, done: false }));
     vans = COLOURS.map((colour, i) => ({ colour, room: ROOM[kind][i], broken: false, at: town.depot, todo: [], now: null }));
-    wheels = vans.map((_, i) => ({ path: [town.depot], gone: 0, x: 0, y: 0, turn: 0, wait: 0.7 + i * 0.9, hop: spring(0), smoke: 0 }));
+    wheels = vans.map((_, i) => ({ path: [town.depot], gone: 0, x: 0, y: 0, turn: 0, wait: 1.4 + i, hop: spring(0), smoke: 0, slot: 0, apart: 0, leaving: false, seen: started || again ? 0 : 1 }));
     upset = false;
+    last = null;
+    detours = new Set();
+    ring = 0;
+    rest = 0;
     pins.forEach((p) => (p.say = 0));
     replan(town, vans, stops);
+    lineUp();
     if (still) {
       // Mid-morning: every van has done one delivery and stands at the door.
       vans.forEach((v, i) => {
@@ -113,14 +139,50 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
     draw(true);
   };
 
+  /**
+   * Whoever drives left stands on the left, and whoever drives right on the right. The one on the outside leaves
+   * first, so no van ever has to pass through another.
+   */
+  const lineUp = () => {
+    const way1 = vans.map((v) => {
+      const to = v.todo.length ? way(town, town.depot, stops[v.todo[0]].node) : null;
+      return to && at.length ? Math.sign(at[to[1]].x - at[town.depot].x) : 0;
+    });
+    const row = vans.map((_, i) => i).sort((a, b) => way1[a] - way1[b]);
+    const left = row.filter((i) => way1[i] < 0);
+    const right = row.filter((i) => way1[i] >= 0).reverse();
+    row.forEach((i, place) => (wheels[i].slot = wheels[i].apart = (place - 1) * car * 1.35));
+    left.forEach((i, n) => (wheels[i].wait = 1.4 + n * 1.7));
+    right.forEach((i, n) => (wheels[i].wait = 2.1 + n * 1.7));
+  };
+
   const news = () =>
     onNews({
       upset,
-      over: stops.every((s) => s.done || s.van === null) && vans.every((v, i) => v.broken || (v.now === null && wheels[i].path.length < 2)),
-      lines: stops.map((s) => ({ node: s.node, colour: s.van === null ? null : vans[s.van].colour, first: s.first === null ? null : vans[s.first].colour, done: s.done, why: s.why })),
+      change: last,
+      over: upset && stops.every((s) => s.done || s.van === null),
+      lines: stops.map((s, i) => ({ node: s.node, colour: s.van === null ? null : vans[s.van].colour, first: s.first === null ? null : vans[s.first].colour, done: s.done, detour: detours.has(i), why: s.why })),
     });
 
-  /** Works out where each van goes next, and the dotted lines that show it. */
+  /** The way to every delivery a van still has to do, one after the other. */
+  const legs = (v: Van, from: number) => {
+    const out: { stop: number; path: number[] }[] = [];
+    for (const s of v.todo) {
+      const path = way(town, from, stops[s].node);
+      if (!path) continue;
+      out.push({ stop: s, path });
+      from = stops[s].node;
+    }
+    return out;
+  };
+
+  /** What comes after the delivery van i is driving to. */
+  const look = (i: number) => {
+    const v = vans[i], path = wheels[i].path;
+    later[i] = v.broken ? [] : legs({ ...v, todo: v.todo.filter((s) => s !== v.now) }, path[path.length - 1]).flatMap((l) => l.path.slice(1));
+  };
+
+  /** Works out where each van goes next, and the lines that show it. */
   const draw = (fresh: boolean) => {
     vans.forEach((v, i) => {
       const w = wheels[i];
@@ -131,29 +193,34 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
       if (target !== null || (moving && !v.todo.length)) {
         const on = way(town, v.at, goal ?? town.depot);
         w.path = moving ? [w.path[0], v.at, ...(on ?? [v.at]).slice(1)] : on ?? [v.at];
-      }
+      } else if (moving) w.path = [w.path[0], v.at];
     });
-    routes = vans.map((v) => {
-      if (v.broken) return [];
-      const crossings = [v.at];
-      let from = v.at;
-      for (const s of v.todo) {
-        const leg = way(town, from, stops[s].node);
-        if (!leg) continue;
-        crossings.push(...leg.slice(1));
-        from = stops[s].node;
-      }
-      return v.todo.length ? crossings.map((n) => at[n]).filter(Boolean) : [];
-    });
+    vans.forEach((_, i) => look(i));
     if (fresh) grow = still ? 1 : 0;
   };
 
-  const change = () => {
-    upset = true;
+  const change = (event: () => void) => {
+    const roadsTo = () => new Map(vans.flatMap((v) => legs(v, v.at)).map((l) => [l.stop, l.path.join()]));
     const was = stops.map((s) => s.van);
+    const before = roadsTo();
+    event();
+    upset = true;
+    ring = -1;
     replan(town, vans, stops);
+    const after = roadsTo();
+    last = { moved: 0, detours: 0, lost: 0 };
     stops.forEach((s, i) => {
-      if (s.done || s.van === was[i]) return;
+      if (s.done) return;
+      if (s.van === was[i]) {
+        // The same van may still have to go round.
+        if (s.van !== null && before.get(i) !== after.get(i)) {
+          detours.add(i);
+          last!.detours++;
+        }
+        return;
+      }
+      detours.delete(i);
+      last![s.van === null ? "lost" : "moved"]++;
       pins[i].pop.v -= 9;
       pins[i].say = 3;
       pins[i].word = s.van === null ? "Can't be served" : "Moved";
@@ -205,8 +272,10 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
         }
         const next = way(town, v.at, to);
         if (!next) return;
+        w.leaving = v.at === town.depot;
         w.path = next;
         w.gone = 0;
+        look(i);
         v.at = next[1];
         busy = true;
         return;
@@ -218,6 +287,7 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
       if (w.gone >= long) {
         w.gone -= long;
         w.path.shift();
+        w.leaving = false;
         if (w.path.length > 1) v.at = w.path[1];
         else {
           w.gone = 0;
@@ -225,7 +295,6 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
         }
       }
     });
-    // Where they are, a little to the left of the middle, as one drives in India.
     vans.forEach((v, i) => {
       const w = wheels[i];
       const from = at[w.path[0]], to = at[w.path[1] ?? w.path[0]];
@@ -238,12 +307,28 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
         if (off < -Math.PI) off += Math.PI * 2;
         w.turn += off * Math.min(1, dt * 11);
       }
-      const side = car * 0.19;
       const parked = w.path.length < 2 && v.at === town.depot && !v.broken;
-      w.x = from.x + (to.x - from.x) * t + Math.sin(w.turn) * side + (parked ? (i - 1) * car * 1.05 : 0);
-      w.y = from.y + (to.y - from.y) * t - Math.cos(w.turn) * side * FLAT;
+      // Whoever has finished drives into the depot, and comes out again when there is work.
+      const inside = parked && !v.todo.length && v.now === null;
+      if (w.seen !== (inside ? 0 : 1)) {
+        w.seen = inside ? Math.max(0, w.seen - dt * 2.4) : Math.min(1, w.seen + dt * 3);
+        busy = true;
+      }
+      if (parked) w.apart += ((inside ? 0 : w.slot) - w.apart) * Math.min(1, dt * 3.4);
+      else w.apart = w.leaving ? w.slot * (1 - t) : 0;
+      // It rides on its own line.
+      w.x = from.x + (to.x - from.x) * t + w.apart + laneOf(i);
+      w.y = from.y + (to.y - from.y) * t + laneOf(i) - (1 - w.seen) * car * 0.6;
       if (parked) w.turn += (0 - w.turn) * Math.min(1, dt * 6);
     });
+    // As long as nobody has touched anything, the day simply starts over.
+    if (!still && !upset && stops.every((s) => s.done)) {
+      busy = true;
+      if (wheels.every((w) => w.seen === 0) && (rest += dt) > 1.2) {
+        morning();
+        news();
+      }
+    }
     return busy;
   };
 
@@ -452,51 +537,60 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
   const put = (ctx: CanvasRenderingContext2D, from: HTMLImageElement, [sx, sy, sw, sh, fx, fy]: Cut, x: number, y: number, k: number) =>
     ctx.drawImage(from, sx, sy, sw, sh, x - fx * k, y - fy * k, sw * k, sh * k);
 
-  /** Beads along the way each van will take, every colour in its own lane. */
-  const drawRoute = (ctx: CanvasRenderingContext2D, points: { x: number; y: number }[], i: number, w: Wheels) => {
-    if (!points.length) return;
-    const all = [{ x: w.x, y: w.y }, ...points];
-    const shift = (i - 1) * (phone ? 4.6 : 6);
+  /**
+   * A painted line along the way a van will take. The roads run straight across and straight down, so moving
+   * every point by the same bit keeps each colour in its own lane, round corners too.
+   */
+  const drawRoute = (ctx: CanvasRenderingContext2D, i: number) => {
+    const v = vans[i], w = wheels[i];
+    if (v.broken || !v.todo.length) return;
+    const all = [{ x: w.x, y: w.y }, ...[...w.path.slice(1), ...later[i]].map((n) => ({ x: at[n].x + laneOf(i), y: at[n].y + laneOf(i) }))];
     const total = all.slice(1).reduce((n, p, k) => n + Math.hypot(p.x - all[k].x, p.y - all[k].y), 0);
     const until = total * grow;
-    ctx.fillStyle = PAINTS[COLOURS[i]];
-    ctx.strokeStyle = dark ? "rgba(20, 10, 10, 0.5)" : "rgba(60, 40, 20, 0.35)";
-    let run = 0, next = 14;
-    const r = phone ? 2 : 2.7;
     ctx.beginPath();
-    for (let k = 1; k < all.length; k++) {
-      const a = all[k - 1], b = all[k];
-      const long = Math.hypot(b.x - a.x, b.y - a.y);
-      if (long < 0.5) continue;
-      const ux = (b.x - a.x) / long, uy = (b.y - a.y) / long;
-      while (next < run + long && next < until) {
-        const t = next - run;
-        const px = a.x + ux * t + Math.abs(uy) * shift, py = a.y + uy * t + Math.abs(ux) * shift;
-        ctx.moveTo(px + r, py);
-        ctx.arc(px, py, r, 0, 7);
-        next += phone ? 8.5 : 11;
-      }
+    ctx.moveTo(all[0].x, all[0].y);
+    let run = 0;
+    for (let k = 1; k < all.length && run < until; k++) {
+      const from = all[k - 1], to = all[k];
+      const long = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+      const t = Math.min(1, (until - run) / long);
+      ctx.lineTo(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t);
       run += long;
-      if (run > until) break;
     }
-    ctx.lineWidth = 1.4;
+    ctx.lineJoin = ctx.lineCap = "round";
+    ctx.strokeStyle = dark ? "rgba(16, 8, 14, 0.55)" : "rgba(60, 40, 20, 0.3)";
+    ctx.lineWidth = phone ? 4.8 : 6.4;
     ctx.stroke();
-    ctx.fill();
+    ctx.strokeStyle = PAINTS[COLOURS[i]];
+    ctx.lineWidth = phone ? 3.2 : 4.4;
+    ctx.stroke();
+  };
+
+  /** A cream sign on the building every van sets out from. */
+  const drawDepot = (ctx: CanvasRenderingContext2D) => {
+    const p = props.find((q) => q.cut === "depot");
+    if (!p) return;
+    ctx.font = `${phone ? 13 : 17}px Rakkas, Georgia, serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const w = ctx.measureText("Depot").width + (phone ? 12 : 18), h = phone ? 17 : 23;
+    const y = p.y - p.k * 0.62;
+    ctx.fillStyle = "rgba(30, 14, 8, 0.35)";
+    ctx.fillRect(p.x - w / 2 + 2, y - h / 2 + 3, w, h);
+    ctx.fillStyle = dark ? "#f3e3c8" : "#fffaf0";
+    ctx.fillRect(p.x - w / 2, y - h / 2, w, h);
+    ctx.fillStyle = "#2a1408";
+    ctx.fillText("Depot", p.x, y + (phone ? 4.5 : 6));
   };
 
   const drawPin = (ctx: CanvasRenderingContext2D, i: number) => {
     const s = stops[i], p = pins[i];
     const n = at[s.node];
     const r = (phone ? 10.5 : 13.5) * Math.max(0.2, p.pop.at);
-    const x = n.x + (phone ? 13 : 17), y = n.y - (phone ? 12 : 16);
-    const top = y - (phone ? 15 : 21);
-    ctx.fillStyle = "rgba(40, 20, 10, 0.28)";
-    ctx.beginPath();
-    ctx.ellipse(x + 7, y - 1, 9, 3, 0, 0, 7);
-    ctx.fill();
-    if (s.done && art[dark ? "dark" : "light"]) put(ctx, art[dark ? "dark" : "light"]![1], VANS[dark ? "dark" : "light"].parcel, x + 9, y + 1, (phone ? 28 : 38) / VAN_UNIT);
-    ctx.fillStyle = "#4a3423";
-    ctx.fillRect(x - 1.4, top, 2.8, y - top);
+    // On its own van's line, right where that comes to the door.
+    const lane = s.van === null ? 0 : laneOf(s.van);
+    const x = n.x + lane, top = n.y + lane;
+    if (s.done && art[dark ? "dark" : "light"]) put(ctx, art[dark ? "dark" : "light"]![1], VANS[dark ? "dark" : "light"].parcel, x + r + (phone ? 6 : 9), top + r, (phone ? 28 : 38) / VAN_UNIT);
     const colour = s.van === null ? "#7c7568" : PAINTS[vans[s.van].colour];
     ctx.fillStyle = "rgba(40, 14, 10, 0.4)";
     ctx.beginPath();
@@ -568,14 +662,19 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
       ctx.lineTo(b.x - ((b.x - a.x) / long) * half, b.y - ((b.y - a.y) / long) * half);
       ctx.stroke();
     }
-    routes.forEach((r, i) => !vans[i].broken && drawRoute(ctx, r, i, wheels[i]));
+    vans.forEach((_, i) => drawRoute(ctx, i));
 
-    const things: { y: number; go: () => void }[] = props.map((p) => ({ y: p.y, go: () => put(ctx, pictures[0], TOWN[theme][p.cut], p.x, p.y, p.k / TOWN_UNIT) }));
+    // No house stands on a road, so what drives there is drawn after them and never lies in their shadow.
+    for (const p of props) put(ctx, pictures[0], TOWN[theme][p.cut], p.x, p.y, p.k / TOWN_UNIT);
+    drawDepot(ctx);
+    const things: { y: number; go: () => void }[] = [];
     vans.forEach((v, i) => {
       const w = wheels[i];
+      if (w.seen === 0) return;
       things.push({
         y: w.y + 4,
         go: () => {
+          ctx.globalAlpha = w.seen;
           const heading = ((Math.round(w.turn / (Math.PI / 8)) % 16) + 16) % 16;
           if (dark && !v.broken) {
             const lx = w.x + Math.cos(w.turn) * car * 1.35, ly = w.y + Math.sin(w.turn) * car * 1.35 * FLAT;
@@ -586,6 +685,7 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
             ctx.fillRect(lx - car, ly - car, car * 2, car * 2);
           }
           put(ctx, pictures[1], VANS[theme][v.colour + heading], w.x, w.y - Math.max(0, w.hop.at), car / VAN_UNIT);
+          ctx.globalAlpha = 1;
           if (v.broken) {
             ctx.fillStyle = "#ffb52e";
             ctx.strokeStyle = "#3b1a0c";
@@ -622,15 +722,28 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
         },
       });
     });
-    stops.forEach((q, i) => {
+    stops.forEach((_, i) => {
       if (pull(pins[i].pop, dt, 260, 12)) busy = true;
       if (pins[i].say > 0) {
         pins[i].say -= dt;
         busy = true;
       }
-      things.push({ y: at[q.node].y - (phone ? 12 : 16), go: () => drawPin(ctx, i) });
     });
     things.sort((a, b) => a.y - b.y).forEach((t) => t.go());
+    if (ring >= 0 && !still) {
+      ring += dt;
+      busy = true;
+      const w = wheels[1], t = (ring % 2.2) / 1.1;
+      if (ring > 2 && t < 1) {
+        ctx.strokeStyle = dark ? `rgba(255, 226, 170, ${1 - t})` : `rgba(31, 45, 7, ${1 - t})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y - car * 0.3, car * (0.7 + t * 0.7), 0, 7);
+        ctx.stroke();
+      }
+    }
+    // The numbers are what the list refers to, so nothing may cover them.
+    stops.map((_, i) => i).sort((a, b) => at[stops[a].node].y - at[stops[b].node].y).forEach((i) => drawPin(ctx, i));
 
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i];
@@ -649,7 +762,9 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
     }
     vans.forEach((_, i) => {
       const el = vanEls[i];
-      if (el) el.style.transform = `translate(${(wheels[i].x - 24).toFixed(1)}px, ${(wheels[i].y - 24 - car * 0.35).toFixed(1)}px)`;
+      if (!el) return;
+      el.style.pointerEvents = wheels[i].seen < 0.5 ? "none" : "";
+      el.style.transform = `translate(${(wheels[i].x - 24).toFixed(1)}px, ${(wheels[i].y - 24 - car * 0.35).toFixed(1)}px)`;
     });
     return busy;
   };
@@ -685,7 +800,7 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
       hit = true;
     });
     stops.forEach((s, i) => {
-      if (Math.hypot(at[s.node].x + 15 - x, at[s.node].y - 32 - y) > f.r + 14 || Math.abs(pins[i].pop.v) > 1) return;
+      if (Math.hypot(at[s.node].x - x, at[s.node].y - y) > f.r + 14 || Math.abs(pins[i].pop.v) > 1) return;
       pins[i].pop.v -= 8;
       hit = true;
     });
@@ -696,22 +811,22 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
   return {
     shut(i) {
       const r = town.roads[i];
-      r.shut = !r.shut;
+      change(() => (r.shut = !r.shut));
       bars[i].to = r.shut ? 1 : 0;
       if (still) bars[i].at = bars[i].to;
-      change();
       return r.shut;
     },
     breakVan(i) {
       const v = vans[i];
-      v.broken = !v.broken;
       const w = wheels[i];
-      if (v.broken) {
-        w.smoke = still ? 0 : 3.4;
-        w.hop.v += still ? 0 : 130;
-        v.now = null;
-      } else w.wait = 0.4;
-      change();
+      change(() => {
+        v.broken = !v.broken;
+        if (v.broken) {
+          w.smoke = still ? 0 : 3.4;
+          w.hop.v += still ? 0 : 130;
+          v.now = null;
+        } else w.wait = 0.4;
+      });
       return v.broken;
     },
     hint(i) {
@@ -722,7 +837,7 @@ export function createDay({ canvas, town, phone, roads: roadEls, vans: vanEls, o
     again() {
       puffs.length = 0;
       started = false;
-      morning();
+      morning(true);
       started = true;
       if (still) step(0.01);
       news();

@@ -6,7 +6,7 @@ export { CUTS, SHEET } from "./cuts";
 
 export const JOBS = [
   { when: "the soil is dry", does: "water the plant" },
-  { when: "a guest arrives", does: "ring the bell" },
+  { when: "someone signs up", does: "ring the bell" },
   { when: "it's 7 am", does: "make toast" },
 ];
 /** Pixels to a unit on the sheet. A lane is about two and a half units wide. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowRight, Brain, Quote, Tv, type LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../context/ThemeContext";
@@ -191,7 +191,7 @@ export function Hero() {
         </button>
         <span aria-hidden="true">
           <span className="hero-long">{dark ? "Turn on the lights" : "Turn off the lights"}</span>
-          <span className="hero-short">{dark ? "Lights on" : "Lights off"}</span>
+          <span className="hero-short">{dark ? "Turn on" : "Turn off"}</span>
         </span>
       </div>
 

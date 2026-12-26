@@ -139,10 +139,10 @@
 .footer-step li a { min-width: 44px; }
 .footer-step ul { display: flex; flex-wrap: wrap; gap: 0 clamp(20px, 2.400vw, 36px); }
 .footer-fine { font-size: 0.95rem; color: #f0cfc4; }
-[data-theme="dark"] .footer-wall::after { background: linear-gradient(#2c0f1c, #6b3044 5% 20%, #3a1424 27%, #5c283a 36%, #3a1424 96%, #1c0810); box-shadow: 0 -3px 6px rgba(6, 0, 4, 0.5); }
-[data-theme="dark"] .footer-floor { background: linear-gradient(rgba(14, 3, 10, 0.6), transparent 26%), linear-gradient(#4a1c28, #6d3036); }
+[data-theme="dark"] .footer-wall::after { background: linear-gradient(var(--sink), var(--trim-hi) 5% 20%, var(--trim-lo) 27%, var(--trim) 36%, var(--trim-lo) 96%, var(--sink)); box-shadow: 0 -3px 6px rgba(6, 0, 4, 0.5); }
+[data-theme="dark"] .footer-floor { background: linear-gradient(rgba(14, 3, 10, 0.6), transparent 26%), linear-gradient(#3f2415, #6b4227); }
 [data-theme="dark"] .footer-floor path { stroke: rgba(12, 2, 8, 0.6); }
-[data-theme="dark"] .footer-step { background: linear-gradient(#5a1a33, #3f1023); }
+[data-theme="dark"] .footer-step { background: linear-gradient(#4a2a19, #2c180f); }
 /* With the front door on it the wall runs on from above. */
 :root { --door: clamp(460px, min(76svh, 60vw), 720px); --beside: calc(var(--door) * 0.516 + clamp(36px, 6.500vw, 110px)); }
 main:has(.band) + .site-footer .footer-wall { box-shadow: none; }

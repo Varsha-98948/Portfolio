@@ -37,6 +37,7 @@ export default function TallyToy({ still }: ToyProps) {
   const hold = useRef<{ id: number; y: number; from: number } | null>(null);
   const [done, setDone] = useState(0);
   const finished = done === N;
+  const total = ROWS.slice(0, done).reduce((n, r) => n + r.amount, 0);
 
   useEffect(() => knockable(root.current!, ".sums-pile", still), [still]);
 
@@ -70,6 +71,25 @@ export default function TallyToy({ still }: ToyProps) {
     e.preventDefault();
     roll(Math.min(1, to / N));
   };
+  // The first line goes by itself, so it is clear what the roller is for.
+  useEffect(() => {
+    if (still) return roll(1 / N);
+    let frame = 0;
+    const wait = window.setTimeout(() => {
+      const from = performance.now();
+      const step = (t: number) => {
+        if (hold.current) return;
+        const k = Math.min(1, (t - from) / 800);
+        roll((k * k * (3 - 2 * k)) / N);
+        if (k < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    }, 1000);
+    return () => {
+      window.clearTimeout(wait);
+      cancelAnimationFrame(frame);
+    };
+  }, [still]);
   const again = () => {
     at.current = 0;
     setDone(0);
@@ -125,6 +145,9 @@ export default function TallyToy({ still }: ToyProps) {
         </div>
       </div>
       <div className="sums-side">
+        <p className="sums-total">
+          <b>{rupees(total)}</b> {finished ? "spent in July" : "added up so far"}
+        </p>
         <ul className="sums-piles">
           {GROUPS.map((g) => {
             const sum = ROWS.reduce((n, r, i) => (r.group === g && i < done ? n + r.amount : n), 0);

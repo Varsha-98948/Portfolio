@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { ToyProps } from "./index";
+import { pickUp } from "./hold";
 import { knockable } from "./knock";
 import "./orbyt/orbyt.css";
 
@@ -13,11 +14,11 @@ type Mode = (typeof MODES)[number];
 const WIDE: Tile[] = ["tasks", "pinned"];
 const NAMES: Record<Tile, string> = { tasks: "Tasks", milestones: "Milestones", recent: "Recent pages", pinned: "Pinned pages", automations: "Automations", blueprints: "Blueprints" };
 /** Sample words for each mode, and the layout it starts with. Moving a tile changes that mode only. */
-const SAMPLE: Record<Mode, { tasks: string[]; pinned: string[]; day: string; order: Tile[] }> = {
-  Study: { tasks: ["Revise paging", "Lab write-up", "Practise joins"], pinned: ["Operating systems", "Database notes"], day: "11 Jan", order: ["tasks", "milestones", "recent", "automations", "blueprints", "pinned"] },
-  Work: { tasks: ["Fix the login bug", "Review a change", "Plan the week"], pinned: ["Meeting notes", "How to deploy"], day: "8 Jan", order: ["milestones", "automations", "tasks", "pinned", "recent", "blueprints"] },
-  Personal: { tasks: ["Water the plants", "Call home", "Return a book"], pinned: ["Reading list", "Packing list"], day: "14 Jan", order: ["pinned", "recent", "milestones", "tasks", "blueprints", "automations"] },
-  Projects: { tasks: ["Sketch the screens", "Name the thing", "Ship a demo"], pinned: ["Ideas", "Launch plan"], day: "5 Jan", order: ["recent", "tasks", "blueprints", "automations", "milestones", "pinned"] },
+const SAMPLE: Record<Mode, { tasks: string[]; pinned: string[]; recent: string[]; day: string; due: string; order: Tile[] }> = {
+  Study: { tasks: ["Revise paging", "Lab write-up", "Practise joins"], pinned: ["Operating systems", "Database notes"], recent: ["Lab 4", "Exam plan"], day: "11 Jan", due: "Lab exam", order: ["tasks", "milestones", "recent", "automations", "blueprints", "pinned"] },
+  Work: { tasks: ["Fix the login bug", "Review a change", "Plan the week"], pinned: ["Meeting notes", "How to deploy"], recent: ["Login bug", "To ask"], day: "8 Jan", due: "New version", order: ["milestones", "automations", "tasks", "pinned", "recent", "blueprints"] },
+  Personal: { tasks: ["Water the plants", "Call home", "Return a book"], pinned: ["Reading list", "Packing list"], recent: ["Recipes", "Gift ideas"], day: "14 Jan", due: "Trip home", order: ["pinned", "recent", "milestones", "tasks", "blueprints", "automations"] },
+  Projects: { tasks: ["Sketch the screens", "Name the thing", "Ship a demo"], pinned: ["Ideas", "Launch plan"], recent: ["Sketches", "Names"], day: "5 Jan", due: "First demo", order: ["recent", "tasks", "blueprints", "automations", "milestones", "pinned"] },
 };
 
 const ICONS: Record<Tile, string> = {
@@ -49,7 +50,7 @@ function pack(order: Tile[], cols: number): Record<Tile, Spot> {
   return spots;
 }
 
-/** A tray of tiles, one layout for each mode. Pull a tile and the others make room. */
+/** A tray of tiles, one layout for each mode. Pull a tile and the others make room. The switch runs a small recipe. */
 export default function OrbytToy({ still }: ToyProps) {
   const root = useRef<HTMLDivElement>(null);
   const tray = useRef<HTMLUListElement>(null);
@@ -59,10 +60,13 @@ export default function OrbytToy({ still }: ToyProps) {
   const [held, setHeld] = useState<Tile | null>(null);
   const [taps, setTaps] = useState<Partial<Record<Tile, number>>>({});
   const [said, setSaid] = useState("");
-  const drag = useRef<{ id: number; tile: Tile; x: number; y: number; left: number; top: number; on: boolean } | null>(null);
+  const drag = useRef<{ id: number; tile: Tile; x: number; y: number; left: number; top: number; on: boolean; ready: boolean } | null>(null);
   const quiet = useRef(false);
-  const recipe = useRef(0);
-  useEffect(() => () => window.clearInterval(recipe.current), []);
+  const finger = useRef<ReturnType<typeof pickUp> | null>(null);
+  useEffect(() => {
+    finger.current = pickUp(root.current!);
+    return () => finger.current?.end();
+  }, []);
 
   useEffect(() => knockable(root.current!, ".tile-face", still), [still]);
   useLayoutEffect(() => {
@@ -81,11 +85,17 @@ export default function OrbytToy({ still }: ToyProps) {
 
   const down = (e: PointerEvent<HTMLButtonElement>, tile: Tile) => {
     if (e.button || drag.current) return;
-    // A finger on the tile scrolls the page. The brass knob is what it pulls by.
-    if (e.pointerType === "touch" && !(e.target as Element).closest(".tile-knob")) return;
+    // A finger that moves at once scrolls the page. One that rests a moment, or takes the brass knob, picks the tile up.
+    const ready = e.pointerType !== "touch" || !!(e.target as Element).closest(".tile-knob");
     const box = tray.current!.getBoundingClientRect();
     const spot = spots[tile];
-    drag.current = { id: e.pointerId, tile, x: e.clientX, y: e.clientY, left: (spot.col / cols) * box.width, top: (spot.row / rows) * box.height, on: false };
+    drag.current = { id: e.pointerId, tile, x: e.clientX, y: e.clientY, left: (spot.col / cols) * box.width, top: (spot.row / rows) * box.height, on: false, ready };
+    if (!ready)
+      finger.current?.start(() => {
+        if (!drag.current) return;
+        drag.current.ready = drag.current.on = true;
+        setHeld(tile);
+      });
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent<HTMLButtonElement>) => {
@@ -94,6 +104,11 @@ export default function OrbytToy({ still }: ToyProps) {
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
     if (!d.on && Math.hypot(dx, dy) < 6) return;
+    if (!d.ready) {
+      finger.current?.stop();
+      drag.current = null;
+      return;
+    }
     if (!d.on) {
       d.on = true;
       setHeld(d.tile);
@@ -122,6 +137,7 @@ export default function OrbytToy({ still }: ToyProps) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
+    finger.current?.stop();
     if (!d.on) return;
     quiet.current = true;
     window.setTimeout(() => (quiet.current = false), 60);
@@ -153,21 +169,11 @@ export default function OrbytToy({ still }: ToyProps) {
       return setSaid("Another layout");
     }
     setTaps((all) => ({ ...all, [t]: (all[t] ?? 0) + 1 }));
-    if (t !== "automations") return;
-    // Switched on, it works through the tasks by itself.
-    window.clearInterval(recipe.current);
-    if ((taps.automations ?? 0) % 2) return;
-    let left = 3;
-    setTaps((all) => ({ ...all, tasks: 0 }));
-    recipe.current = window.setInterval(() => {
-      setTaps((all) => ({ ...all, tasks: 4 - left }));
-      if (--left === 0) {
-        window.clearInterval(recipe.current);
-        setSaid("The tasks are done");
-      }
-    }, still ? 30 : 450);
+    if (t === "automations") setSaid((taps.automations ?? 0) % 2 ? "The recipe is undone" : "The recipe added a page and a milestone");
   };
 
+  /** The recipe is on: it has made a page and set a date. */
+  const ran = (taps.automations ?? 0) % 2 === 1;
   const inside = (t: Tile) => {
     const n = taps[t] ?? 0;
     if (t === "tasks")
@@ -178,10 +184,34 @@ export default function OrbytToy({ still }: ToyProps) {
         </span>
       ));
     if (t === "pinned") return say.pinned.map((x) => <span key={x} className="tile-page">{x}</span>);
-    if (t === "milestones") return <b className="tile-day">{say.day}</b>;
-    if (t === "automations") return <i className="tile-lever" data-on={n % 2 === 1 || undefined} />;
-    if (t === "blueprints") return <i className="tile-plan" />;
-    return <i className="tile-sheets" data-on={n % 2 === 1 || undefined} />;
+    if (t === "milestones")
+      return (
+        <>
+          <b key={String(ran)} className="tile-day" data-new={ran || undefined}>
+            {ran ? "Monday" : say.day}
+          </b>
+          <span>{ran ? "Weekly review" : say.due}</span>
+        </>
+      );
+    if (t === "automations")
+      return (
+        <span className="tile-row">
+          <i className="tile-lever" data-on={ran || undefined} />
+          Plan my week
+        </span>
+      );
+    if (t === "blueprints")
+      return (
+        <span className="tile-row">
+          <i className="tile-plan" />
+          Try another layout
+        </span>
+      );
+    return (ran ? ["This week", say.recent[0]] : say.recent).map((x) => (
+      <span key={x} className="tile-page" data-new={x === "This week" || undefined}>
+        {x}
+      </span>
+    ));
   };
 
   return (

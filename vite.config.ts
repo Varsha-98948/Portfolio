@@ -6,8 +6,8 @@ import tailwindcss from "@tailwindcss/vite";
 import { PROJECTS } from "./src/data/projects";
 
 /**
- * Copies static portfolio assets (images, resume PDF, favicon) into dist/
- * while keeping the original root HTML/assets structure untouched.
+ * Copies the favicon, the resume and the prepared pictures into dist/. The original
+ * certificates and photo next to images/web stay out: they are large and never shown.
  */
 function copyPortfolioAssets(): Plugin {
   let outDir = "";
@@ -22,7 +22,7 @@ function copyPortfolioAssets(): Plugin {
 
       const copyPairs: Array<[string, string]> = [
         ["favicon.svg", "favicon.svg"],
-        ["assets/images", "assets/images"],
+        ["assets/images/web", "assets/images/web"],
         ["assets/pdf", "assets/pdf"],
       ];
 
@@ -31,10 +31,7 @@ function copyPortfolioAssets(): Plugin {
         const dest = path.resolve(outDir, destRel);
         if (!fs.existsSync(src)) continue;
         fs.mkdirSync(path.dirname(dest), { recursive: true });
-        // The site only uses the prepared copies in images/web. The originals stay
-        // in the repository, because some show people's names, emails and numbers.
-        const originals = ["projects", "certificates", "profile"].map((dir) => path.resolve(rootDir, "assets/images", dir));
-        fs.cpSync(src, dest, { recursive: true, force: true, filter: (file) => !originals.includes(path.resolve(file)) });
+        fs.cpSync(src, dest, { recursive: true, force: true });
       }
     },
   };
@@ -81,28 +78,8 @@ function sharePages(): Plugin {
   };
 }
 
-/**
- * The earlier static pages (about.html, resume.html and so on) still sit in the
- * root. Without this, opening /about in development would serve the old page
- * instead of the React route. Production never sees them.
- */
-function preferReactRoutes(): Plugin {
-  return {
-    name: "prefer-react-routes",
-    apply: "serve",
-    configureServer(server) {
-      server.middlewares.use((req, _res, next) => {
-        const path = (req.url ?? "").split("?")[0];
-        const wantsPage = req.headers.accept?.includes("text/html");
-        if (wantsPage && !path.startsWith("/assets/") && (path.endsWith(".html") || !path.includes("."))) req.url = "/index.html";
-        next();
-      });
-    },
-  };
-}
-
 export default defineConfig({
-  plugins: [preferReactRoutes(), react(), tailwindcss(), copyPortfolioAssets(), sharePages()],
+  plugins: [react(), tailwindcss(), copyPortfolioAssets(), sharePages()],
   build: {
     outDir: "dist",
     sourcemap: false,

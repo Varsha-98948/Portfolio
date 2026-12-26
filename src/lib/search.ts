@@ -2,7 +2,7 @@ import { CERTIFICATES, EDUCATION, EXPERIENCE, LEADERSHIP, PROJECTS, SKILL_GROUPS
 import { LEARNING_NEXT, NICKNAMES, TOOL_WORDS, misspelt, projectsWith } from "./aion/match";
 import { inSentence } from "./text";
 
-export interface SearchHit {
+interface SearchHit {
   id: string;
   kind: "Page" | "Project" | "Certificate" | "Skill" | "Experience" | "Education";
   title: string;

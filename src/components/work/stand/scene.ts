@@ -8,7 +8,7 @@ import { FAR, NEAR, softenShadows } from "../../about/shelf/soft";
 import { blot, worn } from "../../about/shelf/textures";
 import { AWAY, CARD, EYE, REACH, spot, TOP, TURN, WALL, type Pose } from "./rail";
 
-export interface StandParts {
+interface StandParts {
   /** Gets the canvas as its only child, and covers the whole gallery. */
   holder: HTMLElement;
   /** Stands where the post is at eye level, and is one unit wide. */
@@ -124,7 +124,7 @@ const makeFace = () =>
         float grain = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 128.0;
         shine = max(0.0, shine + grain * step(0.002, shine));
         float dark = max(0.0, 1.0 - lit + grain * step(lit, 0.998));
-        gl_FragColor = vec4(vec3(0.085, 0.03, 0.045) * dark * (1.0 - shine) + vec3(1.0, 0.95, 0.86) * shine, dark + shine - dark * shine);
+        gl_FragColor = vec4(vec3(0.045, 0.036, 0.036) * dark * (1.0 - shine) + vec3(1.0, 0.95, 0.86) * shine, dark + shine - dark * shine);
       }`,
   });
 
@@ -230,8 +230,8 @@ export async function openStand({ holder, origin, colors, dark: night, onLost, o
   });
 
   /* ---------- shadows on the room, which itself is on the page ---------- */
-  const wallShade = new ShadowMaterial({ color: "#2a0d10", toneMapped: false });
-  const floorShade = new ShadowMaterial({ color: "#260b08", toneMapped: false });
+  const wallShade = new ShadowMaterial({ toneMapped: false });
+  const floorShade = new ShadowMaterial({ toneMapped: false });
   const wall = new Mesh(new PlaneGeometry(14, 5).translate(0, 2.5, -WALL), wallShade);
   const floor = new Mesh(new PlaneGeometry(14, 5.4).rotateX(-Math.PI / 2).translate(0, 0, 2.7 - WALL), floorShade);
   wall.receiveShadow = floor.receiveShadow = true;
@@ -264,6 +264,8 @@ export async function openStand({ holder, origin, colors, dark: night, onLost, o
     }
     key.shadow.radius = (dark ? 0.2 : 0.3) / (4 * Math.tan(key.angle));
     roomLight.value = dark ? 0.24 : 0.7;
+    wallShade.color.set(dark ? "#06080c" : "#2a0d10");
+    floorShade.color.set(dark ? "#0a0605" : "#260b08");
     wallShade.opacity = dark ? 0.62 : 0.36;
     floorShade.opacity = dark ? 0.72 : 0.42;
     face.uniforms.lamp.value.copy(key.position);

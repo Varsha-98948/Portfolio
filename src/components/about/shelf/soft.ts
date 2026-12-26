@@ -44,7 +44,7 @@ export function softenShadows() {
 }
 
 /**
- * The page's own plaster shows through the canvas. This plane adds only what the things do to it:
+ * The page's own wall shows through the canvas. This plane adds only what the things do to it:
  * their shadows from the two lights, and the patch of light that the desk lamp throws.
  */
 export function makeWallMaterial() {

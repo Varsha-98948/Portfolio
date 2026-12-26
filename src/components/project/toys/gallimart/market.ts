@@ -36,7 +36,7 @@ const MAPS: Record<"wide" | "phone", { spots: Spot[]; across: number[]; down: nu
     ],
     across: [0.35, 0.67, 0.985],
     down: [0.375, 0.76],
-    start: [0.385, 0.67],
+    start: [0.355, 0.79],
   },
 };
 
@@ -63,7 +63,7 @@ interface Token {
   hop: Spring;
 }
 /** 0 choosing, 1 the shopkeeper packs, 2 it is on its way, 3 it has arrived. */
-export type Step = 0 | 1 | 2 | 3;
+type Step = 0 | 1 | 2 | 3;
 export interface News {
   /** How many shops can deliver to you. */
   count: number;
@@ -93,6 +93,10 @@ export interface Market {
   shopAt: (clientX: number, clientY: number) => number;
   /** False when that shop is too far away, or an order is still on its way. */
   order: (shop: number) => boolean;
+  /** The last order has come, so the next one can be made. */
+  clear: () => void;
+  /** Whether this point is on you. */
+  onYou: (clientX: number, clientY: number) => boolean;
   /** Point a shop out. */
   hot: (shop: number) => void;
   setDark: (dark: boolean) => void;
@@ -191,7 +195,13 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, onO
       // No tag over your own head.
       const under = Math.abs(p.x - me.x) < unit * 0.62 && Math.abs(p.y - unit * 0.72 - me.y) < unit * 0.62;
       const text = p.on && step % 3 === 0 && (i === pointed || (i === first && !under)) ? `Order from the ${SHOP_NAMES[p.kind]}` : "";
-      if (text && el.textContent !== text) el.textContent = text;
+      if (text) {
+        if (el.textContent !== text) el.textContent = text;
+        // Near the edge it moves aside, so that it can be read to the end.
+        const half = el.offsetWidth / 2 + 5;
+        const x = Math.max(map.x + half, Math.min(map.x + map.w - half, p.x));
+        el.style.transform = `translate(${x.toFixed(1)}px, ${(p.y - unit * 0.92).toFixed(1)}px) translate(-50%, -100%)`;
+      }
       el.toggleAttribute("data-on", Boolean(text));
       el.toggleAttribute("data-hot", i === pointed);
     });
@@ -462,7 +472,6 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, onO
       if (!still && pull(t.hop, dt, 380, 17)) busy = true;
       const o = Math.max(0, Math.min(1, t.out.at));
       put(ctx, pictures[1], people[r], spot.x, spot.y, size * (phone ? 0.86 : 0.92));
-      const goesOut = t.out.to === 1;
       if (r === "buyer" && !still) t.out.to = 1;
       const me = place(r);
       const x = spot.x + (me.x - spot.x) * o, y = spot.y + (me.y - spot.y) * o;
@@ -497,10 +506,11 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, onO
     }
 
     you.style.transform = `translate(${me.x.toFixed(1)}px, ${me.y.toFixed(1)}px)`;
-    // The tag rides on the ring, on the side that has room.
-    const side = me.x + REACH * kilo + 30 > map.x + map.w ? -1 : 1;
-    const slant = 0.62;
-    km.style.transform = `translate(${(me.x + side * REACH * kilo * Math.cos(slant)).toFixed(1)}px, ${Math.min(map.y + map.h - 18, me.y + REACH * kilo * FLAT * Math.sin(slant)).toFixed(1)}px) translate(-50%, -50%)`;
+    // The tag rides on the ring, at the first spot that is on the map and not on a shop.
+    const spots7 = [0.62, 2.52, 0.2, 2.94, 1.05, 2.09, 1.57, -0.35, -2.79, -0.8, -2.34, -1.57].map((a) => ({ x: me.x + REACH * kilo * Math.cos(a), y: me.y + REACH * kilo * FLAT * Math.sin(a) }));
+    const onMap = spots7.filter((q) => q.x > map.x + 34 && q.x < map.x + map.w - 34 && q.y > map.y + 16 && q.y < map.y + map.h - 16);
+    const spot = onMap.find((q) => shops.every((p) => Math.abs(p.x - q.x) > unit * 0.55 + 24 || Math.abs(p.y - unit * 0.4 - q.y) > unit * 0.5 + 12)) ?? onMap[0] ?? me;
+    km.style.transform = `translate(${spot.x.toFixed(1)}px, ${spot.y.toFixed(1)}px) translate(-50%, -50%)`;
     km.toggleAttribute("data-on", true);
     return busy;
   };
@@ -513,8 +523,14 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, onO
   };
   void fetchArt(dark ? "dark" : "light");
 
+  const clear = () => {
+    if (step !== 3) return;
+    next(0);
+    look();
+  };
   const keep = (v: number, room: number) => Math.min(1 - room, Math.max(room, v));
   const go = (x: number, y: number) => {
+    clear();
     at.x.to = keep(x, phone ? 0.06 : 0.04);
     at.y.to = Math.min(0.99, Math.max(0.2, y));
     stage.wake();
@@ -559,6 +575,12 @@ export function createMarket({ canvas, phone, you, tags, km, stands, onNews, onO
       look();
       stage.wake();
       return true;
+    },
+    clear,
+    onYou(cx, cy) {
+      const box = canvas.getBoundingClientRect();
+      const me = mine();
+      return Math.abs(cx - box.left - me.x) < 34 && cy - box.top > me.y - 66 && cy - box.top < me.y + 34;
     },
     hot(i) {
       if (i === pointed) return;

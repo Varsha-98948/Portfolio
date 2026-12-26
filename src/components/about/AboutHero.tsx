@@ -215,7 +215,7 @@ export function AboutHero() {
             ref={picture}
             src={`${file}.webp`}
             srcSet={`${file}-1x.webp 1x, ${file}.webp 2x`}
-            alt="A wooden shelf on a plaster wall. From left to right: a gold frame with a photo of Varsha, smiling, with long dark wavy hair and gold hoop earrings, a stack of books, a trophy, a microphone, a potted plant, a toy moon rover and a desk lamp."
+            alt="A wooden shelf on a wall. From left to right: a gold frame with a photo of Varsha, smiling, with long dark hair, in a black and red printed drape over a gold patterned blouse, a stack of books, a trophy, a microphone, a potted plant, a toy moon rover and a desk lamp."
             fetchPriority="high"
             draggable={false}
           />

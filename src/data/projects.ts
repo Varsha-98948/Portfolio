@@ -17,7 +17,7 @@ export interface ProjectScreen {
 }
 
 /** How the project is drawn when it appears as a cover. */
-export type CoverKind =
+type CoverKind =
   | "browser"
   | "phones"
   | "television"
@@ -28,7 +28,7 @@ export type CoverKind =
   | "flow"
   | "type";
 
-export type StatusKind = "live" | "complete" | "working" | "device" | "archived";
+type StatusKind = "live" | "complete" | "working" | "device" | "archived";
 
 export interface Project {
   slug: string;
@@ -58,7 +58,8 @@ export interface Project {
   challenges: string[];
   lessons: string[];
   stack: string[];
-  colors: { field: string; ink: string; accent: string };
+  /** The night field is for paint that turns to mud when the lights go off. */
+  colors: { field: string; ink: string; accent: string; night?: string };
   /** How big this project's own lettering is set, next to the headline font. */
   letter: number;
   cover: CoverKind;
@@ -79,7 +80,8 @@ export interface Project {
   credit?: { text: string; label: string; url: string };
   githubUrl?: string;
   /** The live site opens on a sign-in form, so visitors are told before they click. */
-  gated?: boolean;
+  /** For an app behind a sign-in: what a visitor will find there. */
+  gated?: string;
   liveUrl?: string;
 }
 
@@ -323,7 +325,7 @@ export const ALL_PROJECTS: Project[] = [
     status: "Live",
     statusKind: "live",
     statusNote:
-      "Deployed on Vercel behind a dispatcher sign-in. Inside the app you'll see its working name, ReRoute.",
+      "Deployed on Vercel behind a dispatcher sign-in.",
     platform: "Web",
     role: "Full-stack developer",
     team: "A four-person hackathon team. I set up the project, wrote the scheduler and allocator, and connected Supabase across the app.",
@@ -385,7 +387,7 @@ export const ALL_PROJECTS: Project[] = [
     tourTitle: "What happens when a van breaks down",
     screenRatio: "16 / 10",
     galleryNote: "Captured in demo mode with the app's own sample data. Locations and travel times are simulated.",
-    gated: true,
+    gated: "The app opens under its working name, ReRoute.",
     githubUrl: "https://github.com/Varsha-98948/Pravaaha",
     liveUrl: "https://pravaaha-one.vercel.app",
   },
@@ -426,7 +428,7 @@ export const ALL_PROJECTS: Project[] = [
     ],
     stack: ["Android", "Java", "XML", "Firebase", "Supabase", "OSMDroid", "Android Studio"],
     letter: 0.88,
-    colors: { field: "#f6b32c", ink: "#2a1a00", accent: "#5b21c9" },
+    colors: { field: "#f6b32c", ink: "#2a1a00", accent: "#5b21c9", night: "#1b2130" },
     cover: "phones",
     portrait: true,
     image: `${web}/gallimart/09_Driver_Locations.webp`,
@@ -792,7 +794,7 @@ export const ALL_PROJECTS: Project[] = [
     slug: "aion",
     noun: "Second brain",
     letter: 0.95,
-    colors: { field: "#C9BDF2", ink: "#1B1440", accent: "#5A3FD0" },
+    colors: { field: "#BFCDE6", ink: "#141F38", accent: "#2F4F8C" },
     cover: "mascot",
     name: "Aion",
     category: "Personal AI",
@@ -923,17 +925,17 @@ export const ALL_PROJECTS: Project[] = [
   {
     slug: "wanderwave",
     name: "WanderWave",
-    noun: "Travel planner",
+    noun: "Travel website",
     category: "Travel",
     chapter: "archived",
     status: "Archived",
     statusKind: "archived",
-    statusNote: "The original code and screenshots are gone, so the postcards above are only a picture of the idea.",
+    statusNote: "The original code and screenshots are gone, so the postcards are only a picture of the idea.",
     platform: "Web",
     role: "Web developer",
     year: "2024",
     description:
-      "An early tourism website, and my first full build with server-side Java.",
+      "An early travel website, and my first full build with server-side Java.",
     overview:
       "People could browse destinations and itineraries, with a Java and JSP backend behind the pages.",
     whyBuilt:

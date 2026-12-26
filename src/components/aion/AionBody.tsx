@@ -95,7 +95,9 @@ export function AionBody({ open, launcher, onPress, onNear }: Props) {
       inner.animate([{ scale: `${1 + much} ${1 - much}` }, { scale: `${1 - much * 0.45} ${1 + much * 0.45}`, offset: 0.45 }, { scale: "1 1" }], { duration: 380, easing: "ease-out" });
     };
 
-    const corner = () => ({ x: document.documentElement.clientWidth - size() - 16, y: window.innerHeight - size() - 14 });
+    // On a phone a project's toy fills the width, so there Aion only peeks in from the side.
+    const peeks = () => small.matches && pathname.startsWith("/work/");
+    const corner = () => ({ x: document.documentElement.clientWidth - (peeks() ? size() * 0.56 : size() + 16), y: window.innerHeight - size() - 14 });
     const seatAt = () => {
       if (!seat?.isConnected) return null;
       const r = seat.getBoundingClientRect();

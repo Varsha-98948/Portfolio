@@ -6,18 +6,16 @@ import "./synczone/synczone.css";
 export const hint = "Send a message to the class";
 export const means = "Rude words are caught before anyone sees them.";
 
-const LONGEST = 44;
-/** What is written on the slip, one after the other. The last one is a poll. */
-const LINES = ["Where's the darn lab?", "Heck yes, football at five", "Football after class?"];
-const POLL = LINES[2];
+const LONGEST = 80;
+/** What is written on the slip until someone writes their own. */
+const LINES = ["Where is the stupid lab?", "See you at five", "Oh shut up, Monday"];
 /** The app asks a service for this. Here a short list does it, so nothing typed leaves the page. */
-const RUDE = /\b(darn|heck|dang|drat|blast|crap\w*|damn\w*|f[u*]ck\w*|sh[i1!]t\w*|b[i1]tch\w*|bastard\w*|a[s$]{2}hole\w*)\b/gi;
+const RUDE = /\b(darn|heck|dang|drat|stupid|idiots?|idiotic|dumb|morons?|losers?|shut up|crap\w*|damn\w*|f[u*]ck\w*|sh[i1!]t\w*|b[i1]tch\w*|bastard\w*|a[s$]{2}hole\w*)\b/gi;
 
 interface Note {
   id: number;
   text: string;
   starred: boolean;
-  poll: boolean;
 }
 
 /** A message goes through the word filter before it reaches the class board. */
@@ -29,7 +27,7 @@ export default function SyncZoneToy({ still }: ToyProps) {
   const next = useRef(1);
   const alive = useRef(true);
   const [text, setText] = useState(LINES[0]);
-  const [notes, setNotes] = useState<Note[]>([{ id: 0, text: "Lab moved to room 4", starred: false, poll: false }]);
+  const [notes, setNotes] = useState<Note[]>([{ id: 0, text: "Is the lab open today?", starred: false }]);
   const [vote, setVote] = useState<"Yes" | "No" | null>(null);
   const [work, setWork] = useState<"" | "in" | "clean" | "starred">("");
   const busy = useRef(false);
@@ -45,8 +43,8 @@ export default function SyncZoneToy({ still }: ToyProps) {
     const said = text.trim();
     if (!said || busy.current) return;
     busy.current = true;
-    const clean = said.replace(RUDE, (w) => "*".repeat(w.length));
-    const note: Note = { id: next.current++, text: clean, starred: clean !== said, poll: said === POLL };
+    const clean = said.replace(RUDE, (w) => w.replace(/\S/g, "*"));
+    const note: Note = { id: next.current++, text: clean, starred: clean !== said };
     const paper = slip.current!.querySelector<HTMLElement>(".chat-paper")!;
     const middle = (el: Element) => {
       const r = el.getBoundingClientRect();
@@ -63,8 +61,7 @@ export default function SyncZoneToy({ still }: ToyProps) {
       if (!alive.current) return;
     }
     setWork(note.starred ? "starred" : "clean");
-    if (note.poll) setVote(null);
-    setNotes((all) => [...all.filter((n) => !note.poll || !n.poll), note].slice(-3));
+    setNotes((all) => [...all, note].slice(-2));
     setText(LINES[note.id % LINES.length]);
     paper.getAnimations().forEach((x) => x.cancel());
     if (!still) {
@@ -79,13 +76,13 @@ export default function SyncZoneToy({ still }: ToyProps) {
     busy.current = false;
   };
 
-  const last = notes[notes.length - 1];
+  const last = notes.at(-1);
   return (
     <div ref={root} className="chat">
       <form ref={slip} className="chat-slip" onSubmit={send}>
         <div className="chat-paper">
-          <label htmlFor="chat-text">My message</label>
-          <input id="chat-text" value={text} maxLength={LONGEST} autoComplete="off" onChange={(e) => setText(e.target.value)} />
+          <label htmlFor="chat-text">Write a message</label>
+          <input id="chat-text" value={text} maxLength={LONGEST} autoComplete="off" onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)} />
         </div>
         <button type="submit" className="chat-send" disabled={!text.trim()}>
           Send
@@ -105,27 +102,42 @@ export default function SyncZoneToy({ still }: ToyProps) {
       </div>
       <div className="chat-board">
         <p>Class chat</p>
+        <div className="chat-pinned">
+          <div className="chat-note">
+            <small>Announcement</small>
+            Lab moved to room 4
+          </div>
+          <div className="chat-note">
+            <small>Assignment</small>
+            Essay, due Friday
+          </div>
+          <div className="chat-note is-poll">
+            <span>
+              <small>Poll</small>
+              Football after class?
+            </span>
+            <span className="chat-poll" role="group" aria-label="Football after class?">
+              {(["Yes", "No"] as const).map((v) => (
+                <button key={v} type="button" aria-pressed={vote === v} onClick={() => setVote(v)}>
+                  {v}
+                </button>
+              ))}
+            </span>
+          </div>
+        </div>
         <ul ref={board}>
           {notes.map((n) => (
             <li key={n.id} data-mine={n.id > 0 || undefined}>
               <div className="chat-note" data-id={n.id}>
-                <span>{n.text}</span>
-                {n.poll && (
-                  <span className="chat-poll" role="group" aria-label={n.text}>
-                    {(["Yes", "No"] as const).map((v) => (
-                      <button key={v} type="button" aria-pressed={vote === v} onClick={() => setVote(v)}>
-                        {v}
-                      </button>
-                    ))}
-                  </span>
-                )}
+                <small>{n.id ? "You" : "Classmate"}</small>
+                {n.text}
               </div>
             </li>
           ))}
         </ul>
       </div>
       <p className="sr-only" role="status">
-        {last.id > 0 ? `On the board: ${last.text}${last.starred ? ". The filter starred a word." : ""}` : ""}
+        {last?.id ? `On the board: ${last.text}${last.starred ? ". The filter starred a word." : ""}` : ""}
       </p>
     </div>
   );

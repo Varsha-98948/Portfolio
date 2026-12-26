@@ -91,7 +91,7 @@ function SaveFirst({ count, onShow }: { count: number; onShow: () => void }) {
   }, []);
   return (
     <div className="wrap saves">
-      <h2>Hang your favourites</h2>
+      <h2>Hang up the ones you like</h2>
       <p className="saves-say">Tap a heart and that project goes on the stand. Only this browser remembers it.</p>
       <ul aria-label="Good ones to start with">
         {SELECTED_PROJECTS.map((p) => (

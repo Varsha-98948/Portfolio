@@ -1,5 +1,5 @@
 /* ---------- the project page ----------
-   A wall in the project's paint with its toy, the plaster wall with its pictures, and a desk whose drawer
+   A wall in the project's paint with its toy, the wall with its pictures, and a desk whose drawer
    is the next project. ToyStage.tsx puts the toy in .toy.                                             */
 .site-header:not(.is-shrunk):not(.is-menu) .squash-track { border-color: color-mix(in srgb, var(--header-ink, var(--ink)) 50%, transparent); }
 .site-header:not(.is-shrunk):not(.is-menu) .squash-thumb { background: var(--header-ink, var(--ink)); color: var(--header-bg, var(--bg)); }
@@ -10,7 +10,7 @@
   --line-2: color-mix(in srgb, var(--pi) 50%, transparent); --heart: var(--pi); --focus: var(--pi);
   position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: min(100svh, 1180px); overflow: clip;
   padding-top: calc(var(--header) + 4px); color: var(--pi);
-  background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--pf); background-blend-mode: soft-light;
+  background: var(--pf);
 }
 /* Daylight from the upper left, or a lamp over the toy once the lights are off. */
 .case-hero::before {
@@ -18,7 +18,7 @@
   background: radial-gradient(90% 120% at 22% 0%, rgba(255, 250, 236, 0.15), rgba(255, 250, 236, 0.04) 52%, transparent 74%), linear-gradient(transparent 60%, rgba(30, 8, 12, 0.14));
 }
 [data-theme="dark"] .case-hero::before {
-  background: radial-gradient(56% 62% at 50% 64%, rgba(255, 206, 140, 0.2), rgba(255, 196, 124, 0.06) 56%, transparent 78%), radial-gradient(70% 80% at 50% 62%, transparent 30%, rgba(18, 5, 10, 0.34) 100%);
+  background: radial-gradient(56% 62% at 50% 64%, rgb(var(--glow) / 0.2), rgb(var(--glow) / 0.06) 56%, transparent 78%), radial-gradient(70% 80% at 50% 62%, transparent 30%, rgba(10, 8, 10, 0.34) 100%);
 }
 .case-hero .icon-btn.heart:hover { color: var(--pi); }
 
@@ -29,6 +29,7 @@
 .case-do { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; margin-top: 18px; }
 .case-do .btn { padding-inline: 20px; }
 .case-do .icon-btn { width: 52px; height: 52px; }
+.case-say > .case-gate { margin-top: 8px; font-size: 0.95rem; }
 
 .toy { position: relative; flex: 1 1 auto; width: 100%; min-height: clamp(380px, 52svh, 640px); margin-top: 18px; }
 .toy > * { position: absolute; inset: 0; }
@@ -43,14 +44,14 @@
 .toy-hint { position: absolute; z-index: 2; left: 90px; right: 90px; bottom: 14px; pointer-events: none; text-align: center; font-size: 1.1rem; line-height: 1.25; font-weight: 560; }
 .toy-hint strong { margin-right: 0.5em; font-family: var(--display); font-weight: 400; font-size: 1.55rem; line-height: 1.1; }
 
-/* ---------- the plaster wall ---------- */
-.case-wall { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(56px, 7vw, 108px) clamp(64px, 8vw, 120px); --wall: #bdb1a3; background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--wall); }
-[data-theme="dark"] .case-wall { --wall: #22101a; background-blend-mode: soft-light; }
+/* ---------- the wall with the pictures ---------- */
+.case-wall { position: relative; isolation: isolate; overflow: clip; padding-block: clamp(56px, 7vw, 108px) clamp(64px, 8vw, 120px); --wall: #bdb1a3; background: var(--wall); }
+[data-theme="dark"] .case-wall { --wall: var(--night); }
 .case-wall::before {
   content: ""; position: absolute; z-index: -1; left: calc(50% - 1100px); top: -200px; width: 1700px; height: 1200px; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 249, 236, 0.8), rgba(255, 246, 228, 0.42) 40%, rgba(255, 244, 224, 0.1) 74%, transparent);
 }
-[data-theme="dark"] .case-wall::before { background: radial-gradient(closest-side, rgba(255, 206, 140, 0.12), transparent); }
+[data-theme="dark"] .case-wall::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.12), transparent); }
 
 .case-story { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr); gap: clamp(28px, 4vw, 60px) clamp(36px, 7vw, 120px); }
 .case-lead { max-width: 26em; font-weight: 520; font-size: clamp(1.3rem, 2.05vw, 1.95rem); line-height: 1.38; letter-spacing: -0.01em; }
@@ -84,7 +85,7 @@
 
 /* A narrow wooden ledge with the rest leaning on it. */
 .ledge { --wood: #b07640; position: relative; margin-top: clamp(26px, 3vw, 44px); }
-[data-theme="dark"] .ledge, [data-theme="dark"] .phones ul { --wood: #6d3c28; }
+[data-theme="dark"] .ledge, [data-theme="dark"] .phones ul { --wood: #6b4227; }
 .ledge::after, .phones ul::after {
   content: ""; position: absolute; left: 0; right: 0; height: 24px; border-radius: 3px; pointer-events: none;
   background: linear-gradient(rgba(255, 236, 206, 0.55), rgba(255, 236, 206, 0.12) 9px, rgba(40, 12, 8, 0.3) 10px, rgba(40, 12, 8, 0.12) 15px, rgba(40, 12, 8, 0.4)), url("/assets/images/web/profile/desk.webp") 0 0 / 700px, var(--wood);
@@ -133,9 +134,9 @@
   background: url("/assets/images/web/profile/desk.webp") 50% 0 / 1200px, var(--desk); background-blend-mode: soft-light;
   box-shadow: inset 0 26px 30px -20px rgba(50, 18, 14, 0.55);
 }
-[data-theme="dark"] .case-desk { --desk: #4a2526; }
+[data-theme="dark"] .case-desk { --desk: #4c2d1b; }
 .case-desk::before { content: ""; position: absolute; z-index: -1; right: calc(50% - min(50vw, 700px) - 260px); top: -160px; width: 1240px; height: 1180px; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 250, 236, 0.6), rgba(255, 246, 226, 0.26) 48%, transparent); }
-[data-theme="dark"] .case-desk::before { background: radial-gradient(closest-side, rgba(255, 190, 110, 0.36), rgba(255, 176, 96, 0.12) 52%, transparent); }
+[data-theme="dark"] .case-desk::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.36), rgb(var(--glow) / 0.12) 52%, transparent); }
 .case-desk-grid { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 56px clamp(36px, 6vw, 100px); align-items: start; }
 
 /* Blocks lying flat, seen from above. */
@@ -153,8 +154,8 @@
 .block.is-plum { --face: #4b1730; --print: #f6c777; }
 .block.is-gold { --face: #e5a02c; --print: #3d1020; }
 .block.is-bare { --face: #c79a68; --print: #3b1a0c; font-size: 1.32rem; }
-[data-theme="dark"] .block.is-claret { --face: #a82a4b; }
-[data-theme="dark"] .block.is-plum { --face: #6d2a4a; --print: #ffd08a; }
+[data-theme="dark"] .block.is-claret { --face: #86243d; }
+[data-theme="dark"] .block.is-plum { --face: #2f3d52; --print: #ecd2a2; }
 a.block { transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease); }
 a.block:hover { transform: translateY(-7px) rotate(-1.5deg); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5), inset 0 -1.5px 0 rgba(40, 6, 16, 0.24), 0 5px 0 color-mix(in srgb, var(--face) 58%, #1c0509), 9px 24px 18px -2px rgba(50, 18, 10, 0.42); }
 a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 2px 0 color-mix(in srgb, var(--face) 58%, #1c0509), 2px 5px 6px rgba(50, 18, 10, 0.5); }
@@ -215,7 +216,7 @@ a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(25
 .deck-slide.is-current { cursor: zoom-in; }
 
 /* ---------- lightbox ---------- */
-.lightbox { position: fixed; z-index: 300; inset: 0; background: rgba(21, 7, 13, 0.96); color: #f0f5f8; --line-2: rgba(240, 245, 248, 0.4); --ink: #f0f5f8; --bg: #1d0b13; --focus: #f2b95c; }
+.lightbox { position: fixed; z-index: 300; inset: 0; background: rgba(9, 11, 15, 0.96); color: #fff5e9; --line-2: rgba(240, 245, 248, 0.4); --ink: #fff5e9; --bg: #0b0915; --focus: #f2b95c; }
 .lightbox-box { height: 100%; display: flex; flex-direction: column; outline: none; }
 .lightbox-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; padding: 26px clamp(12px, 6vw, 90px) 0; overflow: hidden; }
 .lightbox-stage img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; min-height: 0; object-fit: contain; border-radius: 4px; background: #fff; touch-action: pan-y pinch-zoom; }
@@ -228,7 +229,7 @@ a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(25
 .lightbox-text .lightbox-more { color: #d5c3cb; max-width: 70ch; }
 .lightbox-keys { display: flex; align-items: center; gap: 10px; flex: none; }
 .lightbox-keys span { margin-right: 8px; white-space: nowrap; }
-.lightbox-close { position: absolute; top: 16px; right: 16px; background: #1d0b13; }
+.lightbox-close { position: absolute; top: 16px; right: 16px; background: #0e1116; }
 
 
 @media (max-width: 1180px) and (min-width: 861px) {
@@ -242,13 +243,13 @@ a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(25
   .toy.toy-pravaaha { min-height: clamp(560px, 152vw, 660px); }
   .toy.toy-gallimart { min-height: clamp(560px, 150vw, 620px); }
   .toy.toy-synczone { min-height: 620px; }
-  .toy.toy-tally { min-height: 590px; }
+  .toy.toy-tally { min-height: 610px; }
   .toy.toy-triggerly { min-height: 600px; }
   .toy.toy-braviaboost { min-height: 640px; }
 }
 @media (max-width: 699px) {
   .toy.toy-greengrid { min-height: 580px; }
-  .toy.toy-nivaara { min-height: clamp(520px, 142vw, 600px); }
+  .toy.toy-nivaara { min-height: clamp(610px, 168vw, 700px); }
   .toy.toy-orbyt { min-height: 590px; }
   .toy.toy-medicore { min-height: 515px; }
   .toy.toy-aion { min-height: 484px; }
@@ -294,12 +295,13 @@ a.block:active { transform: translateY(3px); box-shadow: inset 0 1.5px 0 rgba(25
   .case-long { display: none; }
   .case-do { flex-wrap: nowrap; }
   .case-do .btn { padding-inline: 15px; gap: 7px; font-size: 0.96rem; }
+  .case-do .btn-solid ~ .btn-line svg, .case-do > div ~ .btn-line svg { display: none; }
   .drawer-front { grid-template-columns: minmax(0, 1fr); padding-top: 74px; }
   .drawer-front strong { font-size: min(16.4vw, 8rem); }
   .drawer-front > svg { position: absolute; right: 20px; top: 26px; margin: 0; }
   .drawer-front > i { width: 108px; height: 36px; margin-left: -54px; }
   .papers-tabs { gap: 3px; padding-left: 6px; }
-  .papers-tabs button { flex: 1 1 auto; padding-inline: 4px; font-size: min(4.5vw, 1.12rem); }
+  .papers-tabs button { flex: 1 1 auto; padding-inline: 4px; font-size: min(4.1vw, 1.12rem); }
   .blocks { gap: 13px 10px; }
   .block { min-height: 48px; padding: 0 13px 0 12px; font-size: 1.24rem; gap: 8px; }
   .block.is-bare { font-size: 1.16rem; }

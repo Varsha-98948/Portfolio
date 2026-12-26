@@ -11,7 +11,7 @@ const wait = (ms: number, signal: AbortSignal) =>
   });
 
 /** Answers in the browser from the portfolio's own data. */
-export const localProvider: AionProvider = {
+const localProvider: AionProvider = {
   async ask(question, history, signal) {
     const last = [...history].reverse().find((m) => m.reply?.project)?.reply?.project;
     const reply = answer(question, last);
@@ -25,7 +25,7 @@ export const localProvider: AionProvider = {
  * For later: a server you control that holds the API key and returns an
  * AionReply as JSON. If it fails, the local provider answers instead.
  */
-export function remoteProvider(endpoint: string): AionProvider {
+function remoteProvider(endpoint: string): AionProvider {
   return {
     async ask(question, history, signal) {
       try {

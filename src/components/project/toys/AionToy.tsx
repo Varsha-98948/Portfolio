@@ -5,7 +5,7 @@ import { art, onFlight, piece, rock, type Cut } from "./sprite";
 import "./aion/aion.css";
 
 export const hint = "Pick a question";
-export const means = "Aion looks for the answer in your own notes, and shows you where it found it.";
+export const means = "It only reads your own files, and they never leave your computer.";
 export const load = () => art(["aion-shelf", "aion-page"]);
 
 const SHELF: Cut = [1, 1, 1028, 194, 456, -1];

@@ -65,8 +65,8 @@ export function makeTown(phone: boolean): Town {
 }
 
 /** Where the deliveries go, the most urgent first. */
-export const STOPS = { phone: [2, 12, 7, 0, 14, 11], wide: [10, 0, 19, 24, 5, 21, 13, 3, 27] };
-export const ROOM = { phone: [3, 2, 3], wide: [5, 4, 4] };
+export const STOPS = { phone: [2, 12, 7, 0, 14, 11], wide: [0, 24, 5, 21, 19, 27] };
+export const ROOM = { phone: [3, 3, 3], wide: [3, 3, 3] };
 
 /** Dijkstra from one crossing over the roads that are open. */
 export function reach(town: Town, from: number) {

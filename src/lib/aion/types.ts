@@ -1,4 +1,4 @@
-export interface AionLink {
+interface AionLink {
   label: string;
   to: string;
 }

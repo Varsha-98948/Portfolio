@@ -3,7 +3,7 @@
 export * from "./projects";
 export * from "./certificates";
 
-export interface EducationItem {
+interface EducationItem {
   period: string;
   degree: string;
   institution: string;
@@ -157,6 +157,15 @@ export const SKILL_NOTES: Record<string, string> = {
   Claude: "AI-assisted development",
   Gemini: "AI-assisted development",
   Cursor: "An editor with AI built in",
+  TypeScript: "JavaScript that catches mistakes early",
+  C: "Where it started, in my diploma",
+  PostgreSQL: "The database behind my backends",
+  "Three.js": "3D in the browser",
+  OSMDroid: "Maps inside Android apps",
+  Docker: "Running a backend the same way everywhere",
+  Flyway: "Keeping database changes in order",
+  "Android Studio": "Where the Android apps get built",
+  "VS Code": "My everyday editor",
   AWS: "On my list to learn properly",
   Kubernetes: "On my list to learn properly",
 };

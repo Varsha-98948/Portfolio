@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import type { ToyProps } from "./index";
 import { createMarket, marketArt, ROLES, SHOP_NAMES, shopsOf, type Market, type News, type Role } from "./gallimart/market";
+import { pickUp } from "./hold";
 import "./gallimart/gallimart.css";
 
 export const hint = "Press an open shop to order";
-export const means = "Only shops within 7 km of you can deliver. Drag yourself elsewhere and others open.";
+export const means = "Only the shops inside your ring can deliver. Drag yourself about and others open.";
 export const load = () => marketArt(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 const STEPS: Record<Role, string> = { buyer: "You order", keeper: "The shopkeeper packs it", rider: "A delivery partner brings it" };
@@ -42,8 +43,13 @@ function Street({ phone, still, dark }: { phone: boolean; still: boolean; dark: 
   const drag = useRef<{ id: number; x: number; y: number; on: boolean } | null>(null);
   const [news, setNews] = useState<News>({ count: 0, step: 0, shop: "fruit" });
   const [open, setOpen] = useState<boolean[]>([]);
-  /** The shop that was too far away. */
-  const [far, setFar] = useState("");
+  /** Someone pressed a shop that is too far away. */
+  const [far, setFar] = useState(false);
+  const finger = useRef<ReturnType<typeof pickUp> | null>(null);
+  useEffect(() => {
+    finger.current = pickUp(canvas.current!.parentElement!);
+    return () => finger.current?.end();
+  }, []);
 
   useEffect(() => {
     market.current = createMarket({ canvas: canvas.current!, phone, you: you.current!, km: km.current!, tags: tags.current, stands: { ...stands.current }, onNews: setNews, onOpen: setOpen, still, dark: night.current });
@@ -56,19 +62,28 @@ function Street({ phone, still, dark }: { phone: boolean; still: boolean; dark: 
 
   useEffect(() => {
     if (!far) return;
-    const t = window.setTimeout(() => setFar(""), 2600);
+    const t = window.setTimeout(() => setFar(false), 2600);
     return () => window.clearTimeout(t);
   }, [far]);
 
   const shops = shopsOf(phone);
   const order = (i: number) => {
-    if (market.current?.order(i)) setFar("");
-    else if (!open[i]) setFar(SHOP_NAMES[shops[i][0]]);
+    if (market.current?.order(i)) setFar(false);
+    else if (!open[i]) {
+      market.current?.clear();
+      setFar(true);
+    }
   };
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button || drag.current) return;
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+    // A finger on you takes you along, whichever way it goes. Anywhere else it may be scrolling.
+    const taken = e.pointerType === "touch" && !!market.current?.onYou(e.clientX, e.clientY);
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, on: taken };
+    if (taken) {
+      finger.current?.take();
+      market.current?.hold(true);
+    }
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
@@ -94,6 +109,7 @@ function Street({ phone, still, dark }: { phone: boolean; still: boolean; dark: 
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
+    finger.current?.stop();
     if (d.on) market.current?.hold(false);
     else if (e.type === "pointerup") {
       const at = market.current?.shopAt(e.clientX, e.clientY) ?? -1;
@@ -108,7 +124,7 @@ function Street({ phone, still, dark }: { phone: boolean; still: boolean; dark: 
     market.current?.step(way[0] * 1.2, way[1] * 1.2);
   };
 
-  const words = far ? `The ${far} is too far away` : tell(news);
+  const words = far ? "That shop is too far away" : tell(news);
   const at = Math.min(news.step, 2);
   return (
     <>

@@ -60,7 +60,7 @@ interface Block {
   at: string;
 }
 
-export interface Options {
+interface Options {
   stage: HTMLElement;
   room: HTMLCanvasElement;
   front: HTMLCanvasElement;
@@ -81,7 +81,7 @@ export interface Options {
   onBuilt: (slug: string | null) => void;
 }
 
-export const toolsOf = (slug: string) =>
+const toolsOf = (slug: string) =>
   SKILL_GROUPS.flatMap((g) => g.items).filter((s) => projectsUsing(s).some((p) => p.slug === slug));
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -248,7 +248,7 @@ export function createToybox(o: Options) {
   /** Six neat piles by group. On a narrow screen they stand on shelves. */
   const pilesFor = () => {
     const spots = new Map<Block, Point & { a: number }>();
-    const groups = SKILL_GROUPS.map((g, i) => blocks.filter((b) => b.group === i));
+    const groups = SKILL_GROUPS.map((_, i) => blocks.filter((b) => b.group === i));
     const titles: { x: number; y: number }[] = [];
     shelves = [];
     if (wide) {
@@ -599,7 +599,7 @@ export function createToybox(o: Options) {
     ctx.scale(k * (1 + b.squash * 0.5), k * (1 - b.squash));
     ctx.drawImage(b.face, -b.w / 2, -b.h / 2, b.w, b.h);
     if (b.dim > 0.01) {
-      ctx.fillStyle = o.dark ? `rgba(30, 9, 19, ${b.dim * 0.66})` : `rgba(226, 196, 140, ${b.dim * 0.66})`;
+      ctx.fillStyle = o.dark ? `rgba(13, 16, 22, ${b.dim * 0.66})` : `rgba(226, 196, 140, ${b.dim * 0.66})`;
       ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
     }
     if (b.press > 0.01) {

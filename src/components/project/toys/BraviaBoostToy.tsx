@@ -5,7 +5,7 @@ import { art } from "./sprite";
 import "./braviaboost/braviaboost.css";
 
 export const hint = "Unplug what this TV doesn't need";
-export const means = "Ads and tracking slow it down all day. Without them the menu is quick, and nothing is deleted.";
+export const means = "It gets quicker with each one. Nothing is deleted, so they can all go back in.";
 
 const SPEED = ["So slow", "A bit quicker", "Getting there", "Nearly there", "Now it's quick"];
 export const load = () => art(["braviaboost-tv", "braviaboost-plugs"]);

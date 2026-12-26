@@ -3,8 +3,8 @@
    The numbers 0.62, 4.6 and 2 are EYE, AWAY and WALL in work/stand/rail.ts: the room on the page, the real covers and
    the 3D stand are all seen from the same place. */
 .work { position: relative; }
-.work { --wall: #bdb1a3; --plaster: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--wall); }
-[data-theme="dark"] .work { --wall: #22101a; }
+.work { --wall: #bdb1a3; }
+[data-theme="dark"] .work { --wall: var(--night); }
 .is-in-room .site-header.is-shrunk:not(.is-menu) { background: transparent; box-shadow: none; }
 
 /* It takes no room itself. The margins let it leave together with the gallery, not after it. */
@@ -15,8 +15,7 @@
 .work-bar .pills { pointer-events: auto; }
 
 .spiral { --step: 58svh; position: relative; height: calc(100svh + (var(--count) - 1) * var(--step)); }
-.spiral-stick { position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate; background: var(--plaster); }
-[data-theme="dark"] .spiral-stick { background-blend-mode: soft-light; }
+.spiral-stick { position: sticky; top: 0; height: 100svh; overflow: clip; isolation: isolate; background: var(--wall); }
 .spiral-stage { position: absolute; inset: 0; container-type: size; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .spiral-stage:active { cursor: grabbing; }
 .spiral-stick {
@@ -39,7 +38,7 @@
 }
 .spiral-pool::after, .spiral-floor i { content: ""; position: absolute; background: var(--pa); transition: background-color 700ms var(--ease); }
 .spiral-pool::after { inset: 14%; opacity: 0.18; -webkit-mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.5) 45%, transparent); mask-image: radial-gradient(closest-side, #000, rgba(0, 0, 0, 0.5) 45%, transparent); }
-[data-theme="dark"] .spiral-pool { background: radial-gradient(closest-side, rgba(255, 206, 140, 0.42), rgba(255, 196, 124, 0.24) 38%, rgba(255, 190, 116, 0.06) 68%, transparent); }
+[data-theme="dark"] .spiral-pool { background: radial-gradient(closest-side, rgb(var(--glow) / 0.3), rgb(var(--glow) / 0.16) 38%, rgb(var(--glow) / 0.06) 68%, transparent); }
 [data-theme="dark"] .spiral-pool::after { opacity: 0.05; }
 [data-theme="dark"] .spiral-floor i { opacity: 0.09; }
 
@@ -48,7 +47,7 @@
   background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 9%, rgba(60, 30, 20, 0.2) 15%, rgba(255, 255, 255, 0.2) 24%, transparent 60%, rgba(50, 20, 10, 0.3)), #e4d9c8;
   box-shadow: 0 -2px 4px rgba(60, 30, 20, 0.24);
 }
-[data-theme="dark"] .spiral-skirting { background: linear-gradient(rgba(255, 210, 160, 0.3), transparent 9%, rgba(0, 0, 0, 0.35) 15%, rgba(255, 210, 160, 0.05) 24%, transparent 60%, rgba(0, 0, 0, 0.5)), #3b1c28; }
+[data-theme="dark"] .spiral-skirting { background: linear-gradient(rgba(255, 210, 160, 0.3), transparent 9%, rgba(0, 0, 0, 0.35) 15%, rgba(255, 210, 160, 0.05) 24%, transparent 60%, rgba(0, 0, 0, 0.5)), var(--trim); }
 
 .spiral-floor {
   --wide: max(200cqw, 8 * var(--u));
@@ -70,10 +69,10 @@
 [data-theme="dark"] .spiral-floor {
   background:
     linear-gradient(rgba(12, 3, 8, 0.75), transparent 9%),
-    radial-gradient(ellipse calc(2.1 * var(--u)) calc(1.6 * var(--u)) at 50% calc(2.4 * var(--u)), rgba(255, 186, 110, 0.42), rgba(255, 176, 96, 0.14) 55%, transparent),
-    linear-gradient(rgba(20, 6, 12, 0.35), rgba(20, 6, 12, 0.35)),
+    radial-gradient(ellipse calc(2.1 * var(--u)) calc(1.6 * var(--u)) at 50% calc(2.4 * var(--u)), rgba(255, 186, 110, 0.42), rgb(var(--glow) / 0.14) 55%, transparent),
+    linear-gradient(rgba(14, 8, 16, 0.35), rgba(14, 8, 16, 0.35)),
     url("/assets/images/web/profile/desk.webp") 50% 0 / 1200px,
-    #4a2526;
+    #55321d;
   background-blend-mode: normal, normal, normal, soft-light;
 }
 

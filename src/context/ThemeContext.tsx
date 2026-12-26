@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 
-export type ThemeMode = "dark" | "light";
+type ThemeMode = "dark" | "light";
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -36,7 +36,7 @@ function applyDomTheme(mode: ThemeMode) {
   document.documentElement.style.colorScheme = mode;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", mode === "dark" ? "#1d0b13" : "#e8f0f5");
+    meta.setAttribute("content", mode === "dark" ? "#0e1116" : "#e8f0f5");
   }
 }
 

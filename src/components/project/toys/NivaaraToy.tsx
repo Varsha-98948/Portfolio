@@ -3,12 +3,12 @@ import type { ToyProps } from "./index";
 import { createPanel, MIDDLE, ORDER, panelArt, SIGNS, type Panel, type SignName } from "./nivaara/panel";
 import "./nivaara/nivaara.css";
 
-export const hint = "Turn the dial";
-export const means = "You say what's wrong. Nivaara says how urgent it is and what to do first.";
+export const hint = "Say what's wrong";
+export const means = "Nivaara works out how urgent it is and what to do first.";
 export const load = () => panelArt(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
 
 const LEVELS = ["Low", "Moderate", "High", "Emergency"];
-/** Made-up examples, so the dial has something to answer. */
+/** Made-up examples, one for each level. */
 const SYMPTOMS = ["A mild headache", "Three days of fever", "A deep cut", "Chest pain"];
 const words = (name: SignName, level: number) =>
   ({ call: "Call 112", care: level === 3 ? "Emergency care" : "Care nearby", notes: "Self-care notes", warning: "Warning signs" })[name];
@@ -22,7 +22,7 @@ const ICONS: Record<SignName, string> = {
 /** A point on the dial, in units from its middle. 0 degrees is straight up. */
 const on = (deg: number, r: number) => `${(Math.sin((deg * Math.PI) / 180) * r).toFixed(4)} ${(-Math.cos((deg * Math.PI) / 180) * r).toFixed(4)}`;
 
-/** A dial with four levels of urgency. Turning it changes which sign hangs first. */
+/** Four things that can be wrong, and a dial that turns to how urgent each one is. The signs beside it say what comes first. */
 export default function NivaaraToy({ still, dark }: ToyProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const signs = useRef({} as Record<SignName, HTMLElement>);
@@ -94,58 +94,67 @@ export default function NivaaraToy({ still, dark }: ToyProps) {
 
   const order = [...ORDER[level], ...SIGNS.filter((n) => !ORDER[level].includes(n))];
   return (
-    <div className="care">
-      <canvas ref={canvas} aria-hidden="true" />
-      <div
-        className="care-dial"
-        role="slider"
-        tabIndex={0}
-        aria-label="How urgent"
-        aria-valuemin={0}
-        aria-valuemax={3}
-        aria-valuenow={level}
-        aria-valuetext={`${SYMPTOMS[level]}: ${LEVELS[level].toLowerCase()}. First comes ${words(ORDER[level][0], level).toLowerCase()}`}
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onKeyDown={key}
-      >
-        <svg viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true">
-          {LEVELS.map((name, i) => (
-            <g key={name} data-on={i === level || undefined}>
-              <path id={`care-${i}`} d={`M${on(MIDDLE[i] - 32, 1.085)}A1.085 1.085 0 0 1 ${on(MIDDLE[i] + 32, 1.085)}`} fill="none" />
-              <text>
-                <textPath href={`#care-${i}`} startOffset="50%">
-                  {name}
-                </textPath>
-              </text>
-            </g>
-          ))}
-        </svg>
-      </div>
-      <p className="care-says" aria-hidden="true">
-        <span key={level}>{SYMPTOMS[level]}</span>
-      </p>
-      <ol className="care-signs" aria-label={`What comes first when it is ${LEVELS[level].toLowerCase()}`}>
-        {order.map((name) => (
-          <li
-            key={name}
-            ref={(el) => void (el && (signs.current[name] = el))}
-            className={`care-sign is-${name}`}
-            onPointerEnter={(e) => e.pointerType === "mouse" && panel.current?.poke(name, -e.movementX / 14)}
-            onPointerDown={(e) => {
-              const box = e.currentTarget.getBoundingClientRect();
-              panel.current?.poke(name, e.clientX < box.left + box.width / 2 ? 1.7 : -1.7);
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={ICONS[name]} fillRule="evenodd" />
-            </svg>
-            <span>{words(name, level)}</span>
-          </li>
+    <div className="care-all">
+      <div className="care-ask" role="group" aria-label="What's wrong?">
+        {SYMPTOMS.map((s, i) => (
+          <button key={s} type="button" aria-pressed={i === level} onClick={() => panel.current?.turnTo(i)}>
+            {s}
+          </button>
         ))}
-      </ol>
+      </div>
+      <div className="care">
+        <canvas ref={canvas} aria-hidden="true" />
+        <div
+          className="care-dial"
+          role="slider"
+          tabIndex={0}
+          aria-label="How urgent"
+          aria-valuemin={0}
+          aria-valuemax={3}
+          aria-valuenow={level}
+          aria-valuetext={`${SYMPTOMS[level]}: ${LEVELS[level].toLowerCase()}. First comes ${words(ORDER[level][0], level).toLowerCase()}`}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+          onKeyDown={key}
+        >
+          <svg viewBox="-1.6 -1.6 3.2 3.2" aria-hidden="true">
+            {LEVELS.map((name, i) => (
+              <g key={name} data-on={i === level || undefined}>
+                <path id={`care-${i}`} d={`M${on(MIDDLE[i] - 32, 1.085)}A1.085 1.085 0 0 1 ${on(MIDDLE[i] + 32, 1.085)}`} fill="none" />
+                <text>
+                  <textPath href={`#care-${i}`} startOffset="50%">
+                    {name}
+                  </textPath>
+                </text>
+              </g>
+            ))}
+          </svg>
+        </div>
+        <p className="care-says" aria-hidden="true">
+          <span key={level}>Do this first</span>
+        </p>
+        <ol className="care-signs" aria-label={`What comes first when it is ${LEVELS[level].toLowerCase()}`}>
+          {order.map((name) => (
+            <li
+              key={name}
+              ref={(el) => void (el && (signs.current[name] = el))}
+              className={`care-sign is-${name}`}
+              onPointerEnter={(e) => e.pointerType === "mouse" && panel.current?.poke(name, -e.movementX / 14)}
+              onPointerDown={(e) => {
+                const box = e.currentTarget.getBoundingClientRect();
+                panel.current?.poke(name, e.clientX < box.left + box.width / 2 ? 1.7 : -1.7);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={ICONS[name]} fillRule="evenodd" />
+              </svg>
+              <span>{words(name, level)}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }

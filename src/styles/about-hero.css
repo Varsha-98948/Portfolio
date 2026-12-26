@@ -9,9 +9,9 @@
   position: relative; isolation: isolate; overflow: clip; touch-action: pan-y;
   height: max(min(100svh, 66vw, var(--u) * 10.6), var(--u) * 8.9);
   padding: calc(var(--header) + var(--u) * 0.1) var(--edge) 0;
-  background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--wall);
+  background: var(--wall);
 }
-[data-theme="dark"] .me { --wall: #22101a; background-blend-mode: soft-light; }
+[data-theme="dark"] .me { --wall: var(--night); }
 .me-pool {
   --half: 900px;
   position: absolute; z-index: 0; width: calc(var(--half) * 2); height: calc(var(--half) * 2); pointer-events: none;
@@ -22,7 +22,7 @@
 [data-theme="dark"] .me-pool {
   --half: 430px;
   left: calc(50% - var(--u) * 4.3 - var(--half)); top: calc(100% - var(--floor) - var(--u) * 1.9 - var(--half));
-  background: radial-gradient(closest-side, rgba(255, 206, 140, 0.3), rgba(255, 196, 124, 0.17) 40%, rgba(255, 190, 116, 0.05) 70%, transparent);
+  background: radial-gradient(closest-side, rgb(var(--glow) / 0.3), rgb(var(--glow) / 0.17) 40%, rgb(var(--glow) / 0.05) 70%, transparent);
 }
 .me[style*="--x"] .me-pool { left: calc(var(--half) * -1); top: calc(var(--half) * -1); transform: translate(var(--x), var(--y)); }
 

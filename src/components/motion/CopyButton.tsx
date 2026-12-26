@@ -20,7 +20,11 @@ export function CopyButton({ text, label, className = "btn btn-line" }: { text: 
   return (
     <button type="button" className={className} onClick={copy}>
       {state === "copied" ? <CheckmarkDraw size={18} /> : <Copy size={17} aria-hidden="true" />}
-      <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? text : label}</span>
+      {/* Room for both words, so nothing around the button moves. */}
+      <span className="copy-word">
+        <span aria-live="polite">{state === "copied" ? "Copied" : state === "failed" ? text : label}</span>
+        <span aria-hidden="true">{label.length < 6 ? "Copied" : label}</span>
+      </span>
     </button>
   );
 }

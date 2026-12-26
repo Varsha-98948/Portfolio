@@ -27,6 +27,8 @@
 .sums-roller > i::before { left: 0; }
 .sums-roller > i::after { right: 0; }
 .sums-side { position: absolute; right: var(--edge, var(--gutter)); bottom: 74px; top: 6px; width: min(38cqw, 540px); }
+.sums-total { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-size: 1.12rem; font-weight: 560; }
+.sums-total b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 5cqw, 4.2rem); line-height: 1; }
 .sums-piles { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 14px; padding: 0 16px; }
 /* The shelf the piles stand on. */
 .sums-piles::before { content: ""; position: absolute; left: 0; right: 0; bottom: 60px; height: 26px; border-radius: 4px; background: linear-gradient(rgba(255, 236, 206, 0.55), rgba(255, 236, 206, 0.1) 40%, rgba(40, 12, 8, 0.4)), url("/assets/images/web/profile/desk.webp") 0 0 / 700px, #8a5434; background-blend-mode: normal, soft-light, normal; box-shadow: 8px 18px 18px -2px rgba(0, 18, 20, 0.6); }
@@ -41,7 +43,7 @@
 @keyframes sums-drop { from { translate: 0 -230px; opacity: 0; } 30% { opacity: 1; } }
 .sums-plate { position: relative; display: grid; justify-items: center; height: 60px; align-content: end; line-height: 1.2; font-weight: 600; white-space: nowrap; }
 .sums-plate b { font-family: var(--display); font-size: clamp(1.15rem, 1.6cqw, 1.45rem); font-weight: 400; line-height: 1.05; }
-.sums-again { position: absolute; right: 0; top: 0; opacity: 0; visibility: hidden; transition: opacity 240ms; }
+.sums-again { position: absolute; left: 50%; translate: -50% 0; top: clamp(92px, 9cqw, 116px); white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 240ms; }
 .sums-again[data-shown] { opacity: 1; visibility: visible; }
 [data-theme="dark"] :is(.sums-paper, .sums-coins, .sums-roller) { filter: brightness(0.88) sepia(0.1); }
 @container (max-width: 1100px) and (min-width: 760px) {
@@ -53,7 +55,7 @@
   .sums-piles { gap: 0 8px; padding: 0 8px; }
 }
 @container (max-width: 759px) {
-  .sums-paper { left: calc(var(--gutter) + 10px); right: calc(var(--gutter) + 10px); width: auto; top: 0; bottom: auto; height: 326px; padding: 10px 14px 34px; }
+  .sums-paper { left: calc(var(--gutter) + 10px); right: calc(var(--gutter) + 10px); width: auto; top: 0; bottom: auto; height: 312px; padding: 8px 14px 26px; }
   .sums-head { padding-bottom: 8px; }
   .sums-head b { font-size: 1.4rem; }
   .sums-rows li { grid-template-columns: 3.300em minmax(0, 1fr) auto; font-size: 0.92rem; }
@@ -63,14 +65,16 @@
   .sums-roller::before { left: 18px; right: 18px; }
   .sums-roller::after { left: 22px; right: 22px; }
   .sums-roller > i::before, .sums-roller > i::after { width: 23px; }
-  .sums-side { left: var(--gutter); right: var(--gutter); top: 344px; bottom: 62px; width: auto; }
+  .sums-side { left: var(--gutter); right: var(--gutter); top: 346px; bottom: 58px; width: auto; }
+  .sums-total { top: 0; font-size: 1rem; }
+  .sums-total b { display: inline; margin-right: 4px; font-size: 1.7rem; }
   .sums-piles { gap: 0 6px; padding: 0 8px; }
   .sums-coins { height: 100px; max-width: 58px; }
-  .sums-coins i { bottom: calc(var(--i) * 8px); box-shadow: 0 2px 0 #a8742a, 0 4px 0 #d9a748, 0 7px 0 #8a5a1c; }
+  .sums-coins i { bottom: calc(var(--i) * 6px); box-shadow: 0 2px 0 #a8742a, 0 3px 0 #d9a748, 0 5px 0 #8a5a1c; }
   .sums-piles::before { bottom: 50px; height: 20px; }
   .sums-plate { height: 50px; font-size: 0.95rem; }
   .sums-head span[data-finished] { visibility: hidden; }
-  .sums-again { right: 20px; top: -340px; min-height: 44px; padding-inline: 18px; font-size: 0.95rem; background: #0c4a4b; color: #dcf5ee; }
+  .sums-again { left: auto; right: 20px; translate: none; top: -342px; min-height: 44px; padding-inline: 18px; font-size: 0.95rem; background: #0c4a4b; color: #dcf5ee; }
 }
 @container (min-width: 560px) and (max-width: 759px) { .sums-paper, .sums-side { left: 50%; right: auto; width: 500px; translate: -50% 0; } }
 @container (max-width: 359px) { .sums-rows li { font-size: 0.86rem; } .sums-what small { font-size: 0.8rem; } .sums-paper { padding-inline: 11px; } }

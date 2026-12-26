@@ -7,15 +7,15 @@
   /* How much of the desk stays in sight, from the lip that the paper comes over. */
   --lip: calc(var(--u) * 2.1);
   position: relative; isolation: isolate; overflow: clip; padding-top: calc(var(--header) + clamp(16px, 3.4vh, 34px));
-  background: url("/assets/images/web/profile/plaster.webp") 0 0 / 256px, var(--wall);
+  background: var(--wall);
 }
-[data-theme="dark"] .resume { --wall: #22101a; background-blend-mode: soft-light; }
+[data-theme="dark"] .resume { --wall: var(--night); }
 /* The light stays in the window while the wall goes by. Its margins take away its own height. */
 .resume::before {
   content: ""; display: block; position: sticky; z-index: -1; top: -520px; width: 1700px; height: 1700px; margin: -650px 0 -1050px calc(50% + min(50vw, 700px) - 1280px); pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 249, 236, 0.86), rgba(255, 246, 228, 0.5) 34%, rgba(255, 244, 224, 0.14) 70%, transparent);
 }
-[data-theme="dark"] .resume::before { background: radial-gradient(closest-side, rgba(255, 206, 140, 0.34), rgba(255, 196, 124, 0.17) 40%, rgba(255, 190, 116, 0.05) 70%, transparent); }
+[data-theme="dark"] .resume::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.22), rgb(var(--glow) / 0.1) 40%, rgb(var(--glow) / 0.05) 70%, transparent); }
 
 .resume-room { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 9); column-gap: 24px; }
 .resume-head { position: sticky; top: calc(var(--header) + clamp(16px, 3.4vh, 34px)); align-self: start; padding-top: clamp(0px, 5svh, 56px); }
@@ -43,7 +43,7 @@
     rgb(var(--paper));
   box-shadow: 0 0 1px rgba(42, 15, 26, 0.5), 2px 0 4px rgba(50, 25, 20, 0.2), 20px 6px 44px rgba(50, 25, 20, 0.36);
 }
-[data-theme="dark"] .sheet { --paper: 246, 232, 212; --hole: #2c1720; box-shadow: 0 0 1px rgba(0, 0, 0, 0.8), 20px 8px 50px rgba(0, 0, 0, 0.6); }
+[data-theme="dark"] .sheet { --paper: 246, 232, 212; --hole: var(--trim-lo); box-shadow: 0 0 1px rgba(0, 0, 0, 0.8), 20px 8px 50px rgba(0, 0, 0, 0.6); }
 /* A link that is reached by keyboard comes all the way out of the printer. */
 .sheet a { scroll-margin-bottom: calc(var(--lip) + 24px); }
 .sheet ::selection { background: #f3dcae; color: #2a0f1a; }
@@ -138,7 +138,7 @@
 @media (max-width: 860px) { .resume-toggle { display: none; } }
 /* A phone: the narrow printer, standing a little lower than the window's edge until the paper is out. */
 @media (max-width: 640px) {
-  .resume { --u: min(100vw / 3.9, 13.4svh, 116px); --sink-by: calc(var(--u) * -0.5); }
+  .resume { --u: min(100vw / 3.9, 13.4svh, 116px); --sink-by: calc(var(--u) * -0.82); }
   .resume-paper { --wide: 3.652; }
   .resume .printer-desk { --half: 2; --bent: 3.652; --cells: 3; --shot: url("/assets/images/web/printer/slim-light-1x.webp"); --parts: url("/assets/images/web/printer/slim-light-parts-1x.webp"); }
   [data-theme="dark"] .resume .printer-desk { --shot: url("/assets/images/web/printer/slim-dark-1x.webp"); --parts: url("/assets/images/web/printer/slim-dark-parts-1x.webp"); }
@@ -186,13 +186,13 @@
   position: relative; isolation: isolate; overflow: clip; min-height: 100svh; padding: calc(var(--header) + clamp(24px, 5vh, 60px)) 0 clamp(64px, 8vw, 120px);
   background: url("/assets/images/web/profile/desk.webp") 50% 0 / 1200px, var(--desk); background-blend-mode: soft-light;
 }
-[data-theme="dark"] .contact { --desk: #4a2526; }
+[data-theme="dark"] .contact { --desk: #4c2d1b; }
 .contact::before {
   content: ""; position: absolute; z-index: -1; right: calc(50% - min(50vw, 700px) - 260px); top: -160px; width: 1240px; height: 1180px; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 250, 236, 0.66), rgba(255, 246, 226, 0.3) 48%, transparent);
 }
-[data-theme="dark"] .contact::before { background: radial-gradient(closest-side, rgba(255, 190, 110, 0.4), rgba(255, 176, 96, 0.14) 52%, transparent); }
-[data-theme="dark"] .contact::after { content: ""; position: absolute; z-index: -2; inset: 0; background: linear-gradient(90deg, rgba(20, 6, 12, 0.6), rgba(20, 6, 12, 0.3) 45%, rgba(20, 6, 12, 0.5)); }
+[data-theme="dark"] .contact::before { background: radial-gradient(closest-side, rgb(var(--glow) / 0.4), rgb(var(--glow) / 0.14) 52%, transparent); }
+[data-theme="dark"] .contact::after { content: ""; position: absolute; z-index: -2; inset: 0; background: linear-gradient(90deg, rgba(9, 11, 15, 0.6), rgba(9, 11, 15, 0.3) 45%, rgba(9, 11, 15, 0.5)); }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px clamp(36px, 5.4vw, 92px); align-items: start; }
 .contact header { padding-top: clamp(0px, 3vh, 34px); }
 .contact h1 { isolation: isolate; font-size: clamp(3.2rem, 6.6vw, 6.8rem); font-weight: 800; line-height: 0.92; margin-left: -0.03em; }
@@ -209,11 +209,11 @@
 /* A leather mat, stitched along its edge. The sheet lies on it. */
 .contact-mat {
   position: relative; padding: clamp(16px, 1.7vw, 24px); border-radius: 12px; color: #fdeee9; --focus: #f6c777;
-  background: url("/assets/images/web/profile/plaster.webp") 0 0 / 180px, #8a1f3c; background-blend-mode: soft-light;
+  background: #8a1f3c;
   box-shadow: inset 0 1px 0 rgba(255, 220, 210, 0.3), inset 0 -2px 3px rgba(30, 0, 10, 0.4), 0 2px 2px rgba(50, 20, 10, 0.35), 0 26px 40px -16px rgba(60, 25, 10, 0.6);
 }
 .contact-mat::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed rgba(246, 199, 119, 0.55); border-radius: 7px; pointer-events: none; }
-[data-theme="dark"] .contact-mat { background-color: #56162c; box-shadow: inset 0 1px 0 rgba(255, 210, 180, 0.2), 0 30px 50px -14px #0c0308; }
+[data-theme="dark"] .contact-mat { background-color: var(--trim); box-shadow: inset 0 1px 0 rgba(255, 210, 180, 0.2), 0 30px 50px -14px #0c0308; }
 
 .contact-form {
   --paper: 255, 252, 244;

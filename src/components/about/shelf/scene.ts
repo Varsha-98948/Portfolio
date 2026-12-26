@@ -16,8 +16,8 @@ const GRAVITY = 15;
 const LANE = 6.15;
 const CONFETTI = 120;
 
-export interface ShelfParts {
-  /** The section. The light's place is written on it for the plaster behind. */
+interface ShelfParts {
+  /** The section. The light's place is written on it for the wall behind. */
   root: HTMLElement;
   /** Gets the canvas as its only child. */
   holder: HTMLElement;
